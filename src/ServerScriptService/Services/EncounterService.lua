@@ -8,7 +8,7 @@ local Debris = game:GetService("Debris")
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local AnimalDatabase = require(ReplicatedStorage.Shared.AnimalDatabase)
 local RodDatabase = require(ReplicatedStorage.Shared.RodDatabase)
-local DataService = require(ServerScriptService.Services.DataService)
+local DataService = require(ServerScriptService.Services.DataService)\nlocal AnimalCollectionService = require(ServerScriptService.Services.AnimalCollectionService)
 
 local EncounterService = {}
 local active = {}
