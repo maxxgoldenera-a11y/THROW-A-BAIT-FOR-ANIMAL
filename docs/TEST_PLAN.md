@@ -137,3 +137,12 @@
 - [ ] Verify spawn zones smaller than 8×8 studs are rejected safely.
 - [ ] Verify model movement stops after reservation and resumes after release.
 - [ ] Profile server and client performance with the full eight-animal population.
+
+
+## Procedural wildlife animation
+- [ ] Verify idle breathing/bobbing stays subtle and returns to the exact base pivot.
+- [ ] Verify walking bob follows the tweened path without leaving the spawn zone.
+- [ ] Verify a reserved animal performs one short attraction reaction.
+- [ ] Verify reservation stops normal wandering and releasing returns its animation state to Idle.
+- [ ] Verify animation tasks stop cleanly when an animal is consumed or removed.
+- [ ] Profile animation update cost with the configured maximum wildlife population.
