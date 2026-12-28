@@ -114,7 +114,7 @@ src/
 | Training equipment | 10 starter tiers |
 | Player data persistence | Initial server-side implementation |
 | Training progression | Initial server-validated implementation |
-| Throwing and distance-based Luck | Planned |
+| Throwing and distance-based Luck | Initial server-side scaffold added; Studio test pending |
 | Bait attraction and animal AI | Planned |
 | Catch battle | Planned |
 | Animal inventory and Index | Planned |
@@ -168,7 +168,7 @@ Roblox Studio's full editor workflow is not available on Android. Source files a
 
 ## Important testing notice
 
-This repository is an early implementation foundation, **not a complete playable game**. The throwing, attraction, catch battle, animal collection, economy, world, UI, and monetization systems are not implemented yet. Review and test every script in Studio before using it in a live experience.
+This repository is an early implementation foundation, **not a complete playable game**. Only the initial server-side throwing calculation/temporary bait marker has been scaffolded in addition to the foundation. Attraction AI, catch battle, animal collection, economy, world, UI, and monetization systems are not implemented yet. Review and test every script in Studio before using it in a live experience.
 
 ## License
 
