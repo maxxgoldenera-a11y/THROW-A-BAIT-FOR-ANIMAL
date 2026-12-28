@@ -48,3 +48,16 @@
 - [ ] Performance is acceptable with multiple animals and players.
 - [ ] Economy and progression are playtested.
 - [ ] Closed beta feedback is addressed before public release.
+
+
+## Encounter and catch battle (new scaffold)
+- Confirm a player can have no more than one active encounter.
+- Confirm a new throw during an active encounter does not replace the existing encounter.
+- Confirm rarity selection is server-side and Luck never forces a rarity.
+- Confirm invalid, NaN, infinite, and out-of-range catch indicator values are ignored.
+- Confirm catch actions are rate-limited and battle timeout clears the encounter.
+- Confirm a successful catch creates one server-owned inventory record and updates Cash.
+- Confirm size is rolled independently from rarity.
+- Confirm player departure clears encounter state and temporary visuals.
+- Confirm full inventory prevents additional catches.
+- Run all tests in a separate Studio test experience before treating this scaffold as playable.
