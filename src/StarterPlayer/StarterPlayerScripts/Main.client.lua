@@ -14,6 +14,14 @@ local RequestInventory = remotes:WaitForChild("RequestInventory")
 local RequestTrain = remotes:WaitForChild("RequestTrain")
 local TrainingResult = remotes:WaitForChild("TrainingResult")
 local InventoryUpdated = remotes:WaitForChild("InventoryUpdated")
+local RequestShop = remotes:WaitForChild("RequestShop")
+local ShopUpdated = remotes:WaitForChild("ShopUpdated")
+local RequestBuyBait = remotes:WaitForChild("RequestBuyBait")
+local RequestBuyRod = remotes:WaitForChild("RequestBuyRod")
+local RequestEquipBait = remotes:WaitForChild("RequestEquipBait")
+local RequestEquipRod = remotes:WaitForChild("RequestEquipRod")
+local BaitDatabase = require(ReplicatedStorage.Shared.BaitDatabase)
+local RodDatabase = require(ReplicatedStorage.Shared.RodDatabase)
 local AnimalDatabase = require(ReplicatedStorage.Shared.AnimalDatabase)
 local TrainingDatabase = require(ReplicatedStorage.Shared.TrainingDatabase)
 
@@ -90,6 +98,11 @@ stroke(inventoryButton)
 local trainingButton = makeButton(gui, "TrainingButton", "TRAIN", UDim2.fromOffset(96, 42), UDim2.new(1, -240, 0, 78))
 trainingButton.BackgroundColor3 = Color3.fromRGB(183, 243, 107)
 
+local shopButton = makeButton(gui, "ShopButton", "SHOP", UDim2.fromOffset(86, 42), UDim2.new(1, -336, 0, 78))
+shopButton.BackgroundColor3 = Color3.fromRGB(34, 43, 31)
+shopButton.TextColor3 = Color3.fromRGB(183, 243, 107)
+stroke(shopButton)
+
 local statusLabel = makeLabel(gui, "Status", "Hold THROW to charge, then release.", UDim2.new(1, -32, 0, 30), UDim2.new(0, 16, 1, -166), 14, Color3.fromRGB(235, 241, 226))
 statusLabel.TextXAlignment = Enum.TextXAlignment.Center
 
@@ -156,6 +169,47 @@ listLayout.Padding = UDim.new(0, 6)
 listLayout.SortOrder = Enum.SortOrder.LayoutOrder
 listLayout.Parent = list
 
+
+local shopPanel = Instance.new("Frame")
+shopPanel.Name = "ShopPanel"
+shopPanel.Size = UDim2.new(0.9, 0, 0.68, 0)
+shopPanel.Position = UDim2.new(0.05, 0, 0.16, 0)
+shopPanel.BackgroundColor3 = Color3.fromRGB(22, 28, 21)
+shopPanel.Visible = false
+shopPanel.Parent = gui
+shopPanel.ZIndex = 5
+corner(shopPanel, 16)
+stroke(shopPanel)
+makeLabel(shopPanel, "ShopTitle", "BAIT & ROD SHOP", UDim2.new(1, -64, 0, 36), UDim2.fromOffset(16, 8), 18)
+local shopClose = makeButton(shopPanel, "ShopClose", "X", UDim2.fromOffset(38, 34), UDim2.new(1, -50, 0, 8))
+shopClose.BackgroundColor3 = Color3.fromRGB(57, 67, 52)
+shopClose.TextColor3 = Color3.fromRGB(255, 255, 255)
+local shopTabs = Instance.new("Frame")
+shopTabs.BackgroundTransparency = 1
+shopTabs.Size = UDim2.new(1, -24, 0, 38)
+shopTabs.Position = UDim2.fromOffset(12, 48)
+shopTabs.Parent = shopPanel
+local baitTab = makeButton(shopTabs, "BaitTab", "BAITS", UDim2.new(0.5, -5, 1, 0), UDim2.fromOffset(0, 0))
+local rodTab = makeButton(shopTabs, "RodTab", "FISHING RODS", UDim2.new(0.5, -5, 1, 0), UDim2.new(0.5, 5, 0, 0))
+rodTab.BackgroundColor3 = Color3.fromRGB(48, 58, 43)
+rodTab.TextColor3 = Color3.fromRGB(225, 235, 216)
+local shopStatus = makeLabel(shopPanel, "ShopStatus", "Loading shop...", UDim2.new(1, -24, 0, 26), UDim2.fromOffset(14, 91), 13, Color3.fromRGB(183, 243, 107))
+local shopList = Instance.new("ScrollingFrame")
+shopList.Name = "ShopEntries"
+shopList.Size = UDim2.new(1, -24, 1, -130)
+shopList.Position = UDim2.fromOffset(12, 120)
+shopList.BackgroundColor3 = Color3.fromRGB(30, 37, 28)
+shopList.BorderSizePixel = 0
+shopList.ScrollBarThickness = 5
+shopList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+shopList.CanvasSize = UDim2.new()
+shopList.Parent = shopPanel
+corner(shopList, 10)
+local shopLayout = Instance.new("UIListLayout")
+shopLayout.Padding = UDim.new(0, 6)
+shopLayout.SortOrder = Enum.SortOrder.LayoutOrder
+shopLayout.Parent = shopList
+
 local catchPanel = Instance.new("Frame")
 catchPanel.Name = "CatchPanel"
 catchPanel.Size = UDim2.new(0.88, 0, 0, 170)
@@ -193,6 +247,8 @@ local catchHint = makeLabel(catchPanel, "Hint", "Tap the bar where the marker is
 catchHint.TextXAlignment = Enum.TextXAlignment.Center
 
 local snapshot = nil
+local shopSnapshot = nil
+local shopCategory = "Bait"
 local activeTab = "Collection"
 local charging = false
 local chargeStartedAt = 0
@@ -255,6 +311,68 @@ local function renderSnapshot()
     end
 end
 
+
+local function clearShopEntries()
+    for _, child in ipairs(shopList:GetChildren()) do
+        if child:IsA("Frame") then child:Destroy() end
+    end
+end
+
+local function renderShop()
+    clearShopEntries()
+    if not shopSnapshot then shopStatus.Text = "Waiting for shop data..." return end
+    local isBait = shopCategory == "Bait"
+    local equippedId = isBait and shopSnapshot.EquippedBait or shopSnapshot.EquippedRod
+    local equippedData = isBait and BaitDatabase[equippedId] or RodDatabase[equippedId]
+    shopStatus.Text = string.format("Cash: %d  •  Equipped: %s", shopSnapshot.Cash or 0, equippedData and equippedData.DisplayName or "None")
+    local database = isBait and BaitDatabase or RodDatabase
+    local owned = isBait and (shopSnapshot.BaitInventory or {}) or (shopSnapshot.RodInventory or {})
+    local ids = {}
+    for id in pairs(database) do table.insert(ids, id) end
+    table.sort(ids, function(a,b) return (database[a].Price or 0) < (database[b].Price or 0) end)
+    for index, id in ipairs(ids) do
+        local item = database[id]
+        local hasItem = isBait and ((owned[id] or 0) > 0) or owned[id] == true
+        local equipped = equippedId == id
+        local row = Instance.new("Frame")
+        row.Size = UDim2.new(1, -8, 0, 66)
+        row.BackgroundColor3 = Color3.fromRGB(39, 48, 36)
+        row.LayoutOrder = index
+        row.Parent = shopList
+        corner(row, 8)
+        local detail = isBait and string.format("Attraction %.2fx  •  Luck +%.2f", item.AttractionPower or 1, item.LuckBonus or 0)
+            or string.format("Luck +%.2f  •  Control %.2fx", item.Luck or 0, item.Control or 1)
+        makeLabel(row, "ItemName", item.DisplayName, UDim2.new(0.62, -12, 0, 25), UDim2.fromOffset(10, 5), 14, Color3.fromRGB(183, 243, 107))
+        makeLabel(row, "Details", detail, UDim2.new(0.62, -12, 0, 22), UDim2.fromOffset(10, 32), 10, Color3.fromRGB(192, 205, 184))
+        local actionText = equipped and "EQUIPPED" or (hasItem and "EQUIP" or ("BUY $" .. tostring(item.Price or 0)))
+        local action = makeButton(row, "Action", actionText, UDim2.new(0.34, -8, 0, 38), UDim2.new(0.66, 0, 0.5, -19))
+        action.TextSize = 11
+        if equipped then
+            action.Active = false
+            action.AutoButtonColor = false
+            action.BackgroundColor3 = Color3.fromRGB(65, 76, 58)
+            action.TextColor3 = Color3.fromRGB(220, 230, 212)
+        else
+            action.Activated:Connect(function()
+                if isBait then
+                    if hasItem then RequestEquipBait:FireServer(id) else RequestBuyBait:FireServer(id) end
+                else
+                    if hasItem then RequestEquipRod:FireServer(id) else RequestBuyRod:FireServer(id) end
+                end
+            end)
+        end
+    end
+end
+
+local function setShopCategory(category)
+    shopCategory = category
+    baitTab.BackgroundColor3 = category == "Bait" and Color3.fromRGB(183, 243, 107) or Color3.fromRGB(48, 58, 43)
+    baitTab.TextColor3 = category == "Bait" and Color3.fromRGB(20, 27, 17) or Color3.fromRGB(225, 235, 216)
+    rodTab.BackgroundColor3 = category == "Rod" and Color3.fromRGB(183, 243, 107) or Color3.fromRGB(48, 58, 43)
+    rodTab.TextColor3 = category == "Rod" and Color3.fromRGB(20, 27, 17) or Color3.fromRGB(225, 235, 216)
+    renderShop()
+end
+
 local function setTab(tab)
     activeTab = tab
     collectionTab.BackgroundColor3 = tab == "Collection" and Color3.fromRGB(183, 243, 107) or Color3.fromRGB(48, 58, 43)
@@ -265,7 +383,7 @@ local function setTab(tab)
 end
 
 trainingButton.Activated:Connect(function()
-    if catchActive or charging then return end
+    if catchActive or charging or shopPanel.Visible or inventoryPanel.Visible then return end
     local stats = player:FindFirstChild("leaderstats")
     local powerValue = stats and stats:FindFirstChild("ThrowPower")
     local power = powerValue and powerValue.Value or 1
@@ -284,12 +402,21 @@ trainingButton.Activated:Connect(function()
     end
 end)
 
+shopButton.Activated:Connect(function()
+    shopPanel.Visible = not shopPanel.Visible
+    if shopPanel.Visible then RequestShop:FireServer() end
+end)
+shopClose.Activated:Connect(function() shopPanel.Visible = false end)
+baitTab.Activated:Connect(function() setShopCategory("Bait") end)
+rodTab.Activated:Connect(function() setShopCategory("Rod") end)
+
 inventoryButton.Activated:Connect(function()
     inventoryPanel.Visible = not inventoryPanel.Visible
     if inventoryPanel.Visible then RequestInventory:FireServer() end
 end)
 closeButton.Activated:Connect(function() inventoryPanel.Visible = false end)
-collectionTab.Activated:Connect(function() setTab("Collection") end)
+collectionTab.Activated:Connect(function() setTab("Collection")
+setShopCategory("Bait") end)
 indexTab.Activated:Connect(function() setTab("Index") end)
 
 local function beginCharge(input)
@@ -382,6 +509,14 @@ CatchState.OnClientEvent:Connect(function(payload)
         catchActive = false
         catchPanel.Visible = false
         statusLabel.Text = payload.Message or "Encounter ended."
+    end
+end)
+
+ShopUpdated.OnClientEvent:Connect(function(payload)
+    if type(payload) == "table" and payload.Type == "Snapshot" then
+        shopSnapshot = payload.Data
+        renderShop()
+        if payload.Message then shopStatus.Text = payload.Message end
     end
 end)
 
