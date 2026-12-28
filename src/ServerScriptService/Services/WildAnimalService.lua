@@ -265,6 +265,7 @@ local function buildAnimalModel(candidate, folder, zone)
     model:SetAttribute("AreaId", candidate.Data.Area)
     model:SetAttribute("Rarity", candidate.Data.Rarity)
     model:SetAttribute("Reserved", false)
+    model:SetAttribute("AnimationState", "Idle")
     model.Parent = folder
     model:PivotTo(CFrame.new(randomPosition(zone)))
     return model
@@ -280,11 +281,55 @@ local function countZoneAnimals(folder)
     return count
 end
 
+local function playAttractionReaction(animal)
+    if not animal.Parent or not animal.PrimaryPart then return end
+    animal:SetAttribute("AnimationState", "Attracted")
+    local base = animal:GetPivot()
+    local driver = Instance.new("CFrameValue")
+    driver.Value = base
+    local connection = driver:GetPropertyChangedSignal("Value"):Connect(function()
+        if animal.Parent and animal:GetAttribute("Reserved") == true then
+            animal:PivotTo(driver.Value)
+        end
+    end)
+    local up = TweenService:Create(driver,
+        TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        {Value = base * CFrame.new(0, 0.45, 0)})
+    local down = TweenService:Create(driver,
+        TweenInfo.new(0.28, Enum.EasingStyle.Bounce, Enum.EasingDirection.Out),
+        {Value = base})
+    up:Play()
+    up.Completed:Wait()
+    if animal.Parent and animal:GetAttribute("Reserved") == true then
+        down:Play()
+        down.Completed:Wait()
+    end
+    connection:Disconnect()
+    driver:Destroy()
+end
+
 local function wanderAnimal(animal, zone)
     task.spawn(function()
         while animal.Parent and animal:GetAttribute("Reserved") ~= true do
-            task.wait(math.random(GameConfig.Wildlife.WanderIntervalMin, GameConfig.Wildlife.WanderIntervalMax))
+            local base = animal:GetPivot()
+            animal:SetAttribute("AnimationState", "Idle")
+            local waitDuration = math.random(
+                GameConfig.Wildlife.WanderIntervalMin,
+                GameConfig.Wildlife.WanderIntervalMax
+            )
+            local elapsed = 0
+            while elapsed < waitDuration and animal.Parent
+                and animal:GetAttribute("Reserved") ~= true do
+                local step = math.min(0.12, waitDuration - elapsed)
+                task.wait(step)
+                elapsed += step
+                if animal.Parent and animal:GetAttribute("Reserved") ~= true then
+                    local bob = math.sin(os.clock() * 2.2) * 0.045
+                    animal:PivotTo(base * CFrame.new(0, bob, 0))
+                end
+            end
             if not animal.Parent or animal:GetAttribute("Reserved") == true then break end
+            animal:PivotTo(base)
 
             local localPosition = zone.CFrame:PointToObjectSpace(animal:GetPivot().Position)
             local targetLocal = Vector3.new(
@@ -298,11 +343,16 @@ local function wanderAnimal(animal, zone)
             local current = animal:GetPivot()
             local direction = Vector3.new(target.X - current.Position.X, 0, target.Z - current.Position.Z)
             if direction.Magnitude > 0.05 then
+                animal:SetAttribute("AnimationState", "Walking")
                 local targetCFrame = CFrame.lookAt(target, target + direction.Unit)
                 local driver = Instance.new("CFrameValue")
                 driver.Value = current
+                local startedAt = os.clock()
                 local connection = driver:GetPropertyChangedSignal("Value"):Connect(function()
-                    if animal.Parent then animal:PivotTo(driver.Value) end
+                    if animal.Parent and animal:GetAttribute("Reserved") ~= true then
+                        local bob = math.abs(math.sin((os.clock() - startedAt) * 7)) * 0.10
+                        animal:PivotTo(driver.Value * CFrame.new(0, bob, 0))
+                    end
                 end)
                 local tween = TweenService:Create(driver,
                     TweenInfo.new(1.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
@@ -311,7 +361,13 @@ local function wanderAnimal(animal, zone)
                 tween.Completed:Wait()
                 connection:Disconnect()
                 driver:Destroy()
+                if animal.Parent and animal:GetAttribute("Reserved") ~= true then
+                    animal:PivotTo(targetCFrame)
+                end
             end
+        end
+        if animal.Parent and animal:GetAttribute("Reserved") ~= true then
+            animal:SetAttribute("AnimationState", "Idle")
         end
     end)
 end
@@ -345,16 +401,21 @@ function WildAnimalService:FindAndReserveNearby(landingPosition, radius, areaId,
         cursor += candidate.Weight
         if roll <= cursor then
             candidate.Instance:SetAttribute("Reserved", true)
+            task.spawn(playAttractionReaction, candidate.Instance)
             return candidate
         end
     end
     local candidate = candidates[#candidates]
     candidate.Instance:SetAttribute("Reserved", true)
+    task.spawn(playAttractionReaction, candidate.Instance)
     return candidate
 end
 
 function WildAnimalService:Release(animal)
-    if animal and animal.Parent then animal:SetAttribute("Reserved", false) end
+    if animal and animal.Parent then
+        animal:SetAttribute("Reserved", false)
+        animal:SetAttribute("AnimationState", "Idle")
+    end
 end
 
 function WildAnimalService:Consume(animal)
