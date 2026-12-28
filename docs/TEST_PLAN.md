@@ -24,7 +24,7 @@
 - [ ] Bait and rod bonuses are applied without guaranteeing rarity.
 - [ ] Throw cannot be used while character/profile is unavailable.
 
-## Attraction and catching (future)
+## Attraction and catching
 - [ ] Every bait can attract every species.
 - [ ] Attraction modifiers affect attraction only, not species eligibility.
 - [ ] Animal rarity and size are rolled independently.
@@ -32,7 +32,7 @@
 - [ ] Catch attempt expires and cannot be replayed.
 - [ ] Server validates encounter ownership and distance.
 
-## Economy and inventory (future)
+## Economy and inventory\n- RequestInventory returns a filtered snapshot and is rate-limited.\n- Inventory snapshot contains no mutable reference to the live server profile.\n- Collection capacity is enforced by the shared configuration.\n- Successful catch sends a fresh inventory/discovery snapshot.\n- Invalid animal definitions cannot create collection records.\n\n## Economy (future)
 - [ ] Purchases validate price and balance server-side.
 - [ ] Duplicate remote requests cannot duplicate rewards.
 - [ ] Inventory updates are atomic.
