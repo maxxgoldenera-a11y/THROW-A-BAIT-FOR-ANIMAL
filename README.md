@@ -126,6 +126,7 @@ src/
 | Throwing and distance-based Luck | Initial server-side scaffold added; Studio test pending |
 | Wild animal models, spawning, and attraction | Procedural multi-part models for the 12 starter species, bounded wandering, and server-side radius detection/reservation; Studio test pending |
 | Wildlife animation | Lightweight procedural idle bob, walking bounce, and attraction hop; visual and performance tests pending |
+| Bait attraction effects | Client-only neon beacon and expanding pulse rings at the confirmed landing position; Studio/mobile visual tests pending |
 | Catch battle | Initial server-authoritative timing challenge; client UI and Studio test pending |
 | Animal inventory and Index | Server-owned collection records, discovery snapshot, capacity checks, and initial client collection/Index UI; Studio test pending |
 | Random size and mutations | Planned |
