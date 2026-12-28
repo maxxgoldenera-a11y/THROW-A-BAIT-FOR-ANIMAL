@@ -30,36 +30,61 @@ for _, name in ipairs(remoteNames) do
 end
 
 local function setupLeaderstats(player, data)
-    local leaderstats = Instance.new("Folder")
-    leaderstats.Name = "leaderstats"
-    leaderstats.Parent = player
+    local leaderstats = player:FindFirstChild("leaderstats")
+    if not leaderstats then
+        leaderstats = Instance.new("Folder")
+        leaderstats.Name = "leaderstats"
+        leaderstats.Parent = player
+    end
 
     for name, value in pairs({
         Cash = data.Cash,
         EXP = data.EXP,
         ThrowPower = data.ThrowPower,
     }) do
-        local stat = Instance.new("IntValue")
-        stat.Name = name
+        local stat = leaderstats:FindFirstChild(name)
+        if not stat then
+            stat = Instance.new("IntValue")
+            stat.Name = name
+            stat.Parent = leaderstats
+        end
         stat.Value = value
-        stat.Parent = leaderstats
     end
 end
 
+local function onPlayerAdded(player)
+    local data = DataService:Load(player)
+    if data and player.Parent then
+        setupLeaderstats(player, data)
+    end
+end
+
+DataService:StartAutosave()
 TrainingService:Start()
 ThrowingService:Start()
 
-Players.PlayerAdded:Connect(function(player)
-    local data = DataService:Load(player)
-    if data then setupLeaderstats(player, data) end
-end)
-
+Players.PlayerAdded:Connect(onPlayerAdded)
 Players.PlayerRemoving:Connect(function(player)
     DataService:Release(player)
 end)
 
+-- PlayerAdded can be missed if this script starts after a player has joined.
+for _, player in ipairs(Players:GetPlayers()) do
+    task.spawn(onPlayerAdded, player)
+end
+
 game:BindToClose(function()
+    local pending = 0
     for _, player in ipairs(Players:GetPlayers()) do
-        DataService:Save(player)
+        pending += 1
+        task.spawn(function()
+            DataService:Release(player)
+            pending -= 1
+        end)
+    end
+
+    local deadline = os.clock() + 25
+    while pending > 0 and os.clock() < deadline do
+        task.wait(0.1)
     end
 end)
