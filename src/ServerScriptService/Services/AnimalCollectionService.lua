@@ -15,6 +15,7 @@ local function isValidAnimalDefinition(animal)
     return type(animal) == "table"
         and type(animal.DisplayName) == "string"
         and type(animal.Rarity) == "string"
+        and GameConfig.Rarities[animal.Rarity] ~= nil
         and type(animal.BaseValue) == "number"
         and animal.BaseValue >= 0
         and animal.BaseValue < math.huge
