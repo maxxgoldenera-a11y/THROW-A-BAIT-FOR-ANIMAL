@@ -10,9 +10,12 @@ local RequestThrow = remotes:WaitForChild("RequestThrow")
 local ThrowResult = remotes:WaitForChild("ThrowResult")
 local RequestCatchAction = remotes:WaitForChild("RequestCatchAction")
 local CatchState = remotes:WaitForChild("CatchState")
-local RequestInventory = remotes:WaitForChild("RequestInventory")\nlocal RequestTrain = remotes:WaitForChild("RequestTrain")\nlocal TrainingResult = remotes:WaitForChild("TrainingResult")
+local RequestInventory = remotes:WaitForChild("RequestInventory")
+local RequestTrain = remotes:WaitForChild("RequestTrain")
+local TrainingResult = remotes:WaitForChild("TrainingResult")
 local InventoryUpdated = remotes:WaitForChild("InventoryUpdated")
-local AnimalDatabase = require(ReplicatedStorage.Shared.AnimalDatabase)\nlocal TrainingDatabase = require(ReplicatedStorage.Shared.TrainingDatabase)
+local AnimalDatabase = require(ReplicatedStorage.Shared.AnimalDatabase)
+local TrainingDatabase = require(ReplicatedStorage.Shared.TrainingDatabase)
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "ThrowABaitHUD"
@@ -258,7 +261,27 @@ local function setTab(tab)
     renderSnapshot()
 end
 
-trainingButton.Activated:Connect(function()\n    if catchActive or charging then return end\n    local stats = player:FindFirstChild("leaderstats")\n    local powerValue = stats and stats:FindFirstChild("ThrowPower")\n    local power = powerValue and powerValue.Value or 1\n    local selectedId, selectedPower = nil, -1\n    for equipmentId, equipment in pairs(TrainingDatabase) do\n        if equipment.RequiredThrowPower <= power and equipment.RequiredThrowPower > selectedPower then\n            selectedId = equipmentId\n            selectedPower = equipment.RequiredThrowPower\n        end\n    end\n    if selectedId then\n        RequestTrain:FireServer(selectedId)\n        statusLabel.Text = "Training..."\n    else\n        statusLabel.Text = "No training equipment unlocked yet."\n    end\nend)\n\ninventoryButton.Activated:Connect(function()
+trainingButton.Activated:Connect(function()
+    if catchActive or charging then return end
+    local stats = player:FindFirstChild("leaderstats")
+    local powerValue = stats and stats:FindFirstChild("ThrowPower")
+    local power = powerValue and powerValue.Value or 1
+    local selectedId, selectedPower = nil, -1
+    for equipmentId, equipment in pairs(TrainingDatabase) do
+        if equipment.RequiredThrowPower <= power and equipment.RequiredThrowPower > selectedPower then
+            selectedId = equipmentId
+            selectedPower = equipment.RequiredThrowPower
+        end
+    end
+    if selectedId then
+        RequestTrain:FireServer(selectedId)
+        statusLabel.Text = "Training..."
+    else
+        statusLabel.Text = "No training equipment unlocked yet."
+    end
+end)
+
+inventoryButton.Activated:Connect(function()
     inventoryPanel.Visible = not inventoryPanel.Visible
     if inventoryPanel.Visible then RequestInventory:FireServer() end
 end)
@@ -310,7 +333,15 @@ catchBar.InputBegan:Connect(function(input)
     RequestCatchAction:FireServer(position)
 end)
 
-TrainingResult.OnClientEvent:Connect(function(success, result)\n    if not success then\n        statusLabel.Text = tostring(result)\n        return\n    end\n    statusLabel.Text = result.PowerIncreased and "Training complete! Throw Power increased." or "Training complete! EXP gained."\nend)\n\nThrowResult.OnClientEvent:Connect(function(success, result)
+TrainingResult.OnClientEvent:Connect(function(success, result)
+    if not success then
+        statusLabel.Text = tostring(result)
+        return
+    end
+    statusLabel.Text = result.PowerIncreased and "Training complete! Throw Power increased." or "Training complete! EXP gained."
+end)
+
+ThrowResult.OnClientEvent:Connect(function(success, result)
     if not success then
         statusLabel.Text = tostring(result)
         return
