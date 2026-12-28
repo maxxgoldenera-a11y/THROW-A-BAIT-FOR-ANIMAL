@@ -87,6 +87,9 @@ inventoryButton.BackgroundColor3 = Color3.fromRGB(34, 43, 31)
 inventoryButton.TextColor3 = Color3.fromRGB(183, 243, 107)
 stroke(inventoryButton)
 
+local trainingButton = makeButton(gui, "TrainingButton", "TRAIN", UDim2.fromOffset(96, 42), UDim2.new(1, -240, 0, 78))
+trainingButton.BackgroundColor3 = Color3.fromRGB(183, 243, 107)
+
 local statusLabel = makeLabel(gui, "Status", "Hold THROW to charge, then release.", UDim2.new(1, -32, 0, 30), UDim2.new(0, 16, 1, -166), 14, Color3.fromRGB(235, 241, 226))
 statusLabel.TextXAlignment = Enum.TextXAlignment.Center
 
