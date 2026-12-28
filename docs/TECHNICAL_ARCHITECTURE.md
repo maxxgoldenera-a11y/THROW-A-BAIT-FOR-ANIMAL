@@ -7,7 +7,7 @@ The server must own:
 - Player data load/save and session state.
 - Cash, EXP, Throw Power, purchases, and unlocks.
 - Throw cooldown, allowed charge range, calculated distance, and Luck.
-- Animal spawn selection, rarity rolls, size rolls, catch outcomes, and rewards.
+- Animal encounter selection, rarity rolls, size rolls, catch outcomes, and rewards.
 - Inventory/equipment changes and all DataStore writes.
 
 ### Client responsibilities
@@ -37,7 +37,7 @@ New data fields must be reconciled with defaults and migrated deliberately. Do n
 ## RemoteEvent contract (planned)
 - RequestThrow → ThrowResult
 - RequestTrain → TrainingResult
-- RequestCatchAction → CatchState
+- RequestCatchAction → CatchState (client sends normalized indicator position; server checks timing and owns progress/rewards)
 - RequestEquipBait / RequestEquipRod → InventoryUpdated
 
 Every remote must validate types, ranges, ownership, cooldowns, and player state on the server.
@@ -51,3 +51,10 @@ Every remote must validate types, ranges, ownership, cooldowns, and player state
 
 ## Build and test
 The source tree is intended for Rojo. Roblox Studio is required for actual instance inspection, playtesting, world construction, and publishing. Static source review is not a substitute for Studio tests.
+
+
+## Encounter and catch flow
+- A successful server-validated throw starts at most one active encounter per player.
+- The server selects an animal from the starting area using weighted rarity; Luck modifies weights but does not guarantee a tier.
+- The server owns the battle target, timing tolerance, progress, timeout, size roll, inventory record, and reward.
+- The current animal is represented by a temporary placeholder marker. Final creature models and client battle presentation are not included yet.
