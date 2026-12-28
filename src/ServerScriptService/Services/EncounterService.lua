@@ -1,4 +1,5 @@
 local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -43,6 +44,9 @@ end
 
 local function clearSession(player, caught)
     local session = active[player]
+    if session and session.AttractionToken then
+        WildAnimalService:EndAttraction(session.AttractionToken)
+    end
     if session and session.WildAnimal then
         if caught then
             WildAnimalService:Consume(session.WildAnimal)
@@ -99,8 +103,12 @@ function EncounterService:StartEncounter(player, landingPosition, luck, baitId)
         BaitId = selectedBaitId,
         AttractionRadius = attractionRadius,
         AttractionChance = attractionChance,
+        AttractionToken = HttpService:GenerateGUID(false),
     }
     active[player] = session
+    WildAnimalService:BeginAttraction(
+        landingPosition, attractionRadius, session.AttractionToken, GameConfig.StartingArea
+    )
     send(player, {
         Type = "Attracting",
         Message = "Your bait is attracting nearby animals...",
