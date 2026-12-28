@@ -32,7 +32,14 @@
 - [ ] Catch attempt expires and cannot be replayed.
 - [ ] Server validates encounter ownership and distance.
 
-## Economy and inventory\n- RequestInventory returns a filtered snapshot and is rate-limited.\n- Inventory snapshot contains no mutable reference to the live server profile.\n- Collection capacity is enforced by the shared configuration.\n- Successful catch sends a fresh inventory/discovery snapshot.\n- Invalid animal definitions cannot create collection records.\n\n## Economy (future)
+## Economy and inventory
+- RequestInventory returns a filtered snapshot and is rate-limited.
+- Inventory snapshot contains no mutable reference to the live server profile.
+- Collection capacity is enforced by the shared configuration.
+- Successful catch sends a fresh inventory/discovery snapshot.
+- Invalid animal definitions cannot create collection records.
+
+## Economy (future)
 - [ ] Purchases validate price and balance server-side.
 - [ ] Duplicate remote requests cannot duplicate rewards.
 - [ ] Inventory updates are atomic.
