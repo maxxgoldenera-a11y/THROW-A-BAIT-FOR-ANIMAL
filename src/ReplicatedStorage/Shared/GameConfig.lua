@@ -35,7 +35,7 @@ GameConfig.Wildlife = {
     WanderIntervalMin = 3,
     WanderIntervalMax = 7,
     WanderRadius = 12,
-    SpawnHeight = 1.5,
+    SpawnHeight = 0.95,
 }
 
 GameConfig.Collection = {
