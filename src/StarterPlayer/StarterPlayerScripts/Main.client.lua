@@ -258,6 +258,7 @@ local currentCharge = 0
 local catchActive = false
 local lastTarget = 0.5
 local attractionVisuals = {}
+local attractionVisualGeneration = 0
 
 local function clearAttractionVisuals()
     for _, visual in ipairs(attractionVisuals) do
@@ -268,6 +269,8 @@ end
 
 local function showAttractionVisuals(position, lifetime)
     if typeof(position) ~= "Vector3" then return end
+    attractionVisualGeneration += 1
+    local generation = attractionVisualGeneration
     clearAttractionVisuals()
     local marker = Instance.new("Part")
     marker.Name = "LocalBaitBeacon"
@@ -311,7 +314,9 @@ local function showAttractionVisuals(position, lifetime)
     end
 
     local duration = math.clamp(tonumber(lifetime) or 18, 1, 25)
-    task.delay(duration, clearAttractionVisuals)
+    task.delay(duration, function()
+        if attractionVisualGeneration == generation then clearAttractionVisuals() end
+    end)
 end
 
 local function clearEntries()
