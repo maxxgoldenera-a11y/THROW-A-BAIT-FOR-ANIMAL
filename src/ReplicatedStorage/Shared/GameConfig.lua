@@ -28,7 +28,11 @@ GameConfig.Throwing = {
     DistancePerThrowPower = 3,
 }
 
-GameConfig.Collection = {\n    MaxAnimals = 250,\n}\n\nGameConfig.Training = {
+GameConfig.Collection = {
+    MaxAnimals = 250,
+}
+
+GameConfig.Training = {
     CooldownSeconds = 2,
     BaseEXPToNextPower = 25,
     EXPPerPower = 15,
