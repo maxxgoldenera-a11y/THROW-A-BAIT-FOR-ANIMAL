@@ -58,6 +58,11 @@ function ThrowingService:Start()
             return
         end
 
+        if EncounterService:HasActiveEncounter(player) then
+            throwResult:FireClient(player, false, "Finish your current animal encounter first.")
+            return
+        end
+
         local bait = BaitDatabase[data.EquippedBait]
         local rod = RodDatabase[data.EquippedRod]
         if not bait or not rod then
