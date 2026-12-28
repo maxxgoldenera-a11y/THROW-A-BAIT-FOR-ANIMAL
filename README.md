@@ -101,6 +101,7 @@ src/
       DataService.lua
       TrainingService.lua
       ThrowingService.lua
+      EncounterService.lua
 ```
 
 ## Development status
@@ -116,9 +117,9 @@ src/
 | Player data persistence | Initial implementation with autosave and retry-on-release safeguards; Studio/DataStore test pending |
 | Training progression | Initial server-validated implementation with multi-level EXP handling |
 | Throwing and distance-based Luck | Initial server-side scaffold added; Studio test pending |
-| Bait attraction and animal AI | Planned |
-| Catch battle | Planned |
-| Animal inventory and Index | Planned |
+| Animal attraction encounter | Initial server-side encounter flow with temporary visual marker; Studio test pending |
+| Catch battle | Initial server-authoritative timing challenge; client UI and Studio test pending |
+| Animal inventory and Index | Basic catch records and discovery flags; full inventory/Index UI planned |
 | Random size and mutations | Planned |
 | Economy and sanctuary income | Planned |
 | Evolution and Apex encounters | Planned |
@@ -169,7 +170,7 @@ Roblox Studio's full editor workflow is not available on Android. Source files a
 
 ## Important testing notice
 
-This repository is an early implementation foundation, **not a complete playable game**. The server-side throwing calculation and temporary bait marker have been scaffolded. Player data lifecycle and startup handling have received an initial hardening pass. Attraction AI, catch battle, animal collection, economy, world, UI, and monetization systems are not implemented yet. The code still requires a full security and persistence audit plus Roblox Studio playtesting. Review and test every script in Studio before using it in a live experience.
+This repository is an early implementation foundation, **not a complete playable game**. The server-side throwing calculation and temporary bait marker have been scaffolded. Player data lifecycle and startup handling have received an initial hardening pass. The first attraction and catch encounter scaffold is now implemented server-side using temporary placeholder visuals. Full animal models, client battle UI, robust collection management, economy progression, world, and monetization systems are still pending. The code still requires a full security and persistence audit plus Roblox Studio playtesting. Review and test every script in Studio before using it in a live experience.
 
 ## License
 
