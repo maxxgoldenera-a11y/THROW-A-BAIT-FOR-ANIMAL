@@ -46,7 +46,25 @@
 - [ ] Passive income has caps and clear balancing.
 - [ ] Trading remains unavailable until anti-duplication tests pass.
 
-## Client HUD and interaction\n- [ ] Charge control works with touch and mouse input.\n- [ ] Throw request uses camera aim and server rejects invalid payloads.\n- [ ] Catch target updates remain responsive without excessive remote traffic.\n- [ ] Tapping the catch bar sends a normalized position.\n- [ ] Inventory and Animal Index render server snapshots only.\n- [ ] Collection UI remains usable on narrow mobile screens.\n\n## Release gates
+## Client HUD and interaction
+- [ ] Charge control works with touch and mouse input.
+- [ ] Throw request uses camera aim and server rejects invalid payloads.
+- [ ] Catch target updates remain responsive without excessive remote traffic.
+- [ ] Tapping the catch bar sends a normalized position.
+- [ ] Inventory and Animal Index render server snapshots only.
+- [ ] Collection UI remains usable on narrow mobile screens.
+
+## Client HUD and interaction
+- [ ] Charge control works with touch and mouse input.
+- [ ] Throw request uses camera aim and server rejects invalid payloads.
+- [ ] Training button selects only equipment unlocked by current Throw Power.
+- [ ] Training cooldown and EXP updates display correctly.
+- [ ] Catch target updates remain responsive without excessive remote traffic.
+- [ ] Tapping the catch bar sends a normalized position.
+- [ ] Inventory and Animal Index render server snapshots only.
+- [ ] Collection UI remains usable on narrow mobile screens.
+
+## Release gates
 - [ ] Studio multiplayer tests pass.
 - [ ] Mobile controls are usable on a small screen.
 - [ ] PC and tablet layouts work.
