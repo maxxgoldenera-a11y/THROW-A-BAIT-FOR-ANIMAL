@@ -6,6 +6,7 @@ local DataService = require(ServerScriptService.Services.DataService)
 local TrainingService = require(ServerScriptService.Services.TrainingService)
 local EncounterService = require(ServerScriptService.Services.EncounterService)
 local AnimalCollectionService = require(ServerScriptService.Services.AnimalCollectionService)
+local EquipmentService = require(ServerScriptService.Services.EquipmentService)
 local ThrowingService = require(ServerScriptService.Services.ThrowingService)
 
 local remotes = ReplicatedStorage:FindFirstChild("Remotes")
@@ -20,6 +21,7 @@ local remoteNames = {
     "RequestCatchAction", "CatchState",
     "RequestTrain", "TrainingResult",
     "RequestEquipBait", "RequestEquipRod",
+    "RequestBuyBait", "RequestBuyRod", "RequestShop", "ShopUpdated",
     "InventoryUpdated", "RequestInventory",
 }
 
@@ -64,6 +66,7 @@ end
 DataService:StartAutosave()
 TrainingService:Start()
 AnimalCollectionService:Start()
+EquipmentService:Start()
 EncounterService:Start()
 ThrowingService:Start()
 
