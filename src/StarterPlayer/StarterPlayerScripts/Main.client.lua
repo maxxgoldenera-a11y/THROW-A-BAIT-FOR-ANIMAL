@@ -548,6 +548,7 @@ CatchState.OnClientEvent:Connect(function(payload)
     if payload.Type == "Attracting" then
         statusLabel.Text = payload.Message or "An animal is approaching..."
     elseif payload.Type == "BattleStarted" then
+        clearAttractionVisuals()
         catchActive = true
         catchPanel.Visible = true
         catchTitle.Text = string.upper(payload.AnimalName or "ANIMAL") .. "  •  " .. string.upper(payload.Rarity or "")
@@ -565,10 +566,12 @@ CatchState.OnClientEvent:Connect(function(payload)
         catchProgress.Text = string.format("Progress: %d%%", math.floor(payload.Progress or 0))
         catchHint.Text = payload.Success and "Nice timing!" or "Missed! Try again."
     elseif payload.Type == "Caught" then
+        clearAttractionVisuals()
         catchActive = false
         catchPanel.Visible = false
         statusLabel.Text = string.format("Caught %s! +%d Cash", payload.Animal.DisplayName, payload.Reward or 0)
     elseif payload.Type == "Escaped" or payload.Type == "InventoryFull" then
+        clearAttractionVisuals()
         catchActive = false
         catchPanel.Visible = false
         statusLabel.Text = payload.Message or "Encounter ended."
