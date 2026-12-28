@@ -151,6 +151,10 @@ local function finishCatch(player, session)
     clearSession(player)
 end
 
+function EncounterService:HasActiveEncounter(player)
+    return active[player] ~= nil
+end
+
 function EncounterService:StartEncounter(player, landingPosition, luck, baitId)
     if active[player] or typeof(landingPosition) ~= "Vector3" then return false end
     local candidate = chooseAnimal(luck)
