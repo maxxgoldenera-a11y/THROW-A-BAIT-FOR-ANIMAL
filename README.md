@@ -95,6 +95,9 @@ src/
       BaitDatabase.lua
       RodDatabase.lua
       TrainingDatabase.lua
+  StarterPlayer/
+    StarterPlayerScripts/
+      Main.client.lua
   ServerScriptService/
     Bootstrap.server.lua
     Services/
@@ -124,7 +127,8 @@ src/
 | Random size and mutations | Planned |
 | Economy and sanctuary income | Planned |
 | Evolution and Apex encounters | Planned |
-| Mobile-first gameplay HUD, throwing control, catch UI, collection and Index | Initial client UI scaffold added; Studio test pending |\n| World, effects, and audio | Planned |
+| Mobile-first gameplay HUD, throwing control, catch UI, collection and Index | Initial client UI scaffold added; Studio test pending |
+| World, effects, and audio | Planned |
 | Monetization | Planned; requires careful balancing |
 | QA and release | Not started |
 
