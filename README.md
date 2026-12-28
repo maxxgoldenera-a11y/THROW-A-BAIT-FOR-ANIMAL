@@ -100,6 +100,7 @@ src/
     Services/
       DataService.lua
       TrainingService.lua
+      ThrowingService.lua
 ```
 
 ## Development status
@@ -112,8 +113,8 @@ src/
 | Bait definitions | 8 starter universal baits |
 | Rod definitions | 5 starter rods |
 | Training equipment | 10 starter tiers |
-| Player data persistence | Initial server-side implementation |
-| Training progression | Initial server-validated implementation |
+| Player data persistence | Initial implementation with autosave and retry-on-release safeguards; Studio/DataStore test pending |
+| Training progression | Initial server-validated implementation with multi-level EXP handling |
 | Throwing and distance-based Luck | Initial server-side scaffold added; Studio test pending |
 | Bait attraction and animal AI | Planned |
 | Catch battle | Planned |
@@ -168,7 +169,7 @@ Roblox Studio's full editor workflow is not available on Android. Source files a
 
 ## Important testing notice
 
-This repository is an early implementation foundation, **not a complete playable game**. Only the initial server-side throwing calculation/temporary bait marker has been scaffolded in addition to the foundation. Attraction AI, catch battle, animal collection, economy, world, UI, and monetization systems are not implemented yet. Review and test every script in Studio before using it in a live experience.
+This repository is an early implementation foundation, **not a complete playable game**. The server-side throwing calculation and temporary bait marker have been scaffolded. Player data lifecycle and startup handling have received an initial hardening pass. Attraction AI, catch battle, animal collection, economy, world, UI, and monetization systems are not implemented yet. The code still requires a full security and persistence audit plus Roblox Studio playtesting. Review and test every script in Studio before using it in a live experience.
 
 ## License
 
