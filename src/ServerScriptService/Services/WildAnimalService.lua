@@ -49,7 +49,7 @@ end
 local function getZone()
     local zones = Workspace:FindFirstChild(GameConfig.Wildlife.SpawnZonesFolderName)
     local zone = zones and zones:FindFirstChild(GameConfig.Wildlife.SpawnZoneName)
-    if zone and zone:IsA("BasePart") then return zone end
+    if zone and zone:IsA("BasePart") and zone.Size.X >= 8 and zone.Size.Z >= 8 then return zone end
     return nil
 end
 
@@ -134,7 +134,7 @@ local function addAntler(model, side, color)
         CFrame.Angles(0, 0, math.rad(side * 55)))
 end
 
-local function buildAnimalModel(candidate)
+local function buildAnimalModel(candidate, folder, zone)
     local animalId = candidate.Id
     local color = animalColors[animalId] or rarityColors[candidate.Data.Rarity] or cream
     local model = Instance.new("Model")
@@ -266,8 +266,8 @@ local function buildAnimalModel(candidate)
     model:SetAttribute("AreaId", candidate.Data.Area)
     model:SetAttribute("Rarity", candidate.Data.Rarity)
     model:SetAttribute("Reserved", false)
-    model.Parent = Workspace:FindFirstChild(GameConfig.Wildlife.FolderName)
-    model:PivotTo(CFrame.new(randomPosition(getZone())))
+    model.Parent = folder
+    model:PivotTo(CFrame.new(randomPosition(zone)))
     return model
 end
 
@@ -371,7 +371,7 @@ function WildAnimalService:Start()
                 while countZoneAnimals(folder) < GameConfig.Wildlife.MaxAnimalsPerZone do
                     local candidate = chooseSpawnAnimal()
                     if not candidate then break end
-                    local animal = buildAnimalModel(candidate)
+                    local animal = buildAnimalModel(candidate, folder, zone)
                     if not animal then break end
                     wanderAnimal(animal, zone)
                     task.wait(0.1)
