@@ -129,17 +129,12 @@ local function finishCatch(player, session)
     local data = DataService:Get(player)
     if not data then clearSession(player) return end
 
-    local record = {
-        InstanceId = HttpService:GenerateGUID(false),
-        AnimalId = session.AnimalId,
-        DisplayName = session.Animal.DisplayName,
-        Rarity = session.Animal.Rarity,
-        SizeMultiplier = rollSize(),
-        BaseValue = session.Animal.BaseValue,
-        CaughtAt = os.time(),
-    }
-    table.insert(data.AnimalInventory, record)
-    data.DiscoveredAnimals[session.AnimalId] = true
+    local record = AnimalCollectionService:AddCaughtAnimal(player, session.AnimalId)
+    if not record then
+        send(player, {Type = "InventoryFull", Message = "Your animal inventory is full."})
+        clearSession(player)
+        return
+    end
 
     local reward = math.max(1, math.floor(session.Animal.BaseValue * 0.25))
     data.Cash += reward
@@ -148,6 +143,11 @@ local function finishCatch(player, session)
     if cash then cash.Value = data.Cash end
 
     send(player, {Type = "Caught", Animal = record, Reward = reward})
+    local inventoryUpdated = ReplicatedStorage.Remotes:FindFirstChild("InventoryUpdated")
+    local snapshot = AnimalCollectionService:GetSnapshot(player)
+    if inventoryUpdated and snapshot then
+        inventoryUpdated:FireClient(player, {Type = "Snapshot", Data = snapshot})
+    end
     clearSession(player)
 end
 
