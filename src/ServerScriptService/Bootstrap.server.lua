@@ -4,6 +4,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local DataService = require(ServerScriptService.Services.DataService)
 local TrainingService = require(ServerScriptService.Services.TrainingService)
+local ThrowingService = require(ServerScriptService.Services.ThrowingService)
 
 local remotes = ReplicatedStorage:FindFirstChild("Remotes")
 if not remotes then
@@ -46,6 +47,7 @@ local function setupLeaderstats(player, data)
 end
 
 TrainingService:Start()
+ThrowingService:Start()
 
 Players.PlayerAdded:Connect(function(player)
     local data = DataService:Load(player)
