@@ -95,6 +95,7 @@ function ThrowingService:Start()
             distance * GameConfig.Throwing.DistanceLuckScale + bait.LuckBonus + rod.Luck,
             0, 10
         )
+        local attractionRadius = 30 * math.clamp(bait.AttractionRange or 1, 0.5, 5)
 
         local baitVisual = Instance.new("Part")
         baitVisual.Name = "ThrownBait"
@@ -120,6 +121,7 @@ function ThrowingService:Start()
             RodId = data.EquippedRod,
             EncounterStarted = encounterStarted,
             ExpiresIn = BAIT_LIFETIME,
+            AttractionRadius = attractionRadius,
         })
     end)
 
