@@ -106,6 +106,7 @@ src/
       ThrowingService.lua
       EncounterService.lua
       AnimalCollectionService.lua
+      EquipmentService.lua
 ```
 
 ## Development status
@@ -122,7 +123,7 @@ src/
 | Player data persistence | Initial implementation with autosave and retry-on-release safeguards; Studio/DataStore test pending |
 | Training progression | Initial server-validated implementation with multi-level EXP handling |
 | Throwing and distance-based Luck | Initial server-side scaffold added; Studio test pending |
-| Animal attraction encounter | Initial server-side encounter flow with temporary visual marker; Studio test pending |
+| Animal attraction encounter | Server-side bait attraction power/range modifiers and temporary encounter marker; Studio test pending |
 | Catch battle | Initial server-authoritative timing challenge; client UI and Studio test pending |
 | Animal inventory and Index | Server-owned collection records, discovery snapshot, capacity checks, and initial client collection/Index UI; Studio test pending |
 | Random size and mutations | Planned |
@@ -176,7 +177,7 @@ Roblox Studio's full editor workflow is not available on Android. Source files a
 
 ## Important testing notice
 
-This repository is an early implementation foundation, **not a complete playable game**. The server-side throwing calculation and temporary bait marker have been scaffolded. Player data lifecycle and startup handling have received an initial hardening pass. The first attraction and catch encounter scaffold is implemented server-side using temporary placeholder visuals. Server-side collection snapshots and discovery updates are now available; full animal models, deeper economy progression, world, and monetization systems are still pending. Initial training and bait/rod shop controls are scaffolded in the client HUD, but are not Studio-tested. The first mobile-first client HUD and collection/Index screens have been scaffolded but are not Studio-tested. The code still requires a full security and persistence audit plus Roblox Studio playtesting. Review and test every script in Studio before using it in a live experience.
+This repository is an early implementation foundation, **not a complete playable game**. The server-side throwing calculation and temporary bait marker have been scaffolded. Player data lifecycle and startup handling have received an initial hardening pass. The attraction flow uses bait attraction power and effective radius to calculate notice chance and arrival time; successful attraction starts a server-selected catch encounter using temporary placeholder visuals. The current radius/chance model is simulated until ambient wild animal entities are added. Server-side collection snapshots and discovery updates are now available; full animal models, deeper economy progression, world, and monetization systems are still pending. Initial training and bait/rod shop controls are scaffolded in the client HUD, but are not Studio-tested. The first mobile-first client HUD and collection/Index screens have been scaffolded but are not Studio-tested. The code still requires a full security and persistence audit plus Roblox Studio playtesting. Review and test every script in Studio before using it in a live experience.
 
 ## License
 
