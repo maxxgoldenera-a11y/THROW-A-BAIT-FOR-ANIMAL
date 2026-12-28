@@ -53,7 +53,7 @@ function ThrowingService:Start()
             throwResult:FireClient(player, false, "Player data is not ready.")
             return
         end
-        if #data.AnimalInventory >= 250 then
+        if #data.AnimalInventory >= GameConfig.Collection.MaxAnimals then
             throwResult:FireClient(player, false, "Your animal inventory is full.")
             return
         end
