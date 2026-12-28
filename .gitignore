@@ -1,0 +1,15 @@
+# Rojo / Roblox Studio
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+*.rbxl.lock
+*.rbxm.lock
+
+# Local tooling
+node_modules/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
