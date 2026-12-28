@@ -98,3 +98,13 @@
 - [ ] Equipped bait and rod persist after leaving and rejoining.
 - [ ] Throwing and catch battle use the currently equipped bait and rod.
 - [ ] Shop remains usable on narrow mobile screens.
+
+## Bait attraction modifiers
+- [ ] Basic Berry has the baseline attraction chance and radius.
+- [ ] Higher AttractionPower increases the chance an animal notices bait.
+- [ ] Higher AttractionRange increases effective attraction radius and shortens arrival time.
+- [ ] Every bait can still attract every species; no species filter is introduced.
+- [ ] Attraction failure clears the encounter and permits a later throw.
+- [ ] Attraction modifiers do not directly increase rarity selection or animal size.
+- [ ] Client cannot submit or modify attraction stats.
+- [ ] Switching bait changes the next throw's server-calculated attraction values.
