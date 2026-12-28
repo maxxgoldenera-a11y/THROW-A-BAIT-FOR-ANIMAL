@@ -1,0 +1,16 @@
+{
+  "name": "ThrowABaitForAnimal",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Shared": { "$path": "src/ReplicatedStorage/Shared" },
+      "Remotes": { "$className": "Folder" }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Services": { "$path": "src/ServerScriptService/Services" },
+      "Bootstrap.server.lua": { "$path": "src/ServerScriptService/Bootstrap.server.lua" }
+    }
+  }
+}
