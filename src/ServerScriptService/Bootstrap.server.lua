@@ -4,7 +4,8 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local DataService = require(ServerScriptService.Services.DataService)
 local TrainingService = require(ServerScriptService.Services.TrainingService)
-local EncounterService = require(ServerScriptService.Services.EncounterService)\nlocal AnimalCollectionService = require(ServerScriptService.Services.AnimalCollectionService)
+local EncounterService = require(ServerScriptService.Services.EncounterService)
+local AnimalCollectionService = require(ServerScriptService.Services.AnimalCollectionService)
 local ThrowingService = require(ServerScriptService.Services.ThrowingService)
 
 local remotes = ReplicatedStorage:FindFirstChild("Remotes")
@@ -62,7 +63,8 @@ end
 
 DataService:StartAutosave()
 TrainingService:Start()
-AnimalCollectionService:Start()\nEncounterService:Start()
+AnimalCollectionService:Start()
+EncounterService:Start()
 ThrowingService:Start()
 
 Players.PlayerAdded:Connect(onPlayerAdded)
