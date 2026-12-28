@@ -7,6 +7,7 @@ local Debris = game:GetService("Debris")
 
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local AnimalDatabase = require(ReplicatedStorage.Shared.AnimalDatabase)
+local BaitDatabase = require(ReplicatedStorage.Shared.BaitDatabase)
 local RodDatabase = require(ReplicatedStorage.Shared.RodDatabase)
 local DataService = require(ServerScriptService.Services.DataService)
 local AnimalCollectionService = require(ServerScriptService.Services.AnimalCollectionService)
@@ -16,6 +17,8 @@ local active = {}
 local lastActionAt = {}
 
 local ENCOUNTER_TIMEOUT = 18
+local BASE_ATTRACTION_RADIUS = 30
+local BASE_ATTRACTION_TIME = 3.2
 local BATTLE_TIMEOUT = 35
 local ACTION_COOLDOWN = 0.35
 local CATCH_GAIN = 16
@@ -158,25 +161,72 @@ end
 
 function EncounterService:StartEncounter(player, landingPosition, luck, baitId)
     if active[player] or typeof(landingPosition) ~= "Vector3" then return false end
-    local candidate = chooseAnimal(luck)
-    if not candidate then return false end
+
+    local data = DataService:Get(player)
+    local selectedBaitId = data and data.EquippedBait
+    local bait = selectedBaitId and BaitDatabase[selectedBaitId]
+    if not bait or (baitId and baitId ~= selectedBaitId) then return false end
+
+    local attractionPower = math.clamp(tonumber(bait.AttractionPower) or 1, 0.5, 5)
+    local attractionRange = math.clamp(tonumber(bait.AttractionRange) or 1, 0.5, 5)
+    local attractionRadius = BASE_ATTRACTION_RADIUS * attractionRange
+    local attractionChance = math.clamp(
+        0.80 + (attractionPower - 1) * 0.06 + (attractionRange - 1) * 0.15,
+        0.80,
+        0.93
+    )
+    local attractionDuration = math.clamp(
+        BASE_ATTRACTION_TIME / math.sqrt(attractionRange),
+        1.5,
+        BASE_ATTRACTION_TIME
+    )
 
     local session = {
         State = "Attracting",
-        AnimalId = candidate.Id,
-        Animal = candidate.Data,
-        Marker = createAnimalMarker(candidate, landingPosition),
+        Marker = nil,
         Luck = luck,
-        BaitId = baitId,
+        BaitId = selectedBaitId,
+        AttractionPower = attractionPower,
+        AttractionRange = attractionRange,
+        AttractionRadius = attractionRadius,
+        AttractionChance = attractionChance,
     }
     active[player] = session
-    send(player, {Type = "Attracting", Message = "An animal noticed your bait!"})
+    send(player, {
+        Type = "Attracting",
+        Message = "Your bait is attracting animals...",
+        AttractionRadius = attractionRadius,
+        AttractionDuration = attractionDuration,
+    })
 
-    task.delay(2.6, function()
+    task.delay(attractionDuration, function()
         if active[player] ~= session or not player.Parent then return end
-        local data = DataService:Get(player)
-        local rod = data and RodDatabase[data.EquippedRod]
-        if not rod then clearSession(player) return end
+        if math.random() > session.AttractionChance then
+            send(player, {
+                Type = "Escaped",
+                Message = "No animal noticed the bait. Try bait with stronger attraction or wider range.",
+            })
+            clearSession(player)
+            return
+        end
+
+        local candidate = chooseAnimal(session.Luck)
+        if not candidate then
+            send(player, {Type = "Escaped", Message = "No animals are available in this area yet."})
+            clearSession(player)
+            return
+        end
+
+        session.AnimalId = candidate.Id
+        session.Animal = candidate.Data
+        session.Marker = createAnimalMarker(candidate, landingPosition)
+
+        local currentData = DataService:Get(player)
+        local rod = currentData and RodDatabase[currentData.EquippedRod]
+        if not rod then
+            clearSession(player)
+            return
+        end
 
         session.State = "Battle"
         session.BattleStartedAt = os.clock()
