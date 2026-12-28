@@ -59,8 +59,10 @@ function DataService:Get(player)
 end
 
 function DataService:Load(player)
+    while loading[player] do
+        task.wait(0.1)
+    end
     if sessions[player] then return sessions[player] end
-    if loading[player] then return nil end
     loading[player] = true
 
     local key = "Player_" .. player.UserId
@@ -111,11 +113,12 @@ function DataService:Save(player)
 end
 
 function DataService:Release(player)
-    if releasing[player] then return end
+    if releasing[player] then
+        while releasing[player] do task.wait(0.1) end
+        return
+    end
     releasing[player] = true
 
-    -- Retry transient DataStore failures. Keep the session in memory if every
-    -- attempt fails so the autosave/shutdown path still has a chance to save it.
     local saved = false
     for attempt = 1, 3 do
         while saving[player] do task.wait(0.1) end
@@ -140,7 +143,7 @@ function DataService:StartAutosave()
         while true do
             task.wait(60)
             for player in pairs(sessions) do
-                if player.Parent and not releasing[player] then
+                if not releasing[player] then
                     task.spawn(function()
                         self:Save(player)
                     end)
