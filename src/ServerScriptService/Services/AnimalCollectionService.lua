@@ -99,17 +99,18 @@ function AnimalCollectionService:GetSnapshot(player)
         end
     end
 
+    local totalSpecies = 0
+    for _ in pairs(AnimalDatabase) do
+        totalSpecies += 1
+    end
+
     return {
         Inventory = inventory,
         DiscoveredAnimals = discovered,
         InventoryCount = #inventory,
         InventoryCapacity = GameConfig.Collection.MaxAnimals,
         DiscoveredCount = discoveredCount,
-        TotalSpecies = # (function()
-            local ids = {}
-            for _ in pairs(AnimalDatabase) do table.insert(ids, true) end
-            return ids
-        end)(),
+        TotalSpecies = totalSpecies,
     }
 end
 
