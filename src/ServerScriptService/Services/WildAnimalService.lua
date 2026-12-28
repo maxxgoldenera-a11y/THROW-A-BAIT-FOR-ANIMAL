@@ -374,6 +374,50 @@ local function wanderAnimal(animal, zone)
     end)
 end
 
+function WildAnimalService:BeginAttraction(landingPosition, radius, token, areaId)
+    local folder = Workspace:FindFirstChild(GameConfig.Wildlife.FolderName)
+    if not folder or typeof(landingPosition) ~= "Vector3" or type(token) ~= "string" then
+        return
+    end
+
+    for _, animal in ipairs(folder:GetChildren()) do
+        if animal:IsA("Model") and animal.PrimaryPart and animal.Parent
+            and animal:GetAttribute("AreaId") == areaId
+            and animal:GetAttribute("Reserved") ~= true
+            and animal:GetAttribute("AttractionToken") == nil
+            and (animal:GetPivot().Position - landingPosition).Magnitude <= radius then
+            animal:SetAttribute("AttractionToken", token)
+            animal:SetAttribute("AnimationState", "Noticing")
+            local highlight = Instance.new("Highlight")
+            highlight.Name = "AttractionHighlight"
+            highlight.Adornee = animal
+            highlight.FillColor = Color3.fromRGB(183, 243, 107)
+            highlight.OutlineColor = Color3.fromRGB(210, 255, 160)
+            highlight.FillTransparency = 0.78
+            highlight.OutlineTransparency = 0.12
+            highlight.DepthMode = Enum.HighlightDepthMode.Occluded
+            highlight.Parent = animal
+        end
+    end
+end
+
+function WildAnimalService:EndAttraction(token)
+    if type(token) ~= "string" then return end
+    local folder = Workspace:FindFirstChild(GameConfig.Wildlife.FolderName)
+    if not folder then return end
+
+    for _, animal in ipairs(folder:GetChildren()) do
+        if animal:IsA("Model") and animal:GetAttribute("AttractionToken") == token then
+            animal:SetAttribute("AttractionToken", nil)
+            local highlight = animal:FindFirstChild("AttractionHighlight")
+            if highlight then highlight:Destroy() end
+            if animal:GetAttribute("Reserved") ~= true then
+                animal:SetAttribute("AnimationState", "Idle")
+            end
+        end
+    end
+end
+
 function WildAnimalService:FindAndReserveNearby(landingPosition, radius, areaId, luck)
     local folder = Workspace:FindFirstChild(GameConfig.Wildlife.FolderName)
     if not folder then return nil end
