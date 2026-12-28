@@ -198,6 +198,13 @@ function EncounterService:StartEncounter(player, landingPosition, luck, baitId)
             Duration = BATTLE_TIMEOUT,
         })
 
+        task.spawn(function()
+            while active[player] == session and session.State == "Battle" and player.Parent do
+                send(player, {Type = "TargetUpdate", Target = currentTarget(session, os.clock())})
+                task.wait(0.1)
+            end
+        end)
+
         task.delay(BATTLE_TIMEOUT, function()
             if active[player] == session and session.State == "Battle" then
                 send(player, {Type = "Escaped", Message = "The animal escaped!"})
