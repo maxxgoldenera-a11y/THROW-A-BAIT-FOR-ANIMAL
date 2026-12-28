@@ -28,12 +28,7 @@ function TrainingService:Start()
     local resultRemote = remotes:WaitForChild("TrainingResult")
 
     requestTrain.OnServerEvent:Connect(function(player, equipmentId)
-        if typeof(equipmentId) ~= "string" then return end
-        local now = os.clock()
-        if lastTrainingAt[player] and now - lastTrainingAt[player] < GameConfig.Training.CooldownSeconds then
-            resultRemote:FireClient(player, false, "Please wait before training again.")
-            return
-        end
+        if typeof(equipmentId) ~= "string" or #equipmentId > 64 then return end
 
         local equipment = TrainingDatabase[equipmentId]
         local data = DataService:Get(player)
@@ -45,6 +40,12 @@ function TrainingService:Start()
             resultRemote:FireClient(player, false, "Player data is not ready.")
             return
         end
+
+        local now = os.clock()
+        if lastTrainingAt[player] and now - lastTrainingAt[player] < GameConfig.Training.CooldownSeconds then
+            resultRemote:FireClient(player, false, "Please wait before training again.")
+            return
+        end
         if data.ThrowPower < equipment.RequiredThrowPower then
             resultRemote:FireClient(player, false, "Your Throw Power is too low for this equipment.")
             return
@@ -52,8 +53,8 @@ function TrainingService:Start()
 
         lastTrainingAt[player] = now
         data.EXP += equipment.EXPPerSession
+
         local powerIncreased = false
-        -- Preserve overflow and support multiple level-ups from one training award.
         while data.EXP >= expRequiredForNextPower(data.ThrowPower) do
             data.EXP -= expRequiredForNextPower(data.ThrowPower)
             data.ThrowPower += 1
