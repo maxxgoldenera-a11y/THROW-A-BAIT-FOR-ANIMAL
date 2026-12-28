@@ -303,6 +303,8 @@ local function playAttractionReaction(animal)
     if animal.Parent and animal:GetAttribute("Reserved") == true then
         down:Play()
         down.Completed:Wait()
+    elseif animal.Parent then
+        animal:PivotTo(base)
     end
     connection:Disconnect()
     driver:Destroy()
@@ -415,6 +417,12 @@ function WildAnimalService:Release(animal)
     if animal and animal.Parent then
         animal:SetAttribute("Reserved", false)
         animal:SetAttribute("AnimationState", "Idle")
+        task.delay(0.55, function()
+            local zone = getZone()
+            if animal.Parent and animal:GetAttribute("Reserved") ~= true and zone then
+                wanderAnimal(animal, zone)
+            end
+        end)
     end
 end
 
