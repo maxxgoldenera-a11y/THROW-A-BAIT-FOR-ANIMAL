@@ -125,3 +125,15 @@
 - [ ] Verify the spawner replenishes consumed animals without exceeding the configured cap.
 - [ ] Verify no wildlife spawns when the configured spawn zone is missing.
 - [ ] Run multiplayer and performance tests in Roblox Studio.
+
+
+## Procedural animal models
+- [ ] Verify all 12 Green Meadow species build a Model with a valid PrimaryPart.
+- [ ] Verify each model exposes the correct AnimalId, AreaId, Rarity, and Reserved attributes.
+- [ ] Verify all visual parts are anchored, non-collidable, and non-queryable.
+- [ ] Verify species silhouettes (ears, beaks, tails, wings, spines, or antlers) are present where expected.
+- [ ] Verify name labels remain readable and do not obstruct the animal.
+- [ ] Verify model pivots and wandering keep the full animal inside the spawn zone.
+- [ ] Verify spawn zones smaller than 8×8 studs are rejected safely.
+- [ ] Verify model movement stops after reservation and resumes after release.
+- [ ] Profile server and client performance with the full eight-animal population.
