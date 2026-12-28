@@ -108,3 +108,20 @@
 - [ ] Attraction modifiers do not directly increase rarity selection or animal size.
 - [ ] Client cannot submit or modify attraction stats.
 - [ ] Switching bait changes the next throw's server-calculated attraction values.
+
+
+## Wild animal spawning and attraction
+- [ ] Create `Workspace/AnimalSpawnZones/GreenMeadowSpawnZone` as a BasePart and verify wildlife appears only inside its bounds.
+- [ ] Verify the server maintains no more than the configured number of Green Meadow animals.
+- [ ] Verify spawned animals have valid AnimalId, AreaId, and Rarity attributes.
+- [ ] Verify wandering remains inside the spawn zone.
+- [ ] Verify a throw only detects unreserved animals within the server-calculated attraction radius.
+- [ ] Verify animals outside the radius cannot be selected.
+- [ ] Verify bait range changes detection radius but does not restrict species.
+- [ ] Verify Luck changes weighted selection among nearby animals, without guaranteeing rarity.
+- [ ] Verify one wild animal cannot be reserved by two simultaneous encounters.
+- [ ] Verify a failed/expired encounter releases the reserved animal.
+- [ ] Verify a successful catch consumes exactly the reserved wild animal.
+- [ ] Verify the spawner replenishes consumed animals without exceeding the configured cap.
+- [ ] Verify no wildlife spawns when the configured spawn zone is missing.
+- [ ] Run multiplayer and performance tests in Roblox Studio.
