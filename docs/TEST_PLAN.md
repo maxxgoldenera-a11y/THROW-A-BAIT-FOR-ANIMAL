@@ -155,3 +155,13 @@
 - [ ] Verify an older cleanup timer cannot remove visuals belonging to a newer throw.
 - [ ] Verify visual effects are client-only and do not affect server attraction radius, selection, or catch outcomes.
 - [ ] Profile effect rendering on low-end mobile devices.
+
+
+## Animal attraction behavior
+- [ ] Nearby unreserved animals show a lime attraction highlight as soon as bait lands.
+- [ ] Animals outside the server-calculated attraction radius do not show attraction feedback.
+- [ ] Attraction feedback is cleared when the encounter starts, fails, times out, or the player leaves.
+- [ ] Overlapping players cannot clear another player's attraction highlight.
+- [ ] Reserved animals retain their catch reaction until released or consumed.
+- [ ] Attraction highlights do not change species eligibility, rarity weights, size rolls, or catch rewards.
+- [ ] Verify highlight readability and rendering cost on low-end mobile devices in Roblox Studio.
