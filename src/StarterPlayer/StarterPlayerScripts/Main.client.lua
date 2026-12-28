@@ -340,7 +340,7 @@ local function renderShop()
         row.LayoutOrder = index
         row.Parent = shopList
         corner(row, 8)
-        local detail = isBait and string.format("Attraction %.2fx  •  Luck +%.2f", item.AttractionPower or 1, item.LuckBonus or 0)
+        local detail = isBait and string.format("Power %.2fx  •  Range %.2fx  •  Luck +%.2f", item.AttractionPower or 1, item.AttractionRange or 1, item.LuckBonus or 0)
             or string.format("Luck +%.2f  •  Control %.2fx", item.Luck or 0, item.Control or 1)
         makeLabel(row, "ItemName", item.DisplayName, UDim2.new(0.62, -12, 0, 25), UDim2.fromOffset(10, 5), 14, Color3.fromRGB(183, 243, 107))
         makeLabel(row, "Details", detail, UDim2.new(0.62, -12, 0, 22), UDim2.fromOffset(10, 32), 10, Color3.fromRGB(192, 205, 184))
@@ -415,12 +415,11 @@ inventoryButton.Activated:Connect(function()
     if inventoryPanel.Visible then RequestInventory:FireServer() end
 end)
 closeButton.Activated:Connect(function() inventoryPanel.Visible = false end)
-collectionTab.Activated:Connect(function() setTab("Collection")
-setShopCategory("Bait") end)
+collectionTab.Activated:Connect(function() setTab("Collection") end)
 indexTab.Activated:Connect(function() setTab("Index") end)
 
 local function beginCharge(input)
-    if charging or catchActive or inventoryPanel.Visible then return end
+    if charging or catchActive or inventoryPanel.Visible or shopPanel.Visible then return end
     if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
     charging = true
     chargeStartedAt = os.clock()
@@ -476,7 +475,7 @@ ThrowResult.OnClientEvent:Connect(function(success, result)
         statusLabel.Text = tostring(result)
         return
     end
-    statusLabel.Text = string.format("Throw: %.0f studs  •  Luck %.2f", result.Distance or 0, result.Luck or 0)
+    statusLabel.Text = string.format("Throw: %.0f studs  •  Luck %.2f  •  Attraction radius %.0f", result.Distance or 0, result.Luck or 0, result.AttractionRadius or 30)
 end)
 
 CatchState.OnClientEvent:Connect(function(payload)
@@ -538,3 +537,4 @@ task.spawn(function()
 end)
 
 setTab("Collection")
+setShopCategory("Bait")
