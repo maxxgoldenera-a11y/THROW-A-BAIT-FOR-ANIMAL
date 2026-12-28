@@ -2,6 +2,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Debris = game:GetService("Debris")
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -255,6 +257,62 @@ local chargeStartedAt = 0
 local currentCharge = 0
 local catchActive = false
 local lastTarget = 0.5
+local attractionVisuals = {}
+
+local function clearAttractionVisuals()
+    for _, visual in ipairs(attractionVisuals) do
+        if visual and visual.Parent then visual:Destroy() end
+    end
+    table.clear(attractionVisuals)
+end
+
+local function showAttractionVisuals(position, lifetime)
+    if typeof(position) ~= "Vector3" then return end
+    clearAttractionVisuals()
+    local marker = Instance.new("Part")
+    marker.Name = "LocalBaitBeacon"
+    marker.Shape = Enum.PartType.Ball
+    marker.Size = Vector3.new(0.75, 0.75, 0.75)
+    marker.Material = Enum.Material.Neon
+    marker.Color = Color3.fromRGB(183, 243, 107)
+    marker.Anchored = true
+    marker.CanCollide = false
+    marker.CanTouch = false
+    marker.CanQuery = false
+    marker.Position = position + Vector3.new(0, 0.45, 0)
+    marker.Parent = workspace
+    table.insert(attractionVisuals, marker)
+    local light = Instance.new("PointLight")
+    light.Color = marker.Color
+    light.Brightness = 1.5
+    light.Range = 12
+    light.Parent = marker
+
+    for index = 1, 3 do
+        local ring = Instance.new("Part")
+        ring.Name = "BaitAttractionPulse"
+        ring.Shape = Enum.PartType.Cylinder
+        ring.Size = Vector3.new(0.12, 2 + index * 1.8, 2 + index * 1.8)
+        ring.Material = Enum.Material.Neon
+        ring.Color = marker.Color
+        ring.Transparency = 0.25 + index * 0.12
+        ring.Anchored = true
+        ring.CanCollide = false
+        ring.CanTouch = false
+        ring.CanQuery = false
+        ring.CFrame = CFrame.new(position + Vector3.new(0, 0.08 + index * 0.025, 0))
+            * CFrame.Angles(0, 0, math.rad(90))
+        ring.Parent = workspace
+        table.insert(attractionVisuals, ring)
+        local tween = TweenService:Create(ring,
+            TweenInfo.new(1.25 + index * 0.18, Enum.EasingStyle.Sine, Enum.EasingDirection.Out, -1),
+            {Size = Vector3.new(0.12, 7 + index * 2, 7 + index * 2), Transparency = 0.92})
+        tween:Play()
+    end
+
+    local duration = math.clamp(tonumber(lifetime) or 18, 1, 25)
+    task.delay(duration, clearAttractionVisuals)
+end
 
 local function clearEntries()
     for _, child in ipairs(list:GetChildren()) do
@@ -475,7 +533,8 @@ ThrowResult.OnClientEvent:Connect(function(success, result)
         statusLabel.Text = tostring(result)
         return
     end
-    statusLabel.Text = string.format("Throw: %.0f studs  •  Luck %.2f  •  Attraction radius %.0f", result.Distance or 0, result.Luck or 0, result.AttractionRadius or 30)
+    showAttractionVisuals(result.LandingPosition, result.ExpiresIn)
+    statusLabel.Text = string.format("Bait landed! Animals can sense it nearby.  •  %.0f studs", result.Distance or 0)
 end)
 
 CatchState.OnClientEvent:Connect(function(payload)
