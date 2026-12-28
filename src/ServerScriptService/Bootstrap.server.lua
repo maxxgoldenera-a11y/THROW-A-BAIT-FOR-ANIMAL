@@ -8,6 +8,7 @@ local EncounterService = require(ServerScriptService.Services.EncounterService)
 local AnimalCollectionService = require(ServerScriptService.Services.AnimalCollectionService)
 local EquipmentService = require(ServerScriptService.Services.EquipmentService)
 local ThrowingService = require(ServerScriptService.Services.ThrowingService)
+local WildAnimalService = require(ServerScriptService.Services.WildAnimalService)
 
 local remotes = ReplicatedStorage:FindFirstChild("Remotes")
 if not remotes then
@@ -67,6 +68,7 @@ DataService:StartAutosave()
 TrainingService:Start()
 AnimalCollectionService:Start()
 EquipmentService:Start()
+WildAnimalService:Start()
 EncounterService:Start()
 ThrowingService:Start()
 
