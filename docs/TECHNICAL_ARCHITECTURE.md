@@ -67,3 +67,11 @@ The source tree is intended for Rojo. Roblox Studio is required for actual insta
 - Luck weights only the nearby candidates; bait does not filter species or guarantee rarity.
 - The selected entity is reserved for one encounter. Failed/expired encounters release it; successful catches consume it.
 - The spawner replenishes the population up to the configured cap. The spawn zone is a Studio-authored map part, not auto-created at an arbitrary world coordinate.
+
+
+## Procedural wildlife presentation
+- Wild animals are assembled as server-created Roblox Models from simple Parts; no external mesh assets are required for the prototype.
+- The starter roster has species-specific silhouettes and color palettes (for example rabbit ears, bird beaks/wings, hedgehog spines, and deer antlers).
+- Every visual part is anchored and non-collidable. The model PrimaryPart is the pivot used for bounded wandering and attraction-radius checks.
+- A valid spawn zone must be a BasePart at least 8×8 studs. Its local CFrame is used for spawn placement and wandering bounds, including rotated zones.
+- These are temporary prototype visuals. Final meshes, rigs, animation assets, and Studio performance tests remain future work.
