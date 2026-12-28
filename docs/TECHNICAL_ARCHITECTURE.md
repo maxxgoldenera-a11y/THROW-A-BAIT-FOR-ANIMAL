@@ -29,7 +29,7 @@ Never accept client-supplied cash, rarity, animal IDs, size, catch success, or r
 - Cash, EXP, ThrowPower
 - EquippedBait, EquippedRod
 - BaitInventory, RodInventory
-- AnimalInventory, DiscoveredAnimals
+- AnimalInventory, DiscoveredAnimals\n- Collection capacity is configured centrally; only the server creates catch records\n- Inventory snapshots expose a filtered copy of collection fields, never the live profile table
 - Version
 
 New data fields must be reconciled with defaults and migrated deliberately. Do not reset player data to add fields.
@@ -38,7 +38,7 @@ New data fields must be reconciled with defaults and migrated deliberately. Do n
 - RequestThrow → ThrowResult
 - RequestTrain → TrainingResult
 - RequestCatchAction → CatchState (client sends normalized indicator position; server checks timing and owns progress/rewards)
-- RequestEquipBait / RequestEquipRod → InventoryUpdated
+- RequestEquipBait / RequestEquipRod → InventoryUpdated\n- RequestInventory → InventoryUpdated (filtered collection snapshot)
 
 Every remote must validate types, ranges, ownership, cooldowns, and player state on the server.
 
