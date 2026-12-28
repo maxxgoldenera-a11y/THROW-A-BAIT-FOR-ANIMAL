@@ -18,6 +18,23 @@ local rarityColors = {
     Legendary = Color3.fromRGB(255, 190, 70),
     Mythical = Color3.fromRGB(255, 100, 190),
 }
+local animalColors = {
+    Rabbit = Color3.fromRGB(224, 202, 177),
+    Chicken = Color3.fromRGB(246, 226, 174),
+    Duck = Color3.fromRGB(245, 204, 75),
+    Squirrel = Color3.fromRGB(166, 101, 57),
+    Hedgehog = Color3.fromRGB(125, 92, 69),
+    Frog = Color3.fromRGB(105, 190, 105),
+    Fox = Color3.fromRGB(220, 117, 55),
+    Deer = Color3.fromRGB(176, 126, 78),
+    Owl = Color3.fromRGB(137, 105, 78),
+    Bear = Color3.fromRGB(123, 82, 58),
+    SpiritWolf = Color3.fromRGB(143, 174, 196),
+    VerdantStag = Color3.fromRGB(106, 180, 111),
+}
+local cream = Color3.fromRGB(245, 230, 202)
+local dark = Color3.fromRGB(48, 42, 40)
+local eyeWhite = Color3.fromRGB(255, 255, 255)
 
 local function getOrCreateFolder(parent, name)
     local folder = parent:FindFirstChild(name)
@@ -59,48 +76,181 @@ end
 local function randomPosition(zone)
     local halfX = math.max(2, zone.Size.X * 0.5 - 2)
     local halfZ = math.max(2, zone.Size.Z * 0.5 - 2)
-    return Vector3.new(
-        zone.Position.X + (math.random() * 2 - 1) * halfX,
-        zone.Position.Y + zone.Size.Y * 0.5 + GameConfig.Wildlife.SpawnHeight,
-        zone.Position.Z + (math.random() * 2 - 1) * halfZ
+    local localPosition = Vector3.new(
+        (math.random() * 2 - 1) * halfX,
+        zone.Size.Y * 0.5 + GameConfig.Wildlife.SpawnHeight,
+        (math.random() * 2 - 1) * halfZ
     )
+    return zone.CFrame:PointToWorldSpace(localPosition)
 end
 
-local function countZoneAnimals(folder)
-    local count = 0
-    for _, animal in ipairs(folder:GetChildren()) do
-        if animal:IsA("BasePart") and animal:GetAttribute("AreaId") == GameConfig.StartingArea then
-            count += 1
-        end
+local function addPart(model, name, size, offset, color, shape, rotation)
+    local part = Instance.new("Part")
+    part.Name = name
+    part.Shape = shape or Enum.PartType.Ball
+    part.Size = size
+    part.Material = Enum.Material.SmoothPlastic
+    part.Color = color
+    part.Anchored = true
+    part.CanCollide = false
+    part.CanTouch = false
+    part.CanQuery = false
+    part.Massless = true
+    part.CFrame = CFrame.new(offset) * (rotation or CFrame.new())
+    part.Parent = model
+    return part
+end
+
+local function addEyes(model, headZ, headY, spread)
+    for _, side in ipairs({-1, 1}) do
+        addPart(model, "EyeWhite", Vector3.new(0.19, 0.22, 0.10),
+            Vector3.new(side * spread, headY + 0.08, headZ - 0.34), eyeWhite)
+        addPart(model, "Eye", Vector3.new(0.09, 0.12, 0.06),
+            Vector3.new(side * spread, headY + 0.08, headZ - 0.40), dark)
     end
-    return count
 end
 
-local function createWildAnimal(folder, zone)
-    local candidate = chooseSpawnAnimal()
-    if not candidate then return end
+local function addLegs(model, color, count)
+    local positions
+    if count == 2 then
+        positions = {Vector3.new(-0.28, 0.34, 0.1), Vector3.new(0.28, 0.34, 0.1)}
+    else
+        positions = {
+            Vector3.new(-0.38, 0.32, -0.35), Vector3.new(0.38, 0.32, -0.35),
+            Vector3.new(-0.38, 0.32, 0.42), Vector3.new(0.38, 0.32, 0.42),
+        }
+    end
+    for _, position in ipairs(positions) do
+        addPart(model, "Leg", Vector3.new(0.22, 0.52, 0.22), position, color)
+    end
+end
 
-    local animal = Instance.new("Part")
-    animal.Name = "WildAnimal_" .. candidate.Id
-    animal.Shape = Enum.PartType.Ball
-    animal.Size = Vector3.new(2.4, 2.4, 2.4)
-    animal.Material = Enum.Material.SmoothPlastic
-    animal.Color = rarityColors[candidate.Data.Rarity] or Color3.new(1, 1, 1)
-    animal.Anchored = true
-    animal.CanCollide = false
-    animal.Position = randomPosition(zone)
-    animal:SetAttribute("AnimalId", candidate.Id)
-    animal:SetAttribute("AreaId", GameConfig.StartingArea)
-    animal:SetAttribute("Rarity", candidate.Data.Rarity)
-    animal:SetAttribute("Reserved", false)
-    animal.Parent = folder
+local function addAntler(model, side, color)
+    addPart(model, "AntlerStem", Vector3.new(0.14, 0.72, 0.14),
+        Vector3.new(side * 0.34, 2.22, -0.58), color, Enum.PartType.Cylinder,
+        CFrame.Angles(0, 0, math.rad(side * -12)))
+    addPart(model, "AntlerBranch", Vector3.new(0.12, 0.48, 0.12),
+        Vector3.new(side * 0.56, 2.48, -0.58), color, Enum.PartType.Cylinder,
+        CFrame.Angles(0, 0, math.rad(side * 55)))
+end
+
+local function buildAnimalModel(candidate)
+    local animalId = candidate.Id
+    local color = animalColors[animalId] or rarityColors[candidate.Data.Rarity] or cream
+    local model = Instance.new("Model")
+    model.Name = "WildAnimal_" .. animalId
+
+    local root = addPart(model, "Root", Vector3.new(0.3, 0.3, 0.3),
+        Vector3.new(0, 1, 0), color)
+    root.Transparency = 1
+    model.PrimaryPart = root
+
+    local bodySize = Vector3.new(1.35, 0.95, 1.75)
+    local headSize = Vector3.new(0.88, 0.82, 0.82)
+    local headY, headZ = 1.55, -0.72
+    if animalId == "Bear" then
+        bodySize = Vector3.new(1.65, 1.35, 1.9)
+        headSize = Vector3.new(1.05, 1.0, 0.95)
+        headY = 1.75
+    elseif animalId == "Frog" then
+        bodySize = Vector3.new(1.35, 0.72, 1.35)
+        headSize = Vector3.new(1.12, 0.72, 0.92)
+        headY = 1.35
+    elseif animalId == "Owl" or animalId == "Chicken" or animalId == "Duck" then
+        bodySize = Vector3.new(1.05, 1.25, 1.0)
+        headSize = Vector3.new(0.92, 0.9, 0.85)
+        headY = 1.75
+    elseif animalId == "VerdantStag" or animalId == "Deer" then
+        bodySize = Vector3.new(1.2, 1.15, 1.8)
+        headSize = Vector3.new(0.72, 0.92, 0.72)
+        headY = 1.9
+    end
+
+    addPart(model, "Body", bodySize, Vector3.new(0, 1.0, 0.05), color)
+    addPart(model, "Belly", Vector3.new(bodySize.X * 0.72, bodySize.Y * 0.48, bodySize.Z * 0.68),
+        Vector3.new(0, 0.83, -0.12), cream)
+    addPart(model, "Head", headSize, Vector3.new(0, headY, headZ), color)
+    addEyes(model, headZ, headY, animalId == "Frog" and 0.34 or 0.22)
+
+    local isBird = animalId == "Chicken" or animalId == "Duck" or animalId == "Owl"
+    local isDeer = animalId == "Deer" or animalId == "VerdantStag"
+    local isSmall = animalId == "Rabbit" or animalId == "Squirrel" or animalId == "Hedgehog" or animalId == "Frog"
+
+    if animalId == "Rabbit" then
+        for _, side in ipairs({-1, 1}) do
+            addPart(model, "Ear", Vector3.new(0.25, 0.88, 0.22),
+                Vector3.new(side * 0.25, 2.18, -0.66), color, Enum.PartType.Ball,
+                CFrame.Angles(0, 0, math.rad(side * 12)))
+            addPart(model, "InnerEar", Vector3.new(0.12, 0.58, 0.08),
+                Vector3.new(side * 0.25, 2.18, -0.78), Color3.fromRGB(235, 155, 160))
+        end
+    elseif animalId == "Chicken" or animalId == "Duck" then
+        addPart(model, "Beak", Vector3.new(0.34, 0.2, 0.34),
+            Vector3.new(0, headY - 0.08, -1.2), Color3.fromRGB(245, 160, 55))
+        addPart(model, "Comb", Vector3.new(0.25, 0.28, 0.18),
+            Vector3.new(0, headY + 0.53, -0.68), Color3.fromRGB(205, 65, 65))
+        addPart(model, "WingLeft", Vector3.new(0.22, 0.65, 0.75),
+            Vector3.new(-0.58, 1.12, 0.05), cream)
+        addPart(model, "WingRight", Vector3.new(0.22, 0.65, 0.75),
+            Vector3.new(0.58, 1.12, 0.05), cream)
+    elseif animalId == "Squirrel" then
+        addPart(model, "Tail", Vector3.new(0.82, 1.05, 0.48),
+            Vector3.new(0, 1.65, 0.88), color, Enum.PartType.Ball,
+            CFrame.Angles(math.rad(-25), 0, 0))
+        addPart(model, "EarLeft", Vector3.new(0.28, 0.36, 0.22),
+            Vector3.new(-0.3, 2.0, -0.66), color)
+        addPart(model, "EarRight", Vector3.new(0.28, 0.36, 0.22),
+            Vector3.new(0.3, 2.0, -0.66), color)
+    elseif animalId == "Hedgehog" then
+        for index = -2, 2 do
+            addPart(model, "Spine", Vector3.new(0.18, 0.58, 0.18),
+                Vector3.new(index * 0.22, 1.58, 0.38), Color3.fromRGB(76, 57, 47),
+                Enum.PartType.Cylinder, CFrame.Angles(0, 0, math.rad(28)))
+        end
+    elseif animalId == "Frog" then
+        for _, side in ipairs({-1, 1}) do
+            addPart(model, "EyeBump", Vector3.new(0.38, 0.4, 0.38),
+                Vector3.new(side * 0.4, 1.88, -0.78), color)
+        end
+        addPart(model, "Smile", Vector3.new(0.5, 0.07, 0.05),
+            Vector3.new(0, 1.18, -1.18), dark)
+    elseif animalId == "Fox" or animalId == "SpiritWolf" or animalId == "Bear" then
+        for _, side in ipairs({-1, 1}) do
+            addPart(model, "Ear", Vector3.new(0.28, 0.5, 0.24),
+                Vector3.new(side * 0.29, headY + 0.55, -0.7), color,
+                Enum.PartType.Ball, CFrame.Angles(0, 0, math.rad(side * 18)))
+        end
+        addPart(model, "Tail", Vector3.new(0.55, 0.55, 0.9),
+            Vector3.new(0, 1.15, 1.0), animalId == "Fox" and cream or color)
+    elseif animalId == "Deer" or animalId == "VerdantStag" then
+        for _, side in ipairs({-1, 1}) do
+            addPart(model, "Ear", Vector3.new(0.25, 0.22, 0.62),
+                Vector3.new(side * 0.5, headY + 0.15, -0.65), color,
+                Enum.PartType.Ball, CFrame.Angles(0, 0, math.rad(side * 20)))
+            addAntler(model, side, animalId == "VerdantStag" and Color3.fromRGB(115, 205, 125) or cream)
+        end
+        addPart(model, "Tail", Vector3.new(0.35, 0.42, 0.35),
+            Vector3.new(0, 1.35, 0.92), cream)
+    elseif animalId == "Owl" then
+        for _, side in ipairs({-1, 1}) do
+            addPart(model, "Wing", Vector3.new(0.22, 0.9, 0.8),
+                Vector3.new(side * 0.58, 1.12, 0.08), color)
+            addPart(model, "EarTuft", Vector3.new(0.22, 0.42, 0.22),
+                Vector3.new(side * 0.3, 2.28, -0.65), color)
+        end
+        addPart(model, "Beak", Vector3.new(0.2, 0.28, 0.22),
+            Vector3.new(0, 1.52, -1.12), Color3.fromRGB(240, 180, 65))
+    end
+
+    addLegs(model, color, isBird and 2 or (isSmall and 4 or 4))
 
     local billboard = Instance.new("BillboardGui")
     billboard.Name = "WildAnimalLabel"
-    billboard.Size = UDim2.fromOffset(160, 36)
-    billboard.StudsOffset = Vector3.new(0, 2, 0)
+    billboard.Size = UDim2.fromOffset(170, 34)
+    billboard.StudsOffset = Vector3.new(0, 2.8, 0)
     billboard.AlwaysOnTop = true
-    billboard.Parent = animal
+    billboard.MaxDistance = 100
+    billboard.Parent = root
 
     local label = Instance.new("TextLabel")
     label.BackgroundTransparency = 1
@@ -108,28 +258,61 @@ local function createWildAnimal(folder, zone)
     label.Font = Enum.Font.GothamBold
     label.TextScaled = true
     label.TextColor3 = Color3.new(1, 1, 1)
-    label.TextStrokeTransparency = 0.25
+    label.TextStrokeTransparency = 0.2
     label.Text = candidate.Data.DisplayName
     label.Parent = billboard
 
+    model:SetAttribute("AnimalId", animalId)
+    model:SetAttribute("AreaId", candidate.Data.Area)
+    model:SetAttribute("Rarity", candidate.Data.Rarity)
+    model:SetAttribute("Reserved", false)
+    model.Parent = Workspace:FindFirstChild(GameConfig.Wildlife.FolderName)
+    model:PivotTo(CFrame.new(randomPosition(getZone())))
+    return model
+end
+
+local function countZoneAnimals(folder)
+    local count = 0
+    for _, animal in ipairs(folder:GetChildren()) do
+        if animal:IsA("Model") and animal:GetAttribute("AreaId") == GameConfig.StartingArea then
+            count += 1
+        end
+    end
+    return count
+end
+
+local function wanderAnimal(animal, zone)
     task.spawn(function()
         while animal.Parent and animal:GetAttribute("Reserved") ~= true do
             task.wait(math.random(GameConfig.Wildlife.WanderIntervalMin, GameConfig.Wildlife.WanderIntervalMax))
             if not animal.Parent or animal:GetAttribute("Reserved") == true then break end
-            local offset = Vector3.new(
-                (math.random() * 2 - 1) * GameConfig.Wildlife.WanderRadius,
-                0,
-                (math.random() * 2 - 1) * GameConfig.Wildlife.WanderRadius
+
+            local localPosition = zone.CFrame:PointToObjectSpace(animal:GetPivot().Position)
+            local targetLocal = Vector3.new(
+                math.clamp(localPosition.X + (math.random() * 2 - 1) * GameConfig.Wildlife.WanderRadius,
+                    -zone.Size.X * 0.5 + 2, zone.Size.X * 0.5 - 2),
+                localPosition.Y,
+                math.clamp(localPosition.Z + (math.random() * 2 - 1) * GameConfig.Wildlife.WanderRadius,
+                    -zone.Size.Z * 0.5 + 2, zone.Size.Z * 0.5 - 2)
             )
-            local target = animal.Position + offset
-            target = Vector3.new(
-                math.clamp(target.X, zone.Position.X - zone.Size.X * 0.5 + 2, zone.Position.X + zone.Size.X * 0.5 - 2),
-                animal.Position.Y,
-                math.clamp(target.Z, zone.Position.Z - zone.Size.Z * 0.5 + 2, zone.Position.Z + zone.Size.Z * 0.5 - 2)
-            )
-            local tween = TweenService:Create(animal, TweenInfo.new(1.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {Position = target})
-            tween:Play()
-            tween.Completed:Wait()
+            local target = zone.CFrame:PointToWorldSpace(targetLocal)
+            local current = animal:GetPivot()
+            local direction = Vector3.new(target.X - current.Position.X, 0, target.Z - current.Position.Z)
+            if direction.Magnitude > 0.05 then
+                local targetCFrame = CFrame.lookAt(target, target + direction.Unit)
+                local driver = Instance.new("CFrameValue")
+                driver.Value = current
+                local connection = driver:GetPropertyChangedSignal("Value"):Connect(function()
+                    if animal.Parent then animal:PivotTo(driver.Value) end
+                end)
+                local tween = TweenService:Create(driver,
+                    TweenInfo.new(1.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
+                    {Value = targetCFrame})
+                tween:Play()
+                tween.Completed:Wait()
+                connection:Disconnect()
+                driver:Destroy()
+            end
         end
     end)
 end
@@ -139,10 +322,10 @@ function WildAnimalService:FindAndReserveNearby(landingPosition, radius, areaId,
     if not folder then return nil end
     local candidates, totalWeight = {}, 0
     for _, animal in ipairs(folder:GetChildren()) do
-        if animal:IsA("BasePart") and animal.Parent
+        if animal:IsA("Model") and animal.PrimaryPart and animal.Parent
             and animal:GetAttribute("AreaId") == areaId
             and animal:GetAttribute("Reserved") ~= true
-            and (animal.Position - landingPosition).Magnitude <= radius then
+            and (animal:GetPivot().Position - landingPosition).Magnitude <= radius then
             local animalId = animal:GetAttribute("AnimalId")
             local data = type(animalId) == "string" and AnimalDatabase[animalId]
             if data and data.Area == areaId then
@@ -186,8 +369,11 @@ function WildAnimalService:Start()
             local zone = getZone()
             if zone then
                 while countZoneAnimals(folder) < GameConfig.Wildlife.MaxAnimalsPerZone do
-                    createWildAnimal(folder, zone)
-                    if countZoneAnimals(folder) >= GameConfig.Wildlife.MaxAnimalsPerZone then break end
+                    local candidate = chooseSpawnAnimal()
+                    if not candidate then break end
+                    local animal = buildAnimalModel(candidate)
+                    if not animal then break end
+                    wanderAnimal(animal, zone)
                     task.wait(0.1)
                 end
             end
