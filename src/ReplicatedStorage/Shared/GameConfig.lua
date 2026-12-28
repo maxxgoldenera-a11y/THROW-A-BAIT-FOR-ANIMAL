@@ -18,14 +18,24 @@ GameConfig.Rarities = {
     Mythical = {Order = 6},
 }
 
--- Luck will be calculated by the server from measured throw distance
--- and equipped rod/bait modifiers. These values are tuning limits only.
 GameConfig.Throwing = {
     MinimumDistance = 5,
     MaximumDistance = 500,
     DistanceLuckScale = 0.01,
     BaseThrowDistance = 20,
     DistancePerThrowPower = 3,
+}
+
+GameConfig.Wildlife = {
+    FolderName = "WildAnimals",
+    SpawnZonesFolderName = "AnimalSpawnZones",
+    SpawnZoneName = "GreenMeadowSpawnZone",
+    MaxAnimalsPerZone = 8,
+    SpawnCheckInterval = 5,
+    WanderIntervalMin = 3,
+    WanderIntervalMax = 7,
+    WanderRadius = 12,
+    SpawnHeight = 1.5,
 }
 
 GameConfig.Collection = {
