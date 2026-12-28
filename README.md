@@ -129,7 +129,7 @@ src/
 | Random size and mutations | Planned |
 | Economy and sanctuary income | Planned |
 | Evolution and Apex encounters | Planned |
-| Mobile-first gameplay HUD, throwing control, catch UI, collection and Index | Initial client UI scaffold added; Studio test pending |\n| Bait and rod shop/equipment | Initial server-validated purchase/equip flow and shop UI added; Studio test pending |
+| Mobile-first gameplay HUD, throwing control, catch UI, collection and Index | Initial client UI scaffold added; Studio test pending |
 | World, effects, and audio | Planned |
 | Monetization | Planned; requires careful balancing |
 | QA and release | Not started |
