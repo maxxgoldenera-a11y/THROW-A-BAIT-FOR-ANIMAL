@@ -75,3 +75,9 @@ The source tree is intended for Rojo. Roblox Studio is required for actual insta
 - Every visual part is anchored and non-collidable. The model PrimaryPart is the pivot used for bounded wandering and attraction-radius checks.
 - A valid spawn zone must be a BasePart at least 8×8 studs. Its local CFrame is used for spawn placement and wandering bounds, including rotated zones.
 - These are temporary prototype visuals. A lightweight server-side procedural presentation adds subtle idle bobbing, a walking bounce, and a brief attraction hop; the model exposes an `AnimationState` attribute (`Idle`, `Walking`, or `Attracted`). These are pivot-based visual motions, not skeletal animations. Final meshes, rigs, animation assets, and Studio performance tests remain future work.
+
+
+## Bait attraction presentation
+- The client creates a local neon bait beacon and expanding pulse rings from the server-confirmed landing position.
+- These effects are presentation-only: they do not determine attraction range, animal eligibility, rarity, or catch results.
+- Visuals are cleared on battle start, encounter end, or their bounded lifetime; generation checks prevent stale cleanup timers from clearing a newer throw's effects.
