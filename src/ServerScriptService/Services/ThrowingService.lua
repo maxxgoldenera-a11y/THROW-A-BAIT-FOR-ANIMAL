@@ -7,11 +7,12 @@ local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local BaitDatabase = require(ReplicatedStorage.Shared.BaitDatabase)
 local RodDatabase = require(ReplicatedStorage.Shared.RodDatabase)
 local DataService = require(ServerScriptService.Services.DataService)
+local EncounterService = require(ServerScriptService.Services.EncounterService)
 
 local ThrowingService = {}
 local lastThrowAt = {}
 local THROW_COOLDOWN = 2
-local BAIT_LIFETIME = 12
+local BAIT_LIFETIME = 18
 
 local function isFiniteNumber(value)
     return typeof(value) == "number" and value == value and math.abs(value) < math.huge
@@ -19,9 +20,7 @@ end
 
 local function isFiniteVector(vector)
     return typeof(vector) == "Vector3"
-        and isFiniteNumber(vector.X)
-        and isFiniteNumber(vector.Y)
-        and isFiniteNumber(vector.Z)
+        and isFiniteNumber(vector.X) and isFiniteNumber(vector.Y) and isFiniteNumber(vector.Z)
         and vector.Magnitude > 0.001
 end
 
@@ -36,7 +35,6 @@ function ThrowingService:Start()
             throwResult:FireClient(player, false, "Please wait before throwing again.")
             return
         end
-
         if not isFiniteVector(direction) or not isFiniteNumber(charge) then
             throwResult:FireClient(player, false, "Invalid throw request.")
             return
@@ -55,6 +53,10 @@ function ThrowingService:Start()
             throwResult:FireClient(player, false, "Player data is not ready.")
             return
         end
+        if #data.AnimalInventory >= 250 then
+            throwResult:FireClient(player, false, "Your animal inventory is full.")
+            return
+        end
 
         local bait = BaitDatabase[data.EquippedBait]
         local rod = RodDatabase[data.EquippedRod]
@@ -64,25 +66,31 @@ function ThrowingService:Start()
         end
 
         local safeCharge = math.clamp(charge, 0, 1)
-        local safeDirection = direction.Unit
         local rawDistance = GameConfig.Throwing.BaseThrowDistance
-            + (data.ThrowPower * GameConfig.Throwing.DistancePerThrowPower)
-        local distance = rawDistance * (0.5 + safeCharge * 0.5)
-        distance = math.clamp(
-            distance,
+            + data.ThrowPower * GameConfig.Throwing.DistancePerThrowPower
+        local distance = math.clamp(
+            rawDistance * (0.5 + safeCharge * 0.5),
             GameConfig.Throwing.MinimumDistance,
             GameConfig.Throwing.MaximumDistance
         )
 
-        local luck = (distance * GameConfig.Throwing.DistanceLuckScale)
-            + bait.LuckBonus
-            + rod.Luck
-        luck = math.clamp(luck, 0, 10)
-
         local origin = root.Position + Vector3.new(0, 2, 0)
+        local safeDirection = direction.Unit
         local landingPosition = origin + safeDirection * distance
+        local rayParams = RaycastParams.new()
+        rayParams.FilterType = Enum.RaycastFilterType.Exclude
+        rayParams.FilterDescendantsInstances = {character}
+        local hit = workspace:Raycast(origin, safeDirection * distance, rayParams)
+        if hit then
+            landingPosition = hit.Position + hit.Normal * 0.5
+            distance = (landingPosition - origin).Magnitude
+        end
 
-        -- Temporary placeholder visual. Replace with the final bait-on-hook asset later.
+        local luck = math.clamp(
+            distance * GameConfig.Throwing.DistanceLuckScale + bait.LuckBonus + rod.Luck,
+            0, 10
+        )
+
         local baitVisual = Instance.new("Part")
         baitVisual.Name = "ThrownBait"
         baitVisual.Shape = Enum.PartType.Ball
@@ -96,12 +104,16 @@ function ThrowingService:Start()
         Debris:AddItem(baitVisual, BAIT_LIFETIME)
 
         lastThrowAt[player] = now
+        local encounterStarted = EncounterService:StartEncounter(
+            player, landingPosition, luck, data.EquippedBait
+        )
         throwResult:FireClient(player, true, {
             Distance = distance,
             Luck = luck,
             LandingPosition = landingPosition,
             BaitId = data.EquippedBait,
             RodId = data.EquippedRod,
+            EncounterStarted = encounterStarted,
             ExpiresIn = BAIT_LIFETIME,
         })
     end)
