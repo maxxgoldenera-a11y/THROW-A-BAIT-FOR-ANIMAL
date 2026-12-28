@@ -86,3 +86,15 @@
 - Confirm player departure clears encounter state and temporary visuals.
 - Confirm full inventory prevents additional catches.
 - Run all tests in a separate Studio test experience before treating this scaffold as playable.
+
+## Shop and equipment
+- [ ] New players own Basic Berry and Wooden Rod only.
+- [ ] Players can buy each bait or rod only once.
+- [ ] Server rejects unknown item IDs and malformed purchase requests.
+- [ ] Server rejects purchases when Cash is insufficient.
+- [ ] Cash is deducted exactly once and leaderstats stay synchronized.
+- [ ] Players can equip only items they own.
+- [ ] Client cannot submit custom prices or equipment stats.
+- [ ] Equipped bait and rod persist after leaving and rejoining.
+- [ ] Throwing and catch battle use the currently equipped bait and rod.
+- [ ] Shop remains usable on narrow mobile screens.
