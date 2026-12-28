@@ -174,7 +174,6 @@ local function buildAnimalModel(candidate, folder, zone)
 
     local isBird = animalId == "Chicken" or animalId == "Duck" or animalId == "Owl"
     local isDeer = animalId == "Deer" or animalId == "VerdantStag"
-    local isSmall = animalId == "Rabbit" or animalId == "Squirrel" or animalId == "Hedgehog" or animalId == "Frog"
 
     if animalId == "Rabbit" then
         for _, side in ipairs({-1, 1}) do
@@ -242,7 +241,7 @@ local function buildAnimalModel(candidate, folder, zone)
             Vector3.new(0, 1.52, -1.12), Color3.fromRGB(240, 180, 65))
     end
 
-    addLegs(model, color, isBird and 2 or (isSmall and 4 or 4))
+    addLegs(model, color, isBird and 2 or 4)
 
     local billboard = Instance.new("BillboardGui")
     billboard.Name = "WildAnimalLabel"
