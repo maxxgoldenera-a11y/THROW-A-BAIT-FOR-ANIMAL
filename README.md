@@ -101,7 +101,8 @@ src/
       DataService.lua
       TrainingService.lua
       ThrowingService.lua
-      EncounterService.lua\n      AnimalCollectionService.lua
+      EncounterService.lua
+      AnimalCollectionService.lua
 ```
 
 ## Development status
