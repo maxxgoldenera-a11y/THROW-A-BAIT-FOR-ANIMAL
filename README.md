@@ -116,7 +116,8 @@ src/
 | Shared configuration | Starter data added |
 | Starter animal roster | 12 Green Meadow entries |
 | Bait definitions | 8 starter universal baits |
-| Rod definitions | 5 starter rods |\n| Bait and rod shop/equipment | Initial server-validated purchase and equip flow with mobile UI; Studio test pending |
+| Rod definitions | 5 starter rods |
+| Bait and rod shop/equipment | Initial server-validated purchase and equip flow with mobile UI; Studio test pending |
 | Training equipment | 10 starter tiers |
 | Player data persistence | Initial implementation with autosave and retry-on-release safeguards; Studio/DataStore test pending |
 | Training progression | Initial server-validated implementation with multi-level EXP handling |
