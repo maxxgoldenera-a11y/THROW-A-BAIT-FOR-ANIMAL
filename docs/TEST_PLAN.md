@@ -146,3 +146,12 @@
 - [ ] Verify reservation stops normal wandering and releasing returns its animation state to Idle.
 - [ ] Verify animation tasks stop cleanly when an animal is consumed or removed.
 - [ ] Profile animation update cost with the configured maximum wildlife population.
+
+
+## Bait attraction visual feedback
+- [ ] Verify the local beacon appears at the server-confirmed bait landing position.
+- [ ] Verify pulsing rings remain flat on varied terrain and are visible without blocking the animal.
+- [ ] Verify attraction visuals clear when an animal encounter begins, ends, or the lifetime expires.
+- [ ] Verify an older cleanup timer cannot remove visuals belonging to a newer throw.
+- [ ] Verify visual effects are client-only and do not affect server attraction radius, selection, or catch outcomes.
+- [ ] Profile effect rendering on low-end mobile devices.
