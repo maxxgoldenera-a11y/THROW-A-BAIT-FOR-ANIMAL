@@ -58,3 +58,12 @@ The source tree is intended for Rojo. Roblox Studio is required for actual insta
 - The server selects an animal from the starting area using weighted rarity; Luck modifies weights but does not guarantee a tier.
 - The server owns the battle target, timing tolerance, progress, timeout, size roll, inventory record, and reward.
 - The current animal is represented by a temporary placeholder marker. Final creature models and client battle presentation are not included yet.
+
+
+## Wild animal lifecycle
+- The server spawns placeholder wildlife only inside `Workspace/AnimalSpawnZones/GreenMeadowSpawnZone`.
+- Each entity carries server-authored AnimalId, AreaId, and Rarity attributes and wanders within the zone bounds.
+- A bait encounter searches the server-owned wildlife folder for eligible, unreserved entities within the bait's effective radius.
+- Luck weights only the nearby candidates; bait does not filter species or guarantee rarity.
+- The selected entity is reserved for one encounter. Failed/expired encounters release it; successful catches consume it.
+- The spawner replenishes the population up to the configured cap. The spawn zone is a Studio-authored map part, not auto-created at an arbitrary world coordinate.
