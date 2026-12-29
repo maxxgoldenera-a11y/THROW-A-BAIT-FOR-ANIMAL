@@ -37,6 +37,7 @@ local DEFAULT_DATA = {
     BaitInventory = { BasicBerry = 1 },
     RodInventory = { WoodenRod = true },
     AnimalInventory = {},
+    Sanctuary = {PlacedAnimals = {}, LastClaimAt = 0},
     DiscoveredAnimals = {},
 }
 
@@ -122,6 +123,20 @@ local function sanitizeAnimalInventory(source)
     return inventory
 end
 
+local function sanitizePlacedAnimals(source)
+    local placed = sanitizeAnimalInventory(source)
+    local unique = {}
+    local result = {}
+    for _, record in ipairs(placed) do
+        if #result >= GameConfig.Sanctuary.MaximumPlacedAnimals then break end
+        if not unique[record.InstanceId] then
+            unique[record.InstanceId] = true
+            table.insert(result, record)
+        end
+    end
+    return result, unique
+end
+
 local function sanitizeDiscoveredAnimals(source)
     local discovered = {}
     if type(source) ~= "table" then return discovered end
@@ -152,6 +167,19 @@ local function reconcile(data)
     sanitized.BaitInventory = sanitizeBaitInventory(data.BaitInventory)
     sanitized.RodInventory = sanitizeRodInventory(data.RodInventory)
     sanitized.AnimalInventory = sanitizeAnimalInventory(data.AnimalInventory)
+    local sanctuarySource = type(data.Sanctuary) == "table" and data.Sanctuary or {}
+    local placed, placedIds = sanitizePlacedAnimals(sanctuarySource.PlacedAnimals)
+    sanitized.Sanctuary = {
+        PlacedAnimals = placed,
+        LastClaimAt = safeInteger(sanctuarySource.LastClaimAt, os.time(), 0, os.time() + 86400),
+    }
+    local availableInventory = {}
+    for _, record in ipairs(sanitized.AnimalInventory) do
+        if not placedIds[record.InstanceId] then
+            table.insert(availableInventory, record)
+        end
+    end
+    sanitized.AnimalInventory = availableInventory
     sanitized.DiscoveredAnimals = sanitizeDiscoveredAnimals(data.DiscoveredAnimals)
     for _, record in ipairs(sanitized.AnimalInventory) do
         if AnimalDatabase[record.AnimalId] then
