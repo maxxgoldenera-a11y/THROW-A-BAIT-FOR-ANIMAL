@@ -8,6 +8,7 @@ local BaitDatabase = require(ReplicatedStorage.Shared.BaitDatabase)
 local RodDatabase = require(ReplicatedStorage.Shared.RodDatabase)
 local DataService = require(ServerScriptService.Services.DataService)
 local EncounterService = require(ServerScriptService.Services.EncounterService)
+local IdleFishingService = require(ServerScriptService.Services.IdleFishingService)
 
 local ThrowingService = {}
 local lastThrowAt = {}
@@ -85,6 +86,10 @@ function ThrowingService:Start()
             return
         end
 
+        if IdleFishingService:IsActive(player) then
+            throwResult:FireClient(player, false, "Stop Idle Fishing before throwing.")
+            return
+        end
         if EncounterService:HasActiveEncounter(player) then
             throwResult:FireClient(player, false, "Finish your current animal encounter first.")
             return
