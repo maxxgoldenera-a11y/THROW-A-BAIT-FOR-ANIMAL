@@ -63,7 +63,7 @@ for i, hill in ipairs({
 end
 
 -- Central lake and a connected river channel represented by shallow water basins.
-part(water, "MeadowLake", Vector3.new(104, 2, 82), CFrame.new(0, 0.2, -95), blue, Enum.Material.Glass, Enum.PartType.Cylinder, 0.18, false)
+part(water, "MeadowLake", Vector3.new(104, 2, 82), CFrame.new(0, 0.2, -95), blue, Enum.Material.Glass, Enum.PartType.Ball, 0.18, false)
 part(water, "WhisperingRiver_North", Vector3.new(26, 2, 118), CFrame.new(62, 0.15, -15) * CFrame.Angles(0, math.rad(90), 0), blue, Enum.Material.Glass, Enum.PartType.Block, 0.2, false)
 part(water, "WhisperingRiver_South", Vector3.new(26, 2, 128), CFrame.new(75, 0.15, 105) * CFrame.Angles(0, math.rad(90), 0), blue, Enum.Material.Glass, Enum.PartType.Block, 0.2, false)
 -- Simple bridge across the river route.
@@ -78,7 +78,7 @@ for i, pos in ipairs({Vector3.new(-36, 0, 0), Vector3.new(38, 0, 4), Vector3.new
     part(house, "Walls", Vector3.new(24, 17, 20), CFrame.new(pos + Vector3.new(0, 10, 0)), cream, Enum.Material.WoodPlanks)
     part(house, "Roof", Vector3.new(28, 5, 24), CFrame.new(pos + Vector3.new(0, 21, 0)), wood, Enum.Material.Wood)
 end
-part(landmarks, "GreatMeadowTree_Trunk", Vector3.new(12, 35, 12), CFrame.new(0, 20, 80), wood, Enum.Material.Wood, Enum.PartType.Cylinder)
+part(landmarks, "GreatMeadowTree_Trunk", Vector3.new(35, 12, 12), CFrame.new(0, 20, 80) * CFrame.Angles(0, 0, math.rad(90)), wood, Enum.Material.Wood, Enum.PartType.Cylinder)
 for i, offset in ipairs({Vector3.new(0, 48, 80), Vector3.new(-12, 42, 78), Vector3.new(12, 42, 82), Vector3.new(0, 42, 94)}) do
     part(landmarks, "GreatMeadowTree_Canopy"..i, Vector3.new(34, 30, 34), CFrame.new(offset), darkGreen, Enum.Material.Grass, Enum.PartType.Ball)
 end
@@ -99,7 +99,7 @@ local flowers = folder("FlowerHills")
 for i = 1, 34 do
     local x = math.random(-205, -115)
     local z = math.random(65, 190)
-    part(flowers, "FlowerStem"..i, Vector3.new(0.7, 5, 0.7), CFrame.new(x, 3, z), darkGreen, Enum.Material.Grass, Enum.PartType.Cylinder, 0, false)
+    part(flowers, "FlowerStem"..i, Vector3.new(5, 0.7, 0.7), CFrame.new(x, 3, z) * CFrame.Angles(0, 0, math.rad(90)), darkGreen, Enum.Material.Grass, Enum.PartType.Cylinder, 0, false)
     part(flowers, "FlowerBloom"..i, Vector3.new(4, 2, 4), CFrame.new(x, 6, z), Color3.fromRGB(235, math.random(130,220), math.random(160,230)), Enum.Material.Neon, Enum.PartType.Ball, 0, false)
 end
 
@@ -156,7 +156,7 @@ for i, tree in ipairs({
 }) do
     local scale = tree[2]
     local x, z = tree[1].X, tree[1].Z
-    part(nature, "MeadowTreeTrunk"..i, Vector3.new(5, 19, 5) * scale, CFrame.new(x, 9.5 * scale, z), wood, Enum.Material.Wood, Enum.PartType.Cylinder)
+    part(nature, "MeadowTreeTrunk"..i, Vector3.new(19, 5, 5) * scale, CFrame.new(x, 9.5 * scale, z) * CFrame.Angles(0, 0, math.rad(90)), wood, Enum.Material.Wood, Enum.PartType.Cylinder)
     part(nature, "MeadowTreeCanopy"..i, Vector3.new(22, 19, 22) * scale, CFrame.new(x, 23 * scale, z), darkGreen, Enum.Material.Grass, Enum.PartType.Ball)
     part(nature, "MeadowTreeCanopyLight"..i, Vector3.new(13, 12, 13) * scale, CFrame.new(x + 4 * scale, 27 * scale, z - 3 * scale), lightGreen, Enum.Material.Grass, Enum.PartType.Ball)
 end
