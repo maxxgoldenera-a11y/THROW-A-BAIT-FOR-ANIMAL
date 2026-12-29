@@ -6,7 +6,10 @@ local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local AnimalDatabase = require(ReplicatedStorage.Shared.AnimalDatabase)
 
 local WildAnimalService = {}
-local rarityColors = {}\nfor rarityId, rarityData in pairs(GameConfig.Rarities) do\n    rarityColors[rarityId] = rarityData.Color\nend
+local rarityColors = {}
+for rarityId, rarityData in pairs(GameConfig.Rarities) do
+    rarityColors[rarityId] = rarityData.Color
+end
 local animalMovementProfiles = {
     Rabbit = {Personality = "Quick", WalkSpeed = 7.0, ApproachSpeed = 9.0, WanderRadius = 13, IdleMin = 2, IdleMax = 4},
     Chicken = {Personality = "Cautious", WalkSpeed = 3.8, ApproachSpeed = 4.8, WanderRadius = 7, IdleMin = 4, IdleMax = 7},
@@ -69,7 +72,8 @@ local function chooseSpawnAnimal()
     local candidates, totalWeight = {}, 0
     for animalId, data in pairs(AnimalDatabase) do
         if data.Area == GameConfig.StartingArea then
-            local rarity = GameConfig.Rarities[data.Rarity]\n            local weight = rarity and rarity.SpawnWeight or 0
+            local rarity = GameConfig.Rarities[data.Rarity]
+            local weight = rarity and rarity.SpawnWeight or 0
             if weight > 0 then
                 totalWeight += weight
                 table.insert(candidates, {Id = animalId, Data = data, Weight = weight})
