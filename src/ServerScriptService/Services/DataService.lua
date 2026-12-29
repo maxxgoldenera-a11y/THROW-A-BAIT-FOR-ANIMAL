@@ -18,7 +18,7 @@ local savedRevisions = {}
 local lockOwners = {}
 local lostSessions = {}
 local pendingReleaseRetries = {}
-local departing = {}
+local departing = setmetatable({}, {__mode = "k"})
 
 local SESSION_LEASE_SECONDS = 120
 local SESSION_HEARTBEAT_SECONDS = 30
@@ -227,6 +227,7 @@ function DataService:Load(player)
     while loading[player] do
         task.wait(0.1)
     end
+    if departing[player] then return nil end
     if sessions[player] then return sessions[player] end
     loading[player] = true
 
@@ -402,7 +403,7 @@ function DataService:Release(player)
         -- A profile load may still be in flight. Keep the departure marker until
         -- Load finishes and removes any lock it acquired; otherwise a late load
         -- could create an orphaned in-memory session after PlayerRemoving.
-        if not loading[player] then departing[player] = nil end
+        -- The weak-key departure marker remains until the Player instance is collected.
         return
     end
 
@@ -461,7 +462,6 @@ function DataService:Release(player)
     end
 
     releasing[player] = nil
-    departing[player] = nil
 end
 
 function DataService:StartAutosave()
