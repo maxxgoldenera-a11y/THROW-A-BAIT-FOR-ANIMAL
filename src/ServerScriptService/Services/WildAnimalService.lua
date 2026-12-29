@@ -381,16 +381,21 @@ local function wanderAnimal(animal, zone)
 end
 
 local activeAttractionMoves = {}
+local attractionOrigins = {}
 
 local function stopAttractionMove(animal, restoreOrigin)
     local move = activeAttractionMoves[animal]
-    if not move then return end
-    activeAttractionMoves[animal] = nil
-    move.Tween:Cancel()
-    move.Connection:Disconnect()
-    move.Driver:Destroy()
-    if restoreOrigin and animal.Parent then
-        animal:PivotTo(move.Origin)
+    if move then
+        activeAttractionMoves[animal] = nil
+        move.Tween:Cancel()
+        move.Connection:Disconnect()
+        move.Driver:Destroy()
+    end
+
+    local origin = attractionOrigins[animal]
+    attractionOrigins[animal] = nil
+    if restoreOrigin and origin and animal.Parent then
+        animal:PivotTo(origin.CFrame)
     end
 end
 
@@ -411,6 +416,7 @@ function WildAnimalService:BeginAttraction(landingPosition, radius, token, areaI
             and animal:GetAttribute("AttractionToken") == nil
             and (animal:GetPivot().Position - landingPosition).Magnitude <= radius then
             local origin = animal:GetPivot()
+            attractionOrigins[animal] = {Token = token, CFrame = origin}
             animal:SetAttribute("AttractionToken", token)
             animal:SetAttribute("AnimationState", "Approaching")
 
