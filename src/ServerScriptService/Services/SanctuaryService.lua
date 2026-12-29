@@ -9,7 +9,7 @@ local DataService = require(ServerScriptService.Services.DataService)
 local SanctuaryService = {}
 local lastRequestAt = {}
 local REQUEST_COOLDOWN = 0.35
-local MAX_CASH = 2000000000
+local MAX_CASH = GameConfig.Economy.MaximumCash
 
 local function calculateIncome(data, now)
     local sanctuary = data.Sanctuary
