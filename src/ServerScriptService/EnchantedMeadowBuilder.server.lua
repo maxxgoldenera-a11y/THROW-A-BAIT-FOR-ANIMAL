@@ -2,6 +2,7 @@
 -- It creates a single generated folder and never edits existing Workspace content.
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
+local TweenService = game:GetService("TweenService")
 if not RunService:IsStudio() then return end
 if Workspace:FindFirstChild("EnchantedMeadow_Generated") then
     warn("[MeadowBuilder] Generated map already exists; skipping to avoid duplicates.")
@@ -213,6 +214,12 @@ for i = 1, 10 do
     glow.Brightness = 0.35
     glow.Range = 7
     glow.Parent = mote
+    local drift = TweenService:Create(
+        mote,
+        TweenInfo.new(2.5 + (i % 4) * 0.35, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+        {Position = mote.Position + Vector3.new(0, 1.8, 0), Transparency = 0.4}
+    )
+    drift:Play()
 end
 
 local spawn = Instance.new("SpawnLocation")
