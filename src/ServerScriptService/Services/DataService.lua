@@ -23,7 +23,7 @@ local SESSION_LEASE_SECONDS = 120
 local SESSION_HEARTBEAT_SECONDS = 30
 local serverId = game.JobId ~= "" and game.JobId or game:GetService("HttpService"):GenerateGUID(false)
 
-local MAX_STAT_VALUE = 2000000000
+local MAX_STAT_VALUE = GameConfig.Economy.MaximumCash
 local MAX_THROW_POWER = 100000
 local MAX_ANIMAL_RECORDS = GameConfig.Collection.MaxAnimals
 local DEFAULT_DATA = {
