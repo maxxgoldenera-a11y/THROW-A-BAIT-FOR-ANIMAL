@@ -311,7 +311,7 @@ These tests require Roblox Studio with API access enabled and DataStore test con
 - [ ] Confirm server selects only Green Meadow Common, Uncommon, and Rare species.
 - [ ] Confirm Epic, Legendary, Mythical, Secret, Apex, and World Encounter rewards are impossible in Idle Fishing.
 - [ ] Confirm each cycle takes at least 90 seconds and a session ends after ten successful cycles.
-- [ ] Confirm movement beyond 14 studs, death, profile loss, inventory full, or an active encounter ends the session.
+- [ ] Confirm movement beyond 14 studs, immediate Humanoid.Died, profile loss, inventory full, or an active encounter ends the session.
 - [ ] Confirm active throwing and training are blocked while Idle Fishing is active.
 - [ ] Confirm Cash reward is 8% of canonical BaseValue and EXP is 25% of normal catch EXP, rounded down with a minimum of one.
 - [ ] Confirm every idle catch uses the canonical AnimalCollectionService record path.
