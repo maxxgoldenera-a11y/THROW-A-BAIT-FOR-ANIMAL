@@ -17,10 +17,20 @@ This document records the first source audit and the implementation contract for
 - [x] Added server-side catch EXP awards by current rarity and a configurable Player Level curve.
 - [x] Added Level and PlayerEXP leaderstats and HUD Level display.
 - [x] Sanctuary profile fields, placement/removal, capacity, and server-authoritative offline income implemented in source.
-- [ ] Connected Idle Fishing.
-- [ ] Economy simulation and Roblox Studio validation.
+- [x] Connected Idle Fishing server session, reduced reward path, mobile controls, and mutual-exclusion checks implemented in source; world spot setup and Studio tests remain.
+- [ ] Full economy simulation and Roblox Studio validation.
 
-The Player Level curve and catch EXP values are initial balancing parameters, not final values. They must be simulated against the full rarity and area roster before launch.
+The Player Level curve and catch EXP values are initial balancing parameters, not final values. They must be simulated against the full rarity and area roster before launch. The initial weighted Green Meadow rarity pool produces an estimated 10.934 catch EXP per active catch; the revised integer-rounded 1–100 curve requires 44,175 EXP in total, or approximately 4,041 catches at that weighted average. This is a mathematical estimate, not a measured playtime result.
+
+### Idle Fishing implementation notes
+
+- Explicitly starts only within `Workspace/IdleFishingSpots/GreenMeadow` near a BasePart.
+- Server validates profile, health, active encounter state, equipped rod/bait, collection capacity, and distance every two seconds.
+- 90-second cycle, maximum 10 cycles per session; movement, death, full inventory, missing profile, or encounter stops the session.
+- Eligible rarity weights are Common 600 / Uncommon 260 / Rare 105. Epic, Legendary, Mythical, Secret, Apex, and world encounters are excluded from unattended rolls.
+- Idle rewards are 8% of species BaseValue as Cash and 25% of normal rarity catch EXP. No active battle/perfect-play reward is granted.
+- Server selects the species and generates the canonical collection record. Client can only request Start/Stop.
+- These values are provisional. A physical spot folder must be placed in the Roblox map before the feature can be used in Studio.
 
 ### Sanctuary implementation notes
 
@@ -156,14 +166,14 @@ Run economy simulations across new, average, and highly active players before lo
 - [ ] Legacy profile loads without losing Cash, EXP, Throw Power, inventory, or discoveries.
 - [ ] New Player Level fields migrate safely and do not overwrite Throw Power progression.
 - [ ] Catch EXP is awarded exactly once and synchronizes to the profile/UI.
-- [ ] Sanctuary income is generated only by placed animals.
-- [ ] Offline income cap and timestamps are server-authoritative.
-- [ ] Rejoin/reconnect/server hopping cannot duplicate offline claims.
+- [x] Sanctuary income is generated only by placed animals.
+- [x] Offline income cap and timestamps are server-authoritative in source.
+- [ ] Rejoin/reconnect/server hopping cannot duplicate offline claims (requires Studio multi-server verification).
 - [ ] Sanctuary animal move/remove operations cannot duplicate or erase valid accrued income.
-- [ ] Idle Fishing only starts at approved spots.
-- [ ] Idle Fishing cannot overlap active encounters or invalid player states.
-- [ ] Idle Fishing cycle limits and reward reductions are enforced on the server.
-- [ ] Idle Fishing cannot award Secret, Apex, or World Encounter rewards.
+- [x] Idle Fishing only starts at configured area spot parts.
+- [x] Idle Fishing cannot overlap active encounters or invalid player states in server validation.
+- [x] Idle Fishing cycle limits and reward reductions are enforced on the server.
+- [x] Idle Fishing rarity allowlist excludes Mythical and all special encounter categories.
 - [ ] Inventory-full, death, movement, area change, disconnect, and server shutdown clean up sessions safely.
 - [ ] Remote spam and malformed requests do not create extra cycles or rewards.
 - [ ] Combined active, idle, quest, and Sanctuary economy simulations pass.
