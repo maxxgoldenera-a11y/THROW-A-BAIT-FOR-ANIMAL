@@ -87,3 +87,11 @@ EnvironmentService is started by Bootstrap and provides an 18-minute day/night c
 MeadowPresentationService is started by Bootstrap and adds windmill rotation, low-amplitude canopy sway, water shimmer, and three spatial ambience layers. The sound effects are Creator Store assets; Studio must confirm that the experience has permission to use them and that playback/looping is correct. No custom audio has been uploaded.
 
 The repository also includes a Studio-only, non-destructive first-pass blockout generator at src/ServerScriptService/EnchantedMeadowBuilder.server.lua. On first Studio run it creates a connected landmass, rolling hills, lake/river basins, village blockout, Great Meadow Tree, Old Windmill, Flower Hills, Training Grounds, Sanctuary District, walkable paths, player spawn, and the legacy gameplay dependency parts. It skips if Workspace/EnchantedMeadow_Generated already exists and never edits existing Workspace content. The spawn zone is placed on dry Flower Hills terrain. This is greybox/blockout geometry, not final art; scale, water, path continuity, landmark composition, spawn safety, and mobile performance still require Studio review. WorldValidationService remains diagnostic only.
+
+## Habitat-aware wildlife behavior
+
+Wildlife now derives a lightweight ambient behavior context from its current position inside the starter spawn zone, the shared day/night clock, and the active weather preset. The zone is divided into FlowerHills and MeadowEdge behavior regions; this is a starter-area abstraction, not a claim that the full map has separate authored habitat volumes.
+
+Each animal exposes `HabitatZone` and `ActivityState` attributes for diagnostics. Species groups receive different activity patterns across daylight, dawn/dusk, and night. Misty weather makes movement more cautious and slower; Cloudy weather slightly reduces movement speed. Habitat and environmental context adjust idle duration, wander radius, and walk speed only.
+
+These modifiers are presentation-only. They do not alter spawn weights, rarity, animal eligibility, attraction radius, encounter selection, size, catch rewards, or progression. Attraction movement and reserved encounter behavior retain their existing server-authoritative flow. Full visual validation remains a Roblox Studio task.
