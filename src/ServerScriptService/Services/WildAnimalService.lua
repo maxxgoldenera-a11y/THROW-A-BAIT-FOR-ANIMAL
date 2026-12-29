@@ -310,7 +310,11 @@ local function playAttractionReaction(animal)
     driver:Destroy()
 end
 
+local activeWanderLoops = {}
+
 local function wanderAnimal(animal, zone)
+    if activeWanderLoops[animal] then return end
+    activeWanderLoops[animal] = true
     task.spawn(function()
         while animal.Parent and animal:GetAttribute("Reserved") ~= true
             and animal:GetAttribute("AttractionToken") == nil do
@@ -377,6 +381,7 @@ local function wanderAnimal(animal, zone)
             and animal:GetAttribute("AttractionToken") == nil then
             animal:SetAttribute("AnimationState", "Idle")
         end
+        activeWanderLoops[animal] = nil
     end)
 end
 
@@ -488,6 +493,10 @@ function WildAnimalService:EndAttraction(token)
             if highlight then highlight:Destroy() end
             if animal:GetAttribute("Reserved") ~= true then
                 animal:SetAttribute("AnimationState", "Idle")
+                local zone = getZone()
+                if zone then
+                    wanderAnimal(animal, zone)
+                end
             end
         end
     end
