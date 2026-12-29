@@ -51,6 +51,7 @@ updated.OnClientEvent:Connect(function(payload)
         status.Visible = true
     elseif payload.Type == "CycleResult" then
         status.Text = "Idle catch: " .. tostring(payload.Animal) .. " (" .. tostring(payload.Rarity)
+            .. (payload.Mutation and payload.Mutation ~= "Normal" and (", " .. payload.Mutation) or "")
             .. ")  +" .. tostring(payload.Cash) .. " Cash  +" .. tostring(payload.EXP) .. " EXP"
             .. (payload.LevelledUp and "  LEVEL UP!" or "")
         status.Visible = true
