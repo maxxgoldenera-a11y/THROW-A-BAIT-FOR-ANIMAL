@@ -22,7 +22,7 @@ The launch target includes the complete 4-Realm / 20-area world, 200 base animal
 | 8 | 200 animals, rarity tiers, per-area Mythical/Secret, 10 Apex, Sanctuary | Initial 12-animal Green Meadow roster only; remaining content and systems not implemented |
 | 9 | Rod crafting, materials, Aura, Enchant, Mutation, complete Mount System | Design direction approved; implementation not present |
 | 10 | NPC civilization, 8 quest categories, weather, events, world continuity | Design direction approved; implementation not present |
-| 11 | Sanctuary Offline Income and connected Idle Fishing | Initial server services, profile fields, and mobile panels implemented; physical world presentation/spot setup, economy simulation, and Studio QA pending |
+| 11 | Sanctuary Offline Income and connected Idle Fishing | Server services, profile migration, mobile panels, and automated Rojo build implemented; physical world presentation/spot setup, full economy simulation, and Studio QA pending |
 | 12 | Social/multiplayer, leaderboards, cooperation, safe trading | Not implemented; trading remains gated by anti-duplication and transaction safeguards |
 | 13 | Balanced monetization, cosmetics, free private servers, loyalty rewards | Design approved; implementation not present |
 | 14 | Mobile/PC/tablet UI, effects, accessibility, optimization | Initial mobile-first HUD exists; full responsive and performance tests pending |
