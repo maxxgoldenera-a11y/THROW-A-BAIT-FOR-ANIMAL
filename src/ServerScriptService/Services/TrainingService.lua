@@ -28,7 +28,18 @@ function TrainingService:Start()
     local resultRemote = remotes:WaitForChild("TrainingResult")
 
     requestTrain.OnServerEvent:Connect(function(player, equipmentId)
-        if typeof(equipmentId) ~= "string" or #equipmentId > 64 then return end
+        local now = os.clock()
+        if lastTrainingAt[player] and now - lastTrainingAt[player] < GameConfig.Training.CooldownSeconds then
+            resultRemote:FireClient(player, false, "Please wait before training again.")
+            return
+        end
+        -- Rate-limit malformed and unknown requests too, not only successful training.
+        lastTrainingAt[player] = now
+
+        if typeof(equipmentId) ~= "string" or #equipmentId > 64 then
+            resultRemote:FireClient(player, false, "Invalid training equipment.")
+            return
+        end
 
         local equipment = TrainingDatabase[equipmentId]
         local data = DataService:Get(player)
@@ -41,17 +52,11 @@ function TrainingService:Start()
             return
         end
 
-        local now = os.clock()
-        if lastTrainingAt[player] and now - lastTrainingAt[player] < GameConfig.Training.CooldownSeconds then
-            resultRemote:FireClient(player, false, "Please wait before training again.")
-            return
-        end
         if data.ThrowPower < equipment.RequiredThrowPower then
             resultRemote:FireClient(player, false, "Your Throw Power is too low for this equipment.")
             return
         end
 
-        lastTrainingAt[player] = now
         data.EXP += equipment.EXPPerSession
 
         local powerIncreased = false
