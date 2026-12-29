@@ -42,7 +42,7 @@ The Player Level curve and catch EXP values are initial balancing parameters, no
 - Prototype income rate is 1.5% of BaseValue per hour per size multiplier, with a 6-hour offline cap. These values are deliberately conservative and remain provisional until combined-economy simulation.
 - Claiming advances a server timestamp, and placement/removal first settles accrued income to prevent retroactive duplication or loss.
 - A mobile-friendly management panel is added as a separate LocalScript and registered in the Rojo project mapping.
-- GitHub Actions Rojo build passed on commit `5525c4ddc8749ea9d30335d654db9074f3f15350`; the `.rbxlx` build artifact was uploaded successfully. This validates the Rojo project tree and path mapping, not Luau runtime behavior.
+- GitHub Actions Rojo build passed on source commit `f19fd09d1f2fa36d28e9ca879e3f1902457fa2ec`; the `.rbxlx` build artifact was uploaded successfully. This includes the Sanctuary, Idle Fishing, and mutation modules. It validates the Rojo project tree and path mapping, not Luau runtime behavior.
 - Source implementation is not Studio-tested. The Sanctuary is currently a data/economy management panel; physical Sanctuary world presentation and placement slots remain to be built.
 
 ## 1. Source audit findings
