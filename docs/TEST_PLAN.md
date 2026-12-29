@@ -223,3 +223,12 @@
 - [ ] Test DataStore throttling, lease heartbeat failures, lease expiry, server shutdown, and two-server concurrent sessions. Confirm that the lock never permits an older session to overwrite a newer owner's profile.
 
 These tests require Roblox Studio with API access enabled and DataStore test configuration; they have not been run in this repository environment.
+
+
+## Disconnect release retry regression tests
+- [ ] Force the final save to fail during PlayerRemoving; verify the profile remains in memory and is queued for retry.
+- [ ] Restore DataStore availability; verify the retry worker saves the latest revision and removes only the matching session lock.
+- [ ] Force lock removal to fail after a successful save; verify the worker retries lock removal without losing the profile.
+- [ ] Change lock ownership from a second server; verify the old server clears its local session and never writes over the new owner.
+- [ ] Verify retry tasks do not overlap an active Release and stop once local session state is cleared.
+- [ ] Verify BindToClose remains bounded and document that retries cannot outlive server termination.
