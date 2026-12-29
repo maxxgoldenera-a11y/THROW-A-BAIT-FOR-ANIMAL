@@ -46,6 +46,8 @@ local function setupLeaderstats(player, data)
         Cash = data.Cash,
         EXP = data.EXP,
         ThrowPower = data.ThrowPower,
+        Level = data.PlayerLevel,
+        PlayerEXP = data.PlayerEXP,
     }) do
         local stat = leaderstats:FindFirstChild(name)
         if not stat then
