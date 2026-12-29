@@ -382,3 +382,17 @@ For each test session record: date, Roblox Studio version, test place / branch, 
 - [ ] Check sound looping for audible gaps/clicks and adjust or replace any unsuitable asset.
 - [ ] Test ambience at default, low, and muted device volume; confirm no sound is excessively loud or intrusive.
 - [ ] Profile on a low-end Android device and PC; confirm animation/audio do not cause noticeable frame drops.
+
+## Habitat-aware wildlife behavior
+
+- [ ] Confirm each spawned animal receives `HabitatZone` and `ActivityState` attributes.
+- [ ] Move animals across the spawn-zone local X boundary and verify their habitat context changes between FlowerHills and MeadowEdge.
+- [ ] Observe Owl and Fox activity during day and night; verify daytime resting modifiers and nighttime active modifiers.
+- [ ] Observe Rabbit and Squirrel around dawn/dusk and at night; verify activity and movement pacing change as configured.
+- [ ] Observe Deer and VerdantStag at dawn/dusk and night; verify grazing/resting context changes without affecting encounter eligibility.
+- [ ] Change weather through Clear, Cloudy, and Misty; verify movement pacing responds smoothly at the next ambient movement cycle.
+- [ ] Confirm behavior modifiers only affect idle duration, wander radius, and ambient walking speed.
+- [ ] Confirm spawn weights, rarity, species eligibility, attraction radius, encounter selection, size rolls, rewards, and progression remain unchanged.
+- [ ] Confirm attraction tokens, reservations, encounter cleanup, and wildlife release still interrupt ambient behavior safely.
+- [ ] Profile the full configured wildlife population on low-end Android and PC; check for task leaks, movement conflicts, and frame/server-time regressions.
+- [ ] Record visual results in Roblox Studio; source changes and Rojo builds alone do not count as runtime acceptance.
