@@ -12,6 +12,10 @@ GameConfig.StartingThrowPower = 1
 GameConfig.StartingPlayerLevel = 1
 GameConfig.StartingPlayerEXP = 0
 
+GameConfig.Economy = {
+    MaximumCash = 2000000000,
+}
+
 -- Player Level is separate from Throw Power training EXP.
 GameConfig.PlayerProgression = {
     MaximumLevel = 100,
