@@ -355,3 +355,15 @@ These tests require Roblox Studio with API access enabled and DataStore test con
 ## Explicit runtime evidence log
 
 For each test session record: date, Roblox Studio version, test place / branch, device, player count, test case IDs, expected result, observed result, Output errors / warnings, and pass / fail. Do not mark tests passed from source review or a Rojo build.
+
+
+## Enchanted Meadow living-world acceptance
+
+- [ ] Confirm EnvironmentService starts once and prints its startup message.
+- [ ] Observe a complete 18-minute day/night cycle; verify sunrise, daylight, sunset, and night remain readable.
+- [ ] Confirm weather cycles Clear → Cloudy → Misty with gradual transitions and no gameplay-critical visibility loss.
+- [ ] Verify Lighting contains only one MeadowAtmosphere and MeadowColorCorrection; Terrain contains no duplicate Clouds object.
+- [ ] Confirm MeadowWeather attribute updates after each weather transition.
+- [ ] Confirm ambient wildlife spawns in the starter zone, wanders while unreserved, and stops movement safely while reserved/encountered.
+- [ ] Profile environment and wildlife on a low-end Android device and PC; record frame time and instance count.
+- [ ] Confirm no unexpected Output errors during at least one full weather cycle.
