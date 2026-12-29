@@ -16,11 +16,20 @@ This document records the first source audit and the implementation contract for
 - [x] Added separate persisted `PlayerLevel` and `PlayerEXP` fields with safe defaults and bounds.
 - [x] Added server-side catch EXP awards by current rarity and a configurable Player Level curve.
 - [x] Added Level and PlayerEXP leaderstats and HUD Level display.
-- [ ] Sanctuary placement and offline income.
+- [x] Sanctuary profile fields, placement/removal, capacity, and server-authoritative offline income implemented in source.
 - [ ] Connected Idle Fishing.
 - [ ] Economy simulation and Roblox Studio validation.
 
 The Player Level curve and catch EXP values are initial balancing parameters, not final values. They must be simulated against the full rarity and area roster before launch.
+
+### Sanctuary implementation notes
+
+- Profile schema is now version 3; existing inventory records are reconciled against placed-animal IDs so one animal cannot exist in both places after migration.
+- Sanctuary capacity is 5 placed animals. Income uses canonical species BaseValue and stored SizeMultiplier; no client-provided values are trusted.
+- Prototype income rate is 1.5% of BaseValue per hour per size multiplier, with a 6-hour offline cap. These values are deliberately conservative and remain provisional until combined-economy simulation.
+- Claiming advances a server timestamp, and placement/removal first settles accrued income to prevent retroactive duplication or loss.
+- A mobile-friendly management panel is added as a separate LocalScript and registered in the Rojo project mapping.
+- Source implementation is not Studio-tested. The Sanctuary is currently a data/economy management panel; physical Sanctuary world presentation and placement slots remain to be built.
 
 ## 1. Source audit findings
 
