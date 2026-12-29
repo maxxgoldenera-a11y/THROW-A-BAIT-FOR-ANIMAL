@@ -16,11 +16,20 @@
 - Duplicate release calls wait for the active release operation.
 - Bootstrap handles players already connected when it starts and runs release saves during shutdown.
 
+## Profile validation added in this pass
+
+- Cash, EXP, and Throw Power are normalized to finite, bounded integers before a profile enters the live session.
+- Bait and rod inventories are rebuilt from known database IDs; starter equipment is retained, and equipped items must be owned.
+- Animal records are filtered for valid structure, bounded field sizes, valid rarity, finite values, duplicate IDs, and collection capacity.
+- Discovery flags are filtered to known species and reconciled with valid owned animal records.
+- Profiles with a version newer than this server are rejected instead of being downgraded and overwritten.
+- This is defensive normalization, not a replacement for a formal, version-by-version migration system.
+
 ## Findings and release blockers
 
 1. **No cross-server session lock.** The same account can theoretically have competing sessions on different servers. A later write from an older session can overwrite newer progress. This is a production blocker.
 2. **No mutation revision / dirty-state tracking.** Save snapshots are cloned before the asynchronous DataStore request. If the profile changes during that request, the in-flight snapshot does not include those later changes. Release performs another save after waiting, but an autosave alone cannot guarantee the newest mutations are persisted before an unexpected server failure.
-3. **Basic schema reconciliation only.** Top-level fields and default nested keys are restored, but numeric ranges, inventory item IDs/counts, equipped-item ownership, and collection record shapes are not comprehensively validated when loading old or malformed data.
+3. **Schema migration remains basic.** Defensive validation now covers current stats, equipment inventories, equipped-item ownership, and collection records. A formal migration framework is still needed as the schema evolves.
 4. **Shutdown has a bounded wait.** Bootstrap waits up to 25 seconds for parallel release tasks. A slow or repeatedly failing DataStore operation can outlive that window.
 5. **No Studio verification.** DataStore behavior, player lifecycle races, cross-server joins, and shutdown timing remain untested.
 
