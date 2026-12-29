@@ -47,7 +47,7 @@ Every remote must validate types, ranges, ownership, cooldowns, and player state
 - Load failure must not silently create a fresh profile over inaccessible existing data.
 - Saves use cloned snapshots, protected DataStore operations, and per-profile mutation revisions. Up to three bounded passes capture mutations that occur while a save is yielding.
 - Profile loading atomically acquires `_SessionLock` through `UpdateAsync`. The lock contains a unique owner token and expiry timestamp; a 30-second heartbeat refreshes its 120-second lease.
-- Every save verifies the owner token and refreshes the lease in the same atomic update. Ownership mismatch prevents the write and marks the local session lost. Release saves the latest revision before atomically removing its own lock.
+- Every save verifies the owner token and refreshes the lease in the same atomic update. Ownership mismatch prevents the write and marks the local session lost. Release saves the latest revision before atomically removing its own lock. If final save or lock removal cannot be confirmed, the disconnected profile is retained in a retry queue and `Release` is retried by a 15-second background worker. If ownership has been lost, the old server clears its local copy without writing.
 - This lease design is implemented in source but remains unverified under live DataStore contention, throttling, and shutdown. Test it in a separate experience before production use.
 - Validate numeric ranges, inventory identifiers/counts, equipped-item ownership, and collection record shapes when loading persisted data.
 - Shutdown saving has a bounded wait and must be tested under slow/failing DataStore conditions.
@@ -116,3 +116,8 @@ The short reserved-animal attraction reaction must not restore a captured pivot 
 `DataService` maintains a per-player mutation revision and last successfully saved revision. Services must call `DataService:MarkDirty(player)` immediately after each successful mutation to persistent profile data. `Save` snapshots the current profile and revision, writes through `UpdateAsync`, and makes up to three bounded passes if the revision changes while the DataStore request is in flight. It only reports a fully saved result when the saved revision equals the current revision. `Release` retains its retry behavior and only clears the in-memory session after a fully saved result. Any future service that mutates profile fields must participate in this dirty-marking contract.
 
 The revision mechanism handles in-server mutations racing with autosave. The lease mechanism provides cross-server ownership checks at load, heartbeat, save, and release. Both require Studio testing; future profile mutations must continue to call `MarkDirty`.
+
+
+## Disconnect and lease cleanup retries
+
+A failed disconnect save or lease-removal confirmation must not silently discard the in-memory profile. `DataService` retains the session and schedules another `Release` attempt every 15 seconds while the Player is no longer parented to Players. Once another owner is detected, the stale server clears only its local state and never writes that profile again. This retry worker is best-effort and remains subject to server shutdown limits and DataStore availability; it does not replace live outage and two-server tests.
