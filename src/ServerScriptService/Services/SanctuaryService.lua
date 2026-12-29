@@ -49,7 +49,10 @@ local function sendSnapshot(player, message)
     ReplicatedStorage.Remotes.SanctuaryUpdated:FireClient(player, {
         PlacedAnimals = placed,
         Inventory = table.clone(data.AnimalInventory),
-        PendingIncome = math.floor(calculateIncome(data, os.time()) + (sanctuary.IncomeRemainder or 0)),
+        PendingIncome = math.min(
+            math.floor(calculateIncome(data, os.time()) + (sanctuary.IncomeRemainder or 0)),
+            math.max(0, MAX_CASH - data.Cash)
+        ),
         Capacity = GameConfig.Sanctuary.MaximumPlacedAnimals,
         Cash = data.Cash,
         Message = message,
@@ -68,12 +71,13 @@ local function claim(player, data)
     local amount = math.floor(exactAmount)
     data.Sanctuary.IncomeRemainder = math.clamp(exactAmount - amount, 0, 0.999999)
     data.Sanctuary.LastClaimAt = now
-    if amount > 0 then
-        data.Cash = math.min(MAX_CASH, data.Cash + amount)
+    local credited = math.min(amount, math.max(0, MAX_CASH - data.Cash))
+    if credited > 0 then
+        data.Cash += credited
         updateCash(player, data)
     end
     DataService:MarkDirty(player)
-    return amount
+    return credited
 end
 
 local function canRequest(player)
