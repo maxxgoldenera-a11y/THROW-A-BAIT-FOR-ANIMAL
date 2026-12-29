@@ -249,3 +249,14 @@ These tests require Roblox Studio with API access enabled and DataStore test con
 - [ ] Capture visuals remain client-only and clean themselves up after the effect.
 - [ ] Verify camera transitions and touch controls on mobile, PC, and tablet in Roblox Studio.
 - [ ] Verify camera behavior after character respawn and when the animal model is removed before the client receives the catch event.
+
+## Designated throwing zone and dynamic range
+- [ ] Throwing from outside the configured ThrowingPlatform is rejected.
+- [ ] Throwing from inside the platform is accepted only when the raycast hits the configured LandingSurface.
+- [ ] Aiming at terrain, water, another platform, a wall, or empty space outside the LandingSurface is rejected.
+- [ ] Landing position changes with aim direction; it is not a hard-coded point.
+- [ ] Increasing Throw Power increases the server-calculated maximum range and allows farther points on a sufficiently large LandingSurface to be reached.
+- [ ] Charge affects distance only within the server-defined bounds.
+- [ ] Luck uses the measured server-side landing distance, not requested range or client input.
+- [ ] Missing zone folders/parts fail closed with a clear user-facing message.
+- [ ] Test rotated platform/surface parts and mobile camera aiming in Roblox Studio.
