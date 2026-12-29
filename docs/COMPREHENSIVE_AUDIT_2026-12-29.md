@@ -33,6 +33,7 @@ This audit is based on repository source and documentation. It does not claim Ro
 5. Fixed a critical undefined `rarityWeights` reference in nearby wildlife encounter selection. It could leave the candidate total at zero and prevent a nearby animal from being reserved. The selector now reads centralized rarity metadata and normalizes tier weight across the nearby candidates.
 6. Clamped active-catch, Idle Fishing, and Sanctuary Cash rewards to the profile Cash ceiling, and made displayed rewards / pending income equal the amount that can actually be credited.
 7. Centralized the maximum Cash value in `GameConfig.Economy.MaximumCash` and updated persistence reconciliation plus all three reward services to use the same limit.
+8. Hardened the DataService player-departure race: `Release` now marks the Player as departing, and `Load` checks that marker both before and after waiting for an in-flight load. If departure overlaps DataStore lock acquisition, the load path removes only its own newly acquired lock and does not create a late in-memory session. The marker uses weak Player keys so departed Player instances are not retained indefinitely.
 
 ## World and roster contract
 
