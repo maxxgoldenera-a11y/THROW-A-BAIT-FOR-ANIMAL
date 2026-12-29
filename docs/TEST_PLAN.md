@@ -56,19 +56,15 @@
 
 ## Client HUD and interaction
 - [ ] Charge control works with touch and mouse input.
+- [ ] Only the same InputObject that began charging can release a throw.
+- [ ] Releasing a second finger does not trigger or interrupt the active throw charge.
+- [ ] Losing window focus cancels charge and resets the charge indicator.
 - [ ] Throw request uses camera aim and server rejects invalid payloads.
+- [ ] Every throw request, including malformed payloads, is covered by the server cooldown.
 - [ ] Catch target updates remain responsive without excessive remote traffic.
 - [ ] Tapping the catch bar sends a normalized position.
-- [ ] Inventory and Animal Index render server snapshots only.
-- [ ] Collection UI remains usable on narrow mobile screens.
-
-## Client HUD and interaction
-- [ ] Charge control works with touch and mouse input.
-- [ ] Throw request uses camera aim and server rejects invalid payloads.
 - [ ] Training button selects only equipment unlocked by current Throw Power.
 - [ ] Training cooldown and EXP updates display correctly.
-- [ ] Catch target updates remain responsive without excessive remote traffic.
-- [ ] Tapping the catch bar sends a normalized position.
 - [ ] Inventory and Animal Index render server snapshots only.
 - [ ] Collection UI remains usable on narrow mobile screens.
 
