@@ -5,13 +5,13 @@ Branch reviewed: `main`
 
 ## Executive result
 
-The current source is an early playable-systems scaffold, not a launch-ready game. The existing code contains profile persistence, training, throwing, wildlife attraction, catch battle, collection snapshots, and bait/rod shop flows. It does **not** currently contain Sanctuary placement/income, offline-income accrual, AFK/Idle Fishing, a player-level system, catch EXP rewards, the complete world, or the agreed launch content.
+The current source is an early gameplay scaffold, not a launch-ready game. It contains profile persistence, training, throwing, wildlife attraction, catch battle, collection/shop flows, separate Player Level and catch EXP, Sanctuary placement/offline income, and bounded connected Idle Fishing. These new progression/AFK systems are implemented in source but have not been runtime-tested in Roblox Studio. The physical Sanctuary world, Fishing Spot map parts, complete 20-area world, and the remaining agreed launch systems are still missing.
 
 This document records the first source audit and the implementation contract for the next roadmap work. Source review is not a Roblox Studio runtime test.
 
 ## Implementation progress — 2026-12-29
 
-- [x] Data schema version raised from 1 to 2.
+- [x] Data schema version raised to 3 with backward-compatible reconciliation.
 - [x] Existing Version 1 `EXP` value remains untouched and continues to represent Throw Power training progress.
 - [x] Added separate persisted `PlayerLevel` and `PlayerEXP` fields with safe defaults and bounds.
 - [x] Added server-side catch EXP awards by current rarity and a configurable Player Level curve.
@@ -54,23 +54,22 @@ The Player Level curve and catch EXP values are initial balancing parameters, no
 - Initial mobile-first HUD and collection/shop interactions.
 
 ### Confirmed missing or incomplete
-- Sanctuary ownership, animal placement/removal, Sanctuary presentation, and income calculation.
-- Offline income timestamps, elapsed-time calculation, caps, and claim flow.
-- AFK/Idle Fishing session lifecycle, auto-catch rules, server validation, UI, and persistence.
-- Catch EXP reward and a separate player-level progression track.
+- Physical Sanctuary world presentation, decoration/upgrade systems, and in-world placement slots.
+- Configured Idle Fishing Spot map parts in each playable area; only the Green Meadow spot contract is currently coded.
+- Full launch economy simulation and Studio-tested offline claim concurrency.
 - Full rarity roster beyond the six current code tiers.
 - The planned 20-area world, area routing, habitat-specific spawn zones, Secret/Mythical per area, and ten Apex species/encounters.
 - Complete mount, quest, NPC, weather, social, and live-world systems.
 - Full launch economy and cross-system balancing.
 
 ### Important technical observations
-- `GameConfig.DataVersion` is currently 1. Any new persistent fields require a deliberate, backward-compatible reconciliation/migration.
-- The current catch completion awards Cash but does not award EXP.
+- `GameConfig.DataVersion` is currently 3. New persistent fields still require deliberate, backward-compatible reconciliation/migration.
+- Catch EXP and Player Level are implemented as an initial prototype; the curve is not yet validated against the full 200-species world or quest rewards.
 - Training EXP is currently consumed to increase Throw Power; it is not a separate player-level EXP track.
 - Current rarity definitions contain Common, Uncommon, Rare, Epic, Legendary, and Mythical only.
 - Current animal records store size but do not yet persist mutation, area, or other planned creature metadata.
-- Current Sanctuary/offline income cannot be enabled safely by merely adding a periodic Cash loop; ownership, placement eligibility, claim caps, duplicate prevention, and timestamps must be designed together.
-- Current encounter code is built around the active fishing battle. Idle Fishing must be a separate server-controlled mode and must never let the client submit animal IDs, rarity, success, or rewards.
+- Sanctuary income is now calculated from server-owned placed-animal records, with a six-hour cap and fractional remainder persistence; multi-server concurrency still requires Studio verification.
+- Idle Fishing is a separate server-controlled session; its spot parts must be configured in the map and its future-area integration remains incomplete.
 
 ## 2. AFK system contract
 
@@ -122,7 +121,7 @@ Rules:
 - Mount: travel statistics and mount-specific progression.
 - Collection/Research: discovery completion and knowledge rewards.
 
-Do not consume the same EXP pool for unrelated tracks without a deliberate reason. Training EXP currently belongs to Throw Power progression; Player Level requires a separate persisted field and reward curve.
+Do not consume the same EXP pool for unrelated tracks without a deliberate reason. Training EXP remains assigned to Throw Power; Player Level now has its own persisted field and catch reward curve.
 
 ### World gating
 - Area access should combine Player Level, Throw Power, and where appropriate Rod Tier.
@@ -153,15 +152,13 @@ Run economy simulations across new, average, and highly active players before lo
 
 ## 4. Required implementation sequence
 
-1. Complete the source audit and correct roadmap status.
-2. Define separate Player Level EXP and Throw Power EXP contracts, then migrate profiles safely.
-3. Complete Animal metadata and catch reward pipeline, including canonical size/mutation/area data.
-4. Implement Sanctuary ownership, placement, capacity, and safe income accrual.
-5. Implement Idle Fishing as a separate server-authoritative session service.
-6. Add UI and mobile/PC controls for both systems.
-7. Simulate combined economy and adjust values.
-8. Add automated/source-level regression checks and complete Roblox Studio tests.
-9. Only then mark these systems complete.
+1. Finish canonical animal metadata, mutation support, and expanded rarity definitions.
+2. Build the physical Sanctuary area and configure valid Idle Fishing Spot parts.
+3. Extend Idle Fishing and Sanctuary to the full area/species roster.
+4. Simulate active fishing, Idle Fishing, Sanctuary income, cash sinks, and Player EXP together.
+5. Add source-level regression checks and run persistence/security tests.
+6. Complete Roblox Studio single-player, multiplayer, mobile, and performance tests.
+7. Only then mark these systems complete.
 
 ## 5. Launch acceptance checklist
 
