@@ -51,8 +51,9 @@ Use the approved “A Living Fantasy World” direction:
 - Dynamic day/night lighting driven by EnvironmentService, with an 18-minute full cycle.
 - Weather presets (Clear, Cloudy, Misty) that transition gradually every three minutes and preserve gameplay readability.
 - Ambient wildlife supplied by WildAnimalService, with species-specific idle and wandering movement.
-- Environmental animation such as moving foliage, water, and windmill motion.
-- Area-appropriate ambient audio and subtle points of mystery.
+- Environmental animation: slowly rotating Old Windmill rotor, gentle canopy sway, and subtle water-surface shimmer.
+- Spatial ambient audio: birdsong near the Great Meadow Tree, wind/leaves near the outer meadow, and flowing-water ambience near Whispering River.
+- Weather gently adjusts wind ambience volume; sounds remain soft and secondary to gameplay.
 - Clear mobile-friendly silhouettes and navigation landmarks.
 
 Keep visual effects from covering important gameplay surfaces or making the map difficult to read.
@@ -61,6 +62,11 @@ Keep visual effects from covering important gameplay surfaces or making the map 
 
 - [ ] Connected landmass and seven subzones are present.
 - [ ] Greybox decorative props, lantern lighting, and subtle tree-glimmer animation render correctly.
+- [ ] Windmill rotor rotates around its hub without moving the tower or roof.
+- [ ] Tree canopy sway remains subtle and does not detach or intersect other props.
+- [ ] Water shimmer remains subtle and does not reduce surface readability.
+- [ ] Birds, wind/leaves, and river ambience play at the intended spatial locations and volumes.
+- [ ] Ambient audio permissions are valid for the published experience; no asset permission errors occur.
 - [ ] River and lake surfaces are visually flat, correctly oriented, and do not obstruct routes.
 - [ ] Village Center and Great Meadow Tree establish clear orientation.
 - [ ] Lake and river read as connected natural geography.
@@ -77,5 +83,7 @@ Keep visual effects from covering important gameplay surfaces or making the map 
 ## Current limitation
 
 EnvironmentService is started by Bootstrap and provides an 18-minute day/night cycle plus Clear/Cloudy/Misty weather transitions every three minutes. WildAnimalService supplies ambient wildlife with species-specific movement. These systems still require Roblox Studio visual and performance testing.
+
+MeadowPresentationService is started by Bootstrap and adds windmill rotation, low-amplitude canopy sway, water shimmer, and three spatial ambience layers. The sound effects are Creator Store assets; Studio must confirm that the experience has permission to use them and that playback/looping is correct. No custom audio has been uploaded.
 
 The repository also includes a Studio-only, non-destructive first-pass blockout generator at src/ServerScriptService/EnchantedMeadowBuilder.server.lua. On first Studio run it creates a connected landmass, rolling hills, lake/river basins, village blockout, Great Meadow Tree, Old Windmill, Flower Hills, Training Grounds, Sanctuary District, walkable paths, player spawn, and the legacy gameplay dependency parts. It skips if Workspace/EnchantedMeadow_Generated already exists and never edits existing Workspace content. The spawn zone is placed on dry Flower Hills terrain. This is greybox/blockout geometry, not final art; scale, water, path continuity, landmark composition, spawn safety, and mobile performance still require Studio review. WorldValidationService remains diagnostic only.
