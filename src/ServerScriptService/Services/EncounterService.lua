@@ -22,8 +22,9 @@ local ACTION_COOLDOWN = 0.35
 local CATCH_GAIN = 16
 local MISS_LOSS = 8
 local RARITY_DIFFICULTY = {
-    Common = 0, Uncommon = 0.02, Rare = 0.04,
+    Common = 0, Uncommon = 0.02, Unusual = 0.03, Rare = 0.04,
     Epic = 0.06, Legendary = 0.08, Mythical = 0.10,
+    Exotic = 0.12, Secret = 0.15, Apex = 0.18,
 }
 
 local function getRemotes()
