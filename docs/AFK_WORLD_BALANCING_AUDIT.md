@@ -20,6 +20,7 @@ This document records the first source audit and the implementation contract for
 - [x] Connected Idle Fishing server session, reduced reward path, mobile controls, and mutual-exclusion checks implemented in source; world spot setup and Studio tests remain.
 - [ ] Full economy simulation and Roblox Studio validation.
 - [x] Independent animal mutation roll, persistence, collection display, and Sanctuary income multiplier implemented in source; mutation visuals and final weights remain pending.
+- [x] Independent animal mutation roll, persistence, collection display, and Sanctuary income multiplier implemented in source; mutation visuals and final weights remain pending.
 
 The Player Level curve and catch EXP values are initial balancing parameters, not final values. The current Green Meadow model is recorded in `docs/GREEN_MEADOW_ECONOMY_SIMULATION.md`; the complete 20-area economy must be simulated again before launch. The initial weighted Green Meadow rarity pool produces an estimated 10.934 catch EXP per active catch; the revised integer-rounded 1–100 curve requires 44,175 EXP in total, or approximately 4,041 catches at that weighted average. This is a mathematical estimate, not a measured playtime result.
 
