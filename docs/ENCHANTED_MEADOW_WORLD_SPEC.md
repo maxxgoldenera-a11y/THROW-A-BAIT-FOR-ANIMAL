@@ -48,9 +48,9 @@ The server's current throw and Idle Fishing services are still Green Meadow-only
 ## Living-world presentation
 
 Use the approved “A Living Fantasy World” direction:
-- Dynamic day/night lighting.
-- Weather that changes atmosphere without obscuring gameplay readability.
-- Ambient wildlife and natural movement.
+- Dynamic day/night lighting driven by EnvironmentService, with an 18-minute full cycle.
+- Weather presets (Clear, Cloudy, Misty) that transition gradually every three minutes and preserve gameplay readability.
+- Ambient wildlife supplied by WildAnimalService, with species-specific idle and wandering movement.
 - Environmental animation such as moving foliage, water, and windmill motion.
 - Area-appropriate ambient audio and subtle points of mystery.
 - Clear mobile-friendly silhouettes and navigation landmarks.
@@ -76,4 +76,6 @@ Keep visual effects from covering important gameplay surfaces or making the map 
 
 ## Current limitation
 
-The repository now includes a Studio-only, non-destructive first-pass blockout generator at src/ServerScriptService/EnchantedMeadowBuilder.server.lua. On first Studio run it creates a connected landmass, rolling hills, lake/river basins, village blockout, Great Meadow Tree, Old Windmill, Flower Hills, Training Grounds, Sanctuary District, walkable paths, player spawn, and the legacy gameplay dependency parts. It skips if Workspace/EnchantedMeadow_Generated already exists and never edits existing Workspace content. The spawn zone is placed on dry Flower Hills terrain. This is greybox/blockout geometry, not final art; scale, water, path continuity, landmark composition, spawn safety, and mobile performance still require Studio review. WorldValidationService remains diagnostic only.
+EnvironmentService is started by Bootstrap and provides an 18-minute day/night cycle plus Clear/Cloudy/Misty weather transitions every three minutes. WildAnimalService supplies ambient wildlife with species-specific movement. These systems still require Roblox Studio visual and performance testing.
+
+The repository also includes a Studio-only, non-destructive first-pass blockout generator at src/ServerScriptService/EnchantedMeadowBuilder.server.lua. On first Studio run it creates a connected landmass, rolling hills, lake/river basins, village blockout, Great Meadow Tree, Old Windmill, Flower Hills, Training Grounds, Sanctuary District, walkable paths, player spawn, and the legacy gameplay dependency parts. It skips if Workspace/EnchantedMeadow_Generated already exists and never edits existing Workspace content. The spawn zone is placed on dry Flower Hills terrain. This is greybox/blockout geometry, not final art; scale, water, path continuity, landmark composition, spawn safety, and mobile performance still require Studio review. WorldValidationService remains diagnostic only.
