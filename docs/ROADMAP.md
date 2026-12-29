@@ -22,7 +22,7 @@ The launch target includes the complete 4-Realm / 20-area world, 200 base animal
 | 8 | 200 animals, rarity tiers, per-area Mythical/Secret, 10 Apex, Sanctuary | Initial 12-animal Green Meadow roster only; remaining content and systems not implemented |
 | 9 | Rod crafting, materials, Aura, Enchant, Mutation, complete Mount System | Design direction approved; implementation not present |
 | 10 | NPC civilization, 8 quest categories, weather, events, world continuity | Design direction approved; implementation not present |
-| 11 | Sanctuary Offline Income and connected Idle Fishing | Not implemented; specification and audit in docs/AFK_WORLD_BALANCING_AUDIT.md |
+| 11 | Sanctuary Offline Income and connected Idle Fishing | Initial server services, profile fields, and mobile panels implemented; physical world presentation/spot setup, economy simulation, and Studio QA pending |
 | 12 | Social/multiplayer, leaderboards, cooperation, safe trading | Not implemented; trading remains gated by anti-duplication and transaction safeguards |
 | 13 | Balanced monetization, cosmetics, free private servers, loyalty rewards | Design approved; implementation not present |
 | 14 | Mobile/PC/tablet UI, effects, accessibility, optimization | Initial mobile-first HUD exists; full responsive and performance tests pending |
@@ -30,16 +30,14 @@ The launch target includes the complete 4-Realm / 20-area world, 200 base animal
 
 ## Immediate implementation order
 
-1. Finish source audit and maintain an accurate gap register.
-2. Separate Player Level progression from Throw Power training; design and migrate the profile schema without resetting existing data.
-3. Complete the canonical animal reward record, including area, size, mutation, and discovery metadata.
-4. Implement Sanctuary ownership, animal placement, capacity, and server-authoritative offline income.
-5. Implement connected Idle Fishing as a separate server-authoritative session, with reduced rewards and no unattended Secret/Apex/World Encounter rewards.
-6. Complete collection, economy, EXP, area, rod, bait, and mount balancing through simulation.
-7. Build the complete world and content against the approved 20-area structure.
-8. Implement quests, NPCs, weather, social systems, monetization, and complete UI.
-9. Run security, persistence, economy, multiplayer, mobile, and performance tests.
-10. Public launch only after all agreed launch scope is implemented and stable.
+1. Complete canonical animal metadata, mutations, and rarity expansion.
+2. Complete Sanctuary physical world presentation and configured Idle Fishing Spots.
+3. Complete Idle Fishing integration with every future area, rod, bait, and encounter type.
+4. Simulate and tune collection, Sanctuary, Idle Fishing, active catch, Cash, and Player EXP as one economy.
+5. Build the complete world and content against the approved 20-area structure.
+6. Implement quests, NPCs, weather, social systems, monetization, and complete UI.
+7. Run security, persistence, economy, multiplayer, mobile, and performance tests.
+8. Public launch only after all agreed launch scope is implemented and stable.
 
 ## Balancing requirements
 
