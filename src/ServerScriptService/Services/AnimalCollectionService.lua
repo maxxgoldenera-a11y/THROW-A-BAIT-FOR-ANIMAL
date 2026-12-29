@@ -60,6 +60,7 @@ function AnimalCollectionService:AddCaughtAnimal(player, animalId)
 
     table.insert(data.AnimalInventory, record)
     data.DiscoveredAnimals[animalId] = true
+    DataService:MarkDirty(player)
     return record
 end
 
