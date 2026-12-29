@@ -38,7 +38,7 @@
 - [ ] Animal rarity and size are rolled independently.
 - [ ] Client cannot claim a catch or choose rewards.
 - [ ] Catch attempt expires and cannot be replayed.
-- [ ] Server validates encounter ownership and distance.
+- [ ] Server validates the player's active encounter and uses only the reserved server-owned wildlife instance; no client-supplied animal ID or reward is accepted.
 
 ## Economy and inventory
 - RequestInventory returns a filtered snapshot and is rate-limited.
