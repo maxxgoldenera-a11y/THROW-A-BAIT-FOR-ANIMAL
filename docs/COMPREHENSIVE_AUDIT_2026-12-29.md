@@ -35,6 +35,27 @@ This audit is based on repository source and documentation. It does not claim Ro
 7. Centralized the maximum Cash value in `GameConfig.Economy.MaximumCash` and updated persistence reconciliation plus all three reward services to use the same limit.
 8. Hardened the DataService player-departure race: `Release` now marks the Player as departing, and `Load` checks that marker both before and after waiting for an in-flight load. If departure overlaps DataStore lock acquisition, the load path removes only its own newly acquired lock and does not create a late in-memory session. The marker uses weak Player keys so departed Player instances are not retained indefinitely.
 
+## RemoteEvent and transaction review
+
+The following server-authoritative paths were inspected at source level:
+
+- Throw requests validate finite direction / charge values, character health, profile readiness, inventory capacity, Idle Fishing / encounter state, equipped database entries, platform presence, and server raycast landing surface. Throw distance and Luck are calculated on the server.
+- Catch actions accept only a bounded numeric input. The server calculates the moving target, tolerance, progress, and reward; the client cannot submit a success flag or reward amount.
+- Training, shop purchase, and equipment requests resolve IDs against server-side databases and profile ownership. Purchases deduct server-side Cash and mark the profile dirty.
+- Sanctuary place / remove requests use an InstanceId lookup in the requesting player's own profile. Claim and movement operations execute without yielding between validation and mutation, preventing ordinary duplicate-request interleaving in these handlers.
+- Idle Fishing start validates profile, character health, encounter state, inventory capacity, equipped gear, and proximity to an explicitly named server-side spot. Each cycle revalidates the session before granting a server-selected animal and capped rewards.
+- Collection snapshots are read-only copies; catch records and discovery state are created server-side with generated InstanceIds.
+
+No direct client-controlled reward, animal record, ownership flag, or battle-success path was found in the inspected handlers. This is a source review, not a substitute for adversarial Roblox Studio tests. Invalid catch payloads are rejected before battle-state mutation; malformed remote traffic still needs load testing under Roblox's networking limits.
+
+## Persistence and session review
+
+- Save and heartbeat operations verify the current DataStore session owner before writing.
+- Save uses revision tracking and bounded follow-up passes to capture mutations that occur during a save.
+- Release waits for an in-flight save, retries final persistence and lock removal, and retains a background retry marker after temporary failures.
+- A departure marker now closes the load-versus-PlayerRemoving race. It is checked before and after waiting for another load; a load that acquires a lock after departure removes only its own lock and does not publish a late local session.
+- Remaining acceptance tests: simultaneous joins across servers, forced disconnect during UpdateAsync, DataStore throttling/outage, shutdown during save, stale lease recovery, and repeated join/leave cycles. These require a separate Roblox test experience.
+
 ## World and roster contract
 
 **Current roster inconsistency:** the Enchanted Meadow prototype currently contains 12 records while its configured target is 10. The other 19 areas have no authored species yet. This is intentionally reported by the validator rather than silently deleting two existing prototype animals or changing the approved 200-species target. Final per-area allocation needs to be resolved when the full roster is authored.
