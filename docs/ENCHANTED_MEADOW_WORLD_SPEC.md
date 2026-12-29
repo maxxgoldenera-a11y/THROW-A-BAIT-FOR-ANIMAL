@@ -90,7 +90,7 @@ The repository also includes a Studio-only, non-destructive first-pass blockout 
 
 ## Habitat-aware wildlife behavior
 
-Wildlife now derives a lightweight ambient behavior context from its current position inside the starter spawn zone, the shared day/night clock, and the active weather preset. The zone is divided into FlowerHills and MeadowEdge behavior regions; this is a starter-area abstraction, not a claim that the full map has separate authored habitat volumes.
+Wildlife now derives a lightweight ambient behavior context from its current position inside the starter spawn zone, the shared day/night clock, and the active weather preset. The starter spawn zone is divided into two simple wildlife regions: FlowerHills and MeadowEdge. Species are initially placed in their preferred half and their ambient wandering is clamped to that region, preventing them from drifting across the habitat boundary. This is a starter-area abstraction, not a claim that the full map has separate authored habitat volumes.
 
 Each animal exposes `HabitatZone` and `ActivityState` attributes for diagnostics. Species groups receive different activity patterns across daylight, dawn/dusk, and night. Misty weather makes movement more cautious and slower; Cloudy weather slightly reduces movement speed. Habitat and environmental context adjust idle duration, wander radius, and walk speed only.
 
