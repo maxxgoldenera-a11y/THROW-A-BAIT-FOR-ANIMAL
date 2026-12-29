@@ -286,3 +286,40 @@ These tests require Roblox Studio with API access enabled and DataStore test con
 - [ ] Invalid size multipliers and timestamps are discarded.
 - [ ] Duplicate InstanceId values are discarded.
 - [ ] Valid known animal records preserve their instance IDs, size rolls, and catch timestamps.
+
+
+## Sanctuary and offline income (source implementation; Studio verification required)
+- [ ] Create a separate test experience with API services enabled; never test migration against production player data.
+- [ ] Confirm profile schema v3 loads v1/v2 profiles without changing Cash, Throw Power EXP, rods, baits, animal inventory, or discoveries.
+- [ ] Confirm placed animals are removed from normal inventory and cannot appear in both lists after rejoin.
+- [ ] Confirm only placed animals generate income; inventory animals do not.
+- [ ] Confirm size multiplier changes income only through the server's stored animal record.
+- [ ] Confirm income stops at the configured six-hour cap.
+- [ ] Confirm repeated claims preserve fractional income and cannot mint extra Cash.
+- [ ] Confirm placing/removing an animal settles earned income before changing the earning roster.
+- [ ] Confirm collection-full prevents removing an animal from Sanctuary until space is available.
+- [ ] Confirm concurrent claim requests, reconnects, and two-server joins cannot duplicate a claim.
+- [ ] Confirm malformed InstanceIds and requests for animals not owned/placed are rejected.
+- [ ] Confirm Cash leaderstats and saved profile remain synchronized.
+- [ ] Verify five-slot capacity and mobile panel interaction on touch.
+
+## Idle Fishing (source implementation; map spot and Studio verification required)
+- [ ] Create `Workspace/IdleFishingSpots/GreenMeadow` and place one or more anchored BaseParts at approved safe fishing locations.
+- [ ] Confirm starting outside the configured spot radius is rejected.
+- [ ] Confirm the client can only send Start/Stop and cannot choose an animal, rarity, size, or reward.
+- [ ] Confirm server selects only Green Meadow Common, Uncommon, and Rare species.
+- [ ] Confirm Epic, Legendary, Mythical, Secret, Apex, and World Encounter rewards are impossible in Idle Fishing.
+- [ ] Confirm each cycle takes at least 90 seconds and a session ends after ten successful cycles.
+- [ ] Confirm movement beyond 14 studs, death, profile loss, inventory full, or an active encounter ends the session.
+- [ ] Confirm active throwing and training are blocked while Idle Fishing is active.
+- [ ] Confirm Cash reward is 8% of canonical BaseValue and EXP is 25% of normal catch EXP, rounded down with a minimum of one.
+- [ ] Confirm every idle catch uses the canonical AnimalCollectionService record path.
+- [ ] Confirm remote spam, invalid action strings, and repeated Start requests cannot create parallel sessions.
+- [ ] Confirm player departure clears the in-memory session and no reward is granted after departure.
+- [ ] Verify the button and result text on narrow Android screens, PC, and tablet.
+
+## Progression balance regression
+- [ ] Confirm each Player Level threshold is an integer and EXP overflow is preserved.
+- [ ] Confirm Player Level EXP remains separate from Throw Power training EXP.
+- [ ] Confirm level 1 requires 17 EXP, level 50 requires 365 EXP, and level 99 requires 1,193 EXP.
+- [ ] Re-run the full 20-area economy simulation when the complete animal roster and quests exist; current Green Meadow weighted catch estimate is not final balance.
