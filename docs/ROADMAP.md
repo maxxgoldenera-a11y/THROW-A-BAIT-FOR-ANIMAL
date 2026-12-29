@@ -15,11 +15,11 @@ The launch target includes the complete 4-Realm / 20-area world, 200 base animal
 | 1 | Foundation, shared data, player persistence, profile migration | Initial implementation present; Studio DataStore/concurrency tests pending |
 | 2 | Throwing, charge, distance, distance Luck | Initial server validation implemented for Green Meadow; Studio map/runtime tests pending |
 | 3 | Attraction AI, wildlife approach, catch battle | Initial implementation present; Studio multiplayer and lifecycle tests pending |
-| 4 | Animal collection, Index, size, mutations, income | Inventory/Index and size roll present; mutations and Sanctuary income not implemented |
-| 5 | Player Level, Throw Power training, mastery, equipment unlocks | Throw Power training present; separate Player Level, mastery, and full EXP balance not implemented |
+| 4 | Animal collection, Index, size, mutations, income | Inventory/Index, size roll, and Sanctuary offline income present; mutation system and physical Sanctuary build pending |
+| 5 | Player Level, Throw Power training, mastery, equipment unlocks | Throw Power and separate Player Level/catch EXP implemented; mastery and full-world EXP balance pending |
 | 6 | 15 universal baits, rods, shops, prices, unlock progression | Initial bait/rod shop and equipment flow present; progression and economy balance pending |
 | 7 | Complete world: 4 Realms, 20 areas, exploration, habitats, secrets | Concepts approved; world construction and area routing not implemented |
-| 8 | 200 animals, rarity tiers, per-area Mythical/Secret, 10 Apex, Sanctuary | Initial 12-animal Green Meadow roster only; remaining content and systems not implemented |
+| 8 | 200 animals, rarity tiers, per-area Mythical/Secret, 10 Apex, Sanctuary | Initial 12-animal Green Meadow roster only; remaining 188 species, full rarity pool, and area encounters pending |
 | 9 | Rod crafting, materials, Aura, Enchant, Mutation, complete Mount System | Design direction approved; implementation not present |
 | 10 | NPC civilization, 8 quest categories, weather, events, world continuity | Design direction approved; implementation not present |
 | 11 | Sanctuary Offline Income and connected Idle Fishing | Server services, profile migration, mobile panels, and automated Rojo build implemented; physical world presentation/spot setup, full economy simulation, and Studio QA pending |
