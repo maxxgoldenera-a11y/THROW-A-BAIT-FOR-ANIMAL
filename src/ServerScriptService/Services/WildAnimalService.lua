@@ -312,7 +312,8 @@ end
 
 local function wanderAnimal(animal, zone)
     task.spawn(function()
-        while animal.Parent and animal:GetAttribute("Reserved") ~= true do
+        while animal.Parent and animal:GetAttribute("Reserved") ~= true
+            and animal:GetAttribute("AttractionToken") == nil do
             local base = animal:GetPivot()
             animal:SetAttribute("AnimationState", "Idle")
             local waitDuration = math.random(
@@ -325,12 +326,14 @@ local function wanderAnimal(animal, zone)
                 local step = math.min(0.12, waitDuration - elapsed)
                 task.wait(step)
                 elapsed += step
-                if animal.Parent and animal:GetAttribute("Reserved") ~= true then
+                if animal.Parent and animal:GetAttribute("Reserved") ~= true
+                    and animal:GetAttribute("AttractionToken") == nil then
                     local bob = math.sin(os.clock() * 2.2) * 0.045
                     animal:PivotTo(base * CFrame.new(0, bob, 0))
                 end
             end
-            if not animal.Parent or animal:GetAttribute("Reserved") == true then break end
+            if not animal.Parent or animal:GetAttribute("Reserved") == true
+                or animal:GetAttribute("AttractionToken") ~= nil then break end
             animal:PivotTo(base)
 
             local localPosition = zone.CFrame:PointToObjectSpace(animal:GetPivot().Position)
@@ -351,7 +354,8 @@ local function wanderAnimal(animal, zone)
                 driver.Value = current
                 local startedAt = os.clock()
                 local connection = driver:GetPropertyChangedSignal("Value"):Connect(function()
-                    if animal.Parent and animal:GetAttribute("Reserved") ~= true then
+                    if animal.Parent and animal:GetAttribute("Reserved") ~= true
+                        and animal:GetAttribute("AttractionToken") == nil then
                         local bob = math.abs(math.sin((os.clock() - startedAt) * 7)) * 0.10
                         animal:PivotTo(driver.Value * CFrame.new(0, bob, 0))
                     end
@@ -363,31 +367,53 @@ local function wanderAnimal(animal, zone)
                 tween.Completed:Wait()
                 connection:Disconnect()
                 driver:Destroy()
-                if animal.Parent and animal:GetAttribute("Reserved") ~= true then
+                if animal.Parent and animal:GetAttribute("Reserved") ~= true
+                    and animal:GetAttribute("AttractionToken") == nil then
                     animal:PivotTo(targetCFrame)
                 end
             end
         end
-        if animal.Parent and animal:GetAttribute("Reserved") ~= true then
+        if animal.Parent and animal:GetAttribute("Reserved") ~= true
+            and animal:GetAttribute("AttractionToken") == nil then
             animal:SetAttribute("AnimationState", "Idle")
         end
     end)
 end
 
+local activeAttractionMoves = {}
+
+local function stopAttractionMove(animal, restoreOrigin)
+    local move = activeAttractionMoves[animal]
+    if not move then return end
+    activeAttractionMoves[animal] = nil
+    move.Tween:Cancel()
+    move.Connection:Disconnect()
+    move.Driver:Destroy()
+    if restoreOrigin and animal.Parent then
+        animal:PivotTo(move.Origin)
+    end
+end
+
 function WildAnimalService:BeginAttraction(landingPosition, radius, token, areaId)
     local folder = Workspace:FindFirstChild(GameConfig.Wildlife.FolderName)
-    if not folder or typeof(landingPosition) ~= "Vector3" or type(token) ~= "string" then
+    local zone = getZone()
+    if not folder or not zone or typeof(landingPosition) ~= "Vector3"
+        or type(token) ~= "string" or type(areaId) ~= "string"
+        or not (typeof(radius) == "number" and radius > 0 and radius < math.huge) then
         return
     end
 
+    local baitLocal = zone.CFrame:PointToObjectSpace(landingPosition)
     for _, animal in ipairs(folder:GetChildren()) do
         if animal:IsA("Model") and animal.PrimaryPart and animal.Parent
             and animal:GetAttribute("AreaId") == areaId
             and animal:GetAttribute("Reserved") ~= true
             and animal:GetAttribute("AttractionToken") == nil
             and (animal:GetPivot().Position - landingPosition).Magnitude <= radius then
+            local origin = animal:GetPivot()
             animal:SetAttribute("AttractionToken", token)
-            animal:SetAttribute("AnimationState", "Noticing")
+            animal:SetAttribute("AnimationState", "Approaching")
+
             local highlight = Instance.new("Highlight")
             highlight.Name = "AttractionHighlight"
             highlight.Adornee = animal
@@ -397,6 +423,48 @@ function WildAnimalService:BeginAttraction(landingPosition, radius, token, areaI
             highlight.OutlineTransparency = 0.12
             highlight.DepthMode = Enum.HighlightDepthMode.Occluded
             highlight.Parent = animal
+
+            local targetLocal = Vector3.new(
+                math.clamp(baitLocal.X, -zone.Size.X * 0.5 + 2, zone.Size.X * 0.5 - 2),
+                zone.CFrame:PointToObjectSpace(origin.Position).Y,
+                math.clamp(baitLocal.Z, -zone.Size.Z * 0.5 + 2, zone.Size.Z * 0.5 - 2)
+            )
+            local targetPosition = zone.CFrame:PointToWorldSpace(targetLocal)
+            local offset = Vector3.new(
+                targetPosition.X - origin.Position.X, 0,
+                targetPosition.Z - origin.Position.Z
+            )
+            if offset.Magnitude > 0.75 then
+                local facing = CFrame.lookAt(targetPosition, targetPosition + offset.Unit)
+                local driver = Instance.new("CFrameValue")
+                driver.Value = origin
+                local connection = driver:GetPropertyChangedSignal("Value"):Connect(function()
+                    if animal.Parent and animal:GetAttribute("AttractionToken") == token then
+                        local bob = math.abs(math.sin(os.clock() * 7)) * 0.07
+                        animal:PivotTo(driver.Value * CFrame.new(0, bob, 0))
+                    end
+                end)
+                local duration = math.clamp(offset.Magnitude / 8, 0.8, 3)
+                local tween = TweenService:Create(driver,
+                    TweenInfo.new(duration, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
+                    {Value = facing})
+                activeAttractionMoves[animal] = {
+                    Origin = origin, Driver = driver, Connection = connection, Tween = tween,
+                }
+                tween:Play()
+                task.spawn(function()
+                    tween.Completed:Wait()
+                    local move = activeAttractionMoves[animal]
+                    if move and move.Driver == driver then
+                        connection:Disconnect()
+                        driver:Destroy()
+                        activeAttractionMoves[animal] = nil
+                        if animal.Parent and animal:GetAttribute("AttractionToken") == token then
+                            animal:PivotTo(facing)
+                        end
+                    end
+                end)
+            end
         end
     end
 end
@@ -408,6 +476,7 @@ function WildAnimalService:EndAttraction(token)
 
     for _, animal in ipairs(folder:GetChildren()) do
         if animal:IsA("Model") and animal:GetAttribute("AttractionToken") == token then
+            stopAttractionMove(animal, true)
             animal:SetAttribute("AttractionToken", nil)
             local highlight = animal:FindFirstChild("AttractionHighlight")
             if highlight then highlight:Destroy() end
@@ -418,7 +487,7 @@ function WildAnimalService:EndAttraction(token)
     end
 end
 
-function WildAnimalService:FindAndReserveNearby(landingPosition, radius, areaId, luck)
+function WildAnimalService:FindAndReserveNearby(landingPosition, radius, areaId, luck, token)
     local folder = Workspace:FindFirstChild(GameConfig.Wildlife.FolderName)
     if not folder then return nil end
     local candidates, totalWeight = {}, 0
@@ -426,6 +495,7 @@ function WildAnimalService:FindAndReserveNearby(landingPosition, radius, areaId,
         if animal:IsA("Model") and animal.PrimaryPart and animal.Parent
             and animal:GetAttribute("AreaId") == areaId
             and animal:GetAttribute("Reserved") ~= true
+            and animal:GetAttribute("AttractionToken") == token
             and (animal:GetPivot().Position - landingPosition).Magnitude <= radius then
             local animalId = animal:GetAttribute("AnimalId")
             local data = type(animalId) == "string" and AnimalDatabase[animalId]
