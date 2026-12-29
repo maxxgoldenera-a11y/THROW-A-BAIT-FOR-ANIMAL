@@ -35,6 +35,7 @@ The Player Level curve and catch EXP values are initial balancing parameters, no
 ### Sanctuary implementation notes
 
 - Profile schema is now version 3; existing inventory records are reconciled against placed-animal IDs so one animal cannot exist in both places after migration.
+- Fractional Sanctuary income is persisted as a remainder, so frequent claims do not discard fractions or create extra income.
 - Sanctuary capacity is 5 placed animals. Income uses canonical species BaseValue and stored SizeMultiplier; no client-provided values are trusted.
 - Prototype income rate is 1.5% of BaseValue per hour per size multiplier, with a 6-hour offline cap. These values are deliberately conservative and remain provisional until combined-economy simulation.
 - Claiming advances a server timestamp, and placement/removal first settles accrued income to prevent retroactive duplication or loss.
