@@ -15,7 +15,7 @@ The launch target includes the complete 4-Realm / 20-area world, 200 base animal
 | 1 | Foundation, shared data, player persistence, profile migration | Initial implementation present; Studio DataStore/concurrency tests pending |
 | 2 | Throwing, charge, distance, distance Luck | Initial server validation implemented for Green Meadow; Studio map/runtime tests pending |
 | 3 | Attraction AI, wildlife approach, catch battle | Initial implementation present; Studio multiplayer and lifecycle tests pending |
-| 4 | Animal collection, Index, size, mutations, income | Inventory/Index, independent size/mutation rolls, mutation persistence/display, and Sanctuary offline income present; mutation visuals and physical Sanctuary build pending |
+| 4 | Animal collection, Index, size, mutations, income | Inventory/Index, independent size/mutation rolls, mutation persistence/display/VFX, and Sanctuary offline income present; physical Sanctuary build pending |
 | 5 | Player Level, Throw Power training, mastery, equipment unlocks | Throw Power and separate Player Level/catch EXP implemented; mastery and full-world EXP balance pending |
 | 6 | 15 universal baits, rods, shops, prices, unlock progression | Initial bait/rod shop and equipment flow present; progression and economy balance pending |
 | 7 | Complete world: 4 Realms, 20 areas, exploration, habitats, secrets | Concepts approved; world construction and area routing not implemented |
