@@ -11,7 +11,7 @@ local lastRequestAt = {}
 local REQUEST_COOLDOWN = 0.35
 local MAX_CASH = 2000000000
 
-local function getPendingIncome(data, now)
+local function calculateIncome(data, now)
     local sanctuary = data.Sanctuary
     if type(sanctuary) ~= "table" then return 0 end
     local placed = sanctuary.PlacedAnimals
@@ -27,7 +27,7 @@ local function getPendingIncome(data, now)
             totalPerHour += animal.BaseValue * size * GameConfig.Sanctuary.IncomeRatePerHour
         end
     end
-    return math.max(0, math.floor(totalPerHour * elapsed / 3600))
+    return math.max(0, totalPerHour * elapsed / 3600)
 end
 
 local function sendSnapshot(player, message)
@@ -47,7 +47,7 @@ local function sendSnapshot(player, message)
     ReplicatedStorage.Remotes.SanctuaryUpdated:FireClient(player, {
         PlacedAnimals = placed,
         Inventory = table.clone(data.AnimalInventory),
-        PendingIncome = getPendingIncome(data, os.time()),
+        PendingIncome = math.floor(calculateIncome(data, os.time()) + (sanctuary.IncomeRemainder or 0)),
         Capacity = GameConfig.Sanctuary.MaximumPlacedAnimals,
         Cash = data.Cash,
         Message = message,
@@ -62,7 +62,9 @@ end
 
 local function claim(player, data)
     local now = os.time()
-    local amount = getPendingIncome(data, now)
+    local exactAmount = calculateIncome(data, now) + (data.Sanctuary.IncomeRemainder or 0)
+    local amount = math.floor(exactAmount)
+    data.Sanctuary.IncomeRemainder = math.clamp(exactAmount - amount, 0, 0.999999)
     data.Sanctuary.LastClaimAt = now
     if amount > 0 then
         data.Cash = math.min(MAX_CASH, data.Cash + amount)
