@@ -186,3 +186,9 @@
 - [ ] Verify movement personality does not alter rarity, candidate weights, species eligibility, size rolls, or catch rewards.
 - [ ] Verify unknown future animal IDs use the balanced fallback profile.
 - [ ] Compare movement readability and server performance with the full wildlife population in Roblox Studio.
+
+
+## Encounter cleanup race regression
+- [ ] If an animal is released while its short attraction reaction is playing, it must not snap back to a stale pivot after cleanup.
+- [ ] If an animal is consumed during its attraction reaction, the reaction task must stop without recreating or moving the removed model.
+- [ ] Releasing an animal restores its original spawn pivot exactly once and resumes wandering without duplicate movement loops.
