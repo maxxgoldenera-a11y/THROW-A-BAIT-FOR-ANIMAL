@@ -16,6 +16,7 @@ local revisions = {}
 local savedRevisions = {}
 local lockOwners = {}
 local lostSessions = {}
+local pendingReleaseRetries = {}
 
 local SESSION_LEASE_SECONDS = 120
 local SESSION_HEARTBEAT_SECONDS = 30
@@ -335,12 +336,29 @@ function DataService:Save(player)
     return allSaved
 end
 
+local function clearLocalSession(player)
+    sessions[player] = nil
+    revisions[player] = nil
+    savedRevisions[player] = nil
+    lockOwners[player] = nil
+    lostSessions[player] = nil
+    pendingReleaseRetries[player] = nil
+end
+
 function DataService:Release(player)
     if releasing[player] then
         while releasing[player] do task.wait(0.1) end
         return
     end
     releasing[player] = true
+    pendingReleaseRetries[player] = nil
+
+    -- If another server owns the profile now, this server must never write it again.
+    if lostSessions[player] then
+        clearLocalSession(player)
+        releasing[player] = nil
+        return
+    end
 
     local saved = false
     for attempt = 1, 3 do
@@ -377,11 +395,7 @@ function DataService:Release(player)
         end
 
         if released then
-            sessions[player] = nil
-            revisions[player] = nil
-            savedRevisions[player] = nil
-            lockOwners[player] = nil
-            lostSessions[player] = nil
+            clearLocalSession(player)
         else
             saved = false
             warn("[DataService] Saved profile but could not confirm session-lock release for", player.UserId)
@@ -389,7 +403,8 @@ function DataService:Release(player)
     end
 
     if not saved then
-        warn("[DataService] Retaining unsaved session in memory for", player.UserId)
+        warn("[DataService] Retaining session for background save/release retry", player.UserId)
+        pendingReleaseRetries[player] = true
     end
 
     releasing[player] = nil
@@ -402,6 +417,19 @@ function DataService:StartAutosave()
             for player in pairs(sessions) do
                 if not releasing[player] then
                     task.spawn(function() self:Save(player) end)
+                end
+            end
+        end
+    end)
+
+    -- A disconnect can coincide with a temporary DataStore outage. Keep retrying
+    -- the final save and lease removal instead of leaving a disconnected profile locked.
+    task.spawn(function()
+        while true do
+            task.wait(15)
+            for player in pairs(pendingReleaseRetries) do
+                if not player.Parent and not releasing[player] then
+                    task.spawn(function() self:Release(player) end)
                 end
             end
         end
