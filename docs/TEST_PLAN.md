@@ -194,3 +194,14 @@
 - [ ] If an animal is released while its short attraction reaction is playing, it must not snap back to a stale pivot after cleanup.
 - [ ] If an animal is consumed during its attraction reaction, the reaction task must stop without recreating or moving the removed model.
 - [ ] Releasing an animal restores its original spawn pivot exactly once and resumes wandering without duplicate movement loops.
+
+
+## Player profile validation
+- [ ] Negative, fractional, NaN, infinite, and oversized Cash/EXP/Throw Power values are normalized safely.
+- [ ] Unknown bait and rod IDs are removed from inventories.
+- [ ] Starter bait and rod remain owned after reconciliation.
+- [ ] Equipped bait/rod that is not owned falls back to starter equipment.
+- [ ] Duplicate or malformed animal records are excluded without exceeding collection capacity.
+- [ ] Valid owned animal records restore matching known-species discovery flags.
+- [ ] A profile with a future DataVersion is rejected and is never overwritten by this server version.
+- [ ] Legacy profiles from the current schema retain valid progress after reconciliation.
