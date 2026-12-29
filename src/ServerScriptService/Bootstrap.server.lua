@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
+local RunService = game:GetService("RunService")
 
 local DataService = require(ServerScriptService.Services.DataService)
 local TrainingService = require(ServerScriptService.Services.TrainingService)
@@ -11,6 +12,28 @@ local ThrowingService = require(ServerScriptService.Services.ThrowingService)
 local WildAnimalService = require(ServerScriptService.Services.WildAnimalService)
 local SanctuaryService = require(ServerScriptService.Services.SanctuaryService)
 local IdleFishingService = require(ServerScriptService.Services.IdleFishingService)
+
+local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
+local AreaDatabase = require(ReplicatedStorage.Shared.AreaDatabase)
+local AnimalDatabase = require(ReplicatedStorage.Shared.AnimalDatabase)
+local RosterValidator = require(ReplicatedStorage.Shared.RosterValidator)
+
+if RunService:IsStudio() then
+    local rosterReport = RosterValidator.Validate(AnimalDatabase, AreaDatabase, GameConfig.Rarities)
+    print(string.format(
+        "[RosterAudit] Areas=%d BaseSpecies=%d ApexSpecies=%d Valid=%s",
+        rosterReport.AreasChecked,
+        rosterReport.BaseSpeciesCount,
+        rosterReport.ApexSpeciesCount,
+        tostring(rosterReport.IsValid)
+    ))
+    for _, issue in ipairs(rosterReport.Errors) do
+        warn("[RosterAudit][" .. issue.Code .. "] " .. issue.Message)
+    end
+    for _, issue in ipairs(rosterReport.Warnings) do
+        warn("[RosterAudit][" .. issue.Code .. "] " .. issue.Message)
+    end
+end
 
 local remotes = ReplicatedStorage:FindFirstChild("Remotes")
 if not remotes then
