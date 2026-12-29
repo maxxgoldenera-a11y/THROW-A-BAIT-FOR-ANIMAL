@@ -18,8 +18,8 @@ The launch target includes the complete 4-Realm / 20-area world, 200 base animal
 | 4 | Animal collection, Index, size, mutations, income | Inventory/Index, independent size/mutation rolls, mutation persistence/display/VFX, and Sanctuary offline income present; physical Sanctuary build pending |
 | 5 | Player Level, Throw Power training, mastery, equipment unlocks | Throw Power and separate Player Level/catch EXP implemented; mastery and full-world EXP balance pending |
 | 6 | 15 universal baits, rods, shops, prices, unlock progression | Initial bait/rod shop and equipment flow present; progression and economy balance pending |
-| 7 | Complete world: 4 Realms, 20 areas, exploration, habitats, secrets | Concepts approved; world construction and area routing not implemented |
-| 8 | 200 animals, rarity tiers, per-area Mythical/Secret, 10 Apex, Sanctuary | Initial 12-animal Green Meadow roster only; remaining 188 species, full rarity pool, and area encounters pending |
+| 7 | Complete world: 4 Realms, 20 areas, exploration, habitats, secrets | Canonical 20-area / 4-Realm metadata implemented; world geometry, routes, habitats, and area routing not implemented |
+| 8 | 200 animals, rarity tiers, per-area Mythical/Secret, 10 Apex, Sanctuary | Central rarity metadata and 200-base-species roster targets implemented; 12 starter species authored; remaining 188 base species, 10 Apex species, and full area encounters pending |
 | 9 | Rod crafting, materials, Aura, Enchant, Mutation, complete Mount System | Design direction approved; implementation not present |
 | 10 | NPC civilization, 8 quest categories, weather, events, world continuity | Design direction approved; implementation not present |
 | 11 | Sanctuary Offline Income and connected Idle Fishing | Server services, profile migration, mobile panels, and automated Rojo build implemented; physical world presentation/spot setup, full economy simulation, and Studio QA pending |
@@ -30,7 +30,7 @@ The launch target includes the complete 4-Realm / 20-area world, 200 base animal
 
 ## Immediate implementation order
 
-1. Complete canonical animal metadata, mutations, and rarity expansion.
+1. Author and validate the remaining per-area animal rosters, special encounter definitions, and unique species metadata.
 2. Complete Sanctuary physical world presentation and configured Idle Fishing Spots.
 3. Complete Idle Fishing integration with every future area, rod, bait, and encounter type.
 4. Simulate and tune collection, Sanctuary, Idle Fishing, active catch, Cash, and Player EXP as one economy.
