@@ -56,6 +56,20 @@ No direct client-controlled reward, animal record, ownership flag, or battle-suc
 - A departure marker now closes the load-versus-PlayerRemoving race. It is checked before and after waiting for another load; a load that acquires a lock after departure removes only its own lock and does not publish a late local session.
 - Remaining acceptance tests: simultaneous joins across servers, forced disconnect during UpdateAsync, DataStore throttling/outage, shutdown during save, stale lease recovery, and repeated join/leave cycles. These require a separate Roblox test experience.
 
+## Performance and lifecycle audit
+
+Source-level performance review covered the wildlife spawn / movement / attraction lifecycle, Idle Fishing session loop, Sanctuary snapshots, and main client HUD / camera / battle loops.
+
+- Wildlife is currently capped at 8 models in the starter zone. Models use anchored, non-colliding, non-touching, non-query parts, and their movement is driven by bounded per-animal loops and tweens. At the current cap this is a deliberately small prototype workload; the cap must not be raised without profiling on low-end mobile and a multi-player server.
+- Wildlife spawn checks run every 5 seconds and only create enough models to reach the configured cap. No unbounded spawn loop was found under normal configuration.
+- Attraction work is limited to animals inside the bait radius and is cleaned up by the encounter token before the selected animal is consumed or released.
+- Idle Fishing uses one worker loop per active player, checks session validity every 2 seconds, and limits each session to the configured cycle maximum. It does not create a worker per cycle.
+- The main client has one RenderStepped listener for the charge meter; it performs only a small conditional UI update while charging. The other RenderStepped wait is scoped to the short throw-camera animation. The HUD stat refresh is once per second.
+- Sanctuary and collection UI rebuild their visible lists on snapshots / user actions rather than on a per-frame loop.
+- Idle Fishing Spot lookup scans descendants on Start only, behind a server-side request cooldown. This is acceptable for the current small starter map; a large multi-area rollout should use registered spot folders or cached indexes instead of repeated world-wide scans.
+
+No speculative performance refactor was applied: the current wildlife cap is eight and the reviewed loops are bounded. Actual frame time, memory, network replication, and server heartbeat impact cannot be established from source inspection alone. Required profiling: low-end Android, PC, tablet, 1 / 5 / 10 / 20 players, maximum wildlife, simultaneous throws, simultaneous Idle Fishing, and repeated Sanctuary / collection updates. Capture server script activity, client frame time, memory, instance counts, and network receive / send rates in Roblox Studio.
+
 ## World and roster contract
 
 **Current roster inconsistency:** the Enchanted Meadow prototype currently contains 12 records while its configured target is 10. The other 19 areas have no authored species yet. This is intentionally reported by the validator rather than silently deleting two existing prototype animals or changing the approved 200-species target. Final per-area allocation needs to be resolved when the full roster is authored.
