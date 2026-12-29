@@ -153,7 +153,7 @@ local function awardCycle(player, session)
     if not record then stop(player, "Animal collection is full.") return false end
 
     local nominalCash = math.max(1, math.floor(candidate.Data.BaseValue * GameConfig.IdleFishing.CashRewardRate))
-    local cash = math.min(nominalCash, math.max(0, 2000000000 - data.Cash))
+    local cash = math.min(nominalCash, math.max(0, GameConfig.Economy.MaximumCash - data.Cash))
     data.Cash += cash
     local exp, levelledUp = awardIdleEXP(data, candidate.Data.Rarity)
     DataService:MarkDirty(player)
