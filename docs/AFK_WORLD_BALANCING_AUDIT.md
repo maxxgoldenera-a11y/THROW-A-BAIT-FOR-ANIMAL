@@ -44,6 +44,15 @@ The Player Level curve and catch EXP values are initial balancing parameters, no
 - GitHub Actions Rojo build passed on source commit `f19fd09d1f2fa36d28e9ca879e3f1902457fa2ec`; the `.rbxlx` build artifact was uploaded successfully. This includes the Sanctuary, Idle Fishing, and mutation modules. It validates the Rojo project tree and path mapping, not Luau runtime behavior.
 - Source implementation is not Studio-tested. The Sanctuary is currently a data/economy management panel; physical Sanctuary world presentation and placement slots remain to be built. Idle Fishing map parts must be named `IdleFishingSpot` and placed under `Workspace/IdleFishingSpots/GreenMeadow`.
 
+### Rarity metadata groundwork
+
+- [x] Centralized rarity metadata in `GameConfig.Rarities`: Common, Uncommon, Unusual, Rare, Epic, Legendary, Mythical, Exotic, Secret, and Apex.
+- [x] Existing Green Meadow spawn weights are preserved exactly for its six current tiers.
+- [x] Unusual, Exotic, Secret, and Apex have zero ordinary spawn weight until their area rosters, special encounter rules, and reward balance are implemented.
+- [x] Wildlife rarity colors and catch-battle difficulty now read/recognize the expanded tier list.
+- [ ] Per-area rarity pools, one Mythical and one Secret species per area, and the 10 Apex encounters remain unimplemented.
+- [ ] Catch EXP and income values for new tiers remain unassigned pending economy simulation.
+
 ## 1. Source audit findings
 
 ### Confirmed present in source
