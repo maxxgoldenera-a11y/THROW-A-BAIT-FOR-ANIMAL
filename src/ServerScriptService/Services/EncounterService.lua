@@ -141,7 +141,7 @@ function EncounterService:StartEncounter(player, landingPosition, luck, baitId)
     }
     active[player] = session
     WildAnimalService:BeginAttraction(
-        landingPosition, attractionRadius, session.AttractionToken, GameConfig.StartingArea
+        landingPosition, attractionRadius, session.AttractionToken, (GameConfig.StartingAreaId or GameConfig.StartingArea)
     )
     send(player, {
         Type = "Attracting",
@@ -159,7 +159,7 @@ function EncounterService:StartEncounter(player, landingPosition, luck, baitId)
         end
 
         local candidate = WildAnimalService:FindAndReserveNearby(
-            landingPosition, session.AttractionRadius, GameConfig.StartingArea, session.Luck,
+            landingPosition, session.AttractionRadius, (GameConfig.StartingAreaId or GameConfig.StartingArea), session.Luck,
             session.AttractionToken
         )
         if not candidate then
