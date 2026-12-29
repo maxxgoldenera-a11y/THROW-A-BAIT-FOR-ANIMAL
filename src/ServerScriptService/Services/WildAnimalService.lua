@@ -69,11 +69,21 @@ local function getZone()
 end
 
 local function chooseSpawnAnimal()
-    local candidates, totalWeight = {}, 0
+    local candidates, totalWeight, countByRarity = {}, 0, {}
+    for _, data in pairs(AnimalDatabase) do
+        if (data.AreaId or data.Area) == GameConfig.StartingArea then
+            countByRarity[data.Rarity] = (countByRarity[data.Rarity] or 0) + 1
+        end
+    end
+
+    -- Apply each rarity's configured weight once across the tier, then divide
+    -- that tier evenly among its species. Roster size cannot distort rarity odds.
     for animalId, data in pairs(AnimalDatabase) do
-        if data.Area == GameConfig.StartingArea then
+        if (data.AreaId or data.Area) == GameConfig.StartingArea then
             local rarity = GameConfig.Rarities[data.Rarity]
-            local weight = rarity and rarity.SpawnWeight or 0
+            local tierWeight = rarity and rarity.SpawnWeight or 0
+            local speciesCount = countByRarity[data.Rarity] or 0
+            local weight = speciesCount > 0 and tierWeight / speciesCount or 0
             if weight > 0 then
                 totalWeight += weight
                 table.insert(candidates, {Id = animalId, Data = data, Weight = weight})
