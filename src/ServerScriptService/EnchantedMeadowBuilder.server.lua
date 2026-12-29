@@ -129,7 +129,7 @@ end
 local spawnRoot = Instance.new("Folder")
 spawnRoot.Name = "AnimalSpawnZones"
 spawnRoot.Parent = Workspace
-local spawnZone = part(spawnRoot, "GreenMeadowSpawnZone", Vector3.new(150, 2, 150), CFrame.new(0, 2, -115), green, Enum.Material.Grass, Enum.PartType.Block, 1, false)
+local spawnZone = part(spawnRoot, "GreenMeadowSpawnZone", Vector3.new(150, 2, 150), CFrame.new(-120, 2, 110), green, Enum.Material.Grass, Enum.PartType.Block, 1, false)
 local throwRoot = Instance.new("Folder")
 throwRoot.Name = "ThrowingZones"
 throwRoot.Parent = Workspace
