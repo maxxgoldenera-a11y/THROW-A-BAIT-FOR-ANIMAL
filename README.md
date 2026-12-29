@@ -188,3 +188,6 @@ No license has been selected yet. All rights reserved by the repository owner un
 
 
 Profile release now retries failed final saves and lease removal in the background after a player disconnects. If the server detects that another server owns the profile, it discards its stale local copy without writing. This is implemented in source and still requires DataStore/Studio verification.
+
+
+Wildlife attraction cleanup includes a deferred wander-loop restart so animals do not remain idle if attraction ends while their previous movement coroutine is still unwinding. Studio timing and multiplayer verification remain pending.
