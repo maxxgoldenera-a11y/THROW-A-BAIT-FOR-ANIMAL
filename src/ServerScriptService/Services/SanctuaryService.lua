@@ -24,7 +24,8 @@ local function calculateIncome(data, now)
         local animal = AnimalDatabase[record.AnimalId]
         if animal then
             local size = math.clamp(tonumber(record.SizeMultiplier) or 1, 0.1, 10)
-            totalPerHour += animal.BaseValue * size * GameConfig.Sanctuary.IncomeRatePerHour
+            local mutationMultiplier = math.clamp(tonumber(record.MutationMultiplier) or 1, 1, 4)
+            totalPerHour += animal.BaseValue * size * mutationMultiplier * GameConfig.Sanctuary.IncomeRatePerHour
         end
     end
     return math.max(0, totalPerHour * elapsed / 3600)
