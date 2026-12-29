@@ -165,3 +165,14 @@
 - [ ] Reserved animals retain their catch reaction until released or consumed.
 - [ ] Attraction highlights do not change species eligibility, rarity weights, size rolls, or catch rewards.
 - [ ] Verify highlight readability and rendering cost on low-end mobile devices in Roblox Studio.
+
+
+## Animal attraction movement
+- [ ] Only unreserved animals inside the server-calculated bait radius approach the bait.
+- [ ] Approach destinations are clamped to the configured spawn-zone bounds, including rotated zones.
+- [ ] Wandering pauses while an animal has an active attraction token.
+- [ ] Animals tagged by another player's attraction token cannot be selected for this encounter.
+- [ ] Animals return to their original pivot when attraction ends or fails.
+- [ ] Reservation and catch battle stop competing movement tasks.
+- [ ] Animals outside the spawn zone are never pulled toward bait.
+- [ ] Verify approach speed, spacing, and visual quality with multiple animals in Roblox Studio.
