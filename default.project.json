@@ -4,20 +4,33 @@
     "$className": "DataModel",
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
-      "Shared": { "$path": "src/ReplicatedStorage/Shared" },
-      "Remotes": { "$className": "Folder" }
+      "Shared": {
+        "$path": "src/ReplicatedStorage/Shared"
+      },
+      "Remotes": {
+        "$className": "Folder"
+      }
     },
     "StarterPlayer": {
       "$className": "StarterPlayer",
       "StarterPlayerScripts": {
         "$className": "StarterPlayerScripts",
-        "Main.client.lua": { "$path": "src/StarterPlayer/StarterPlayerScripts/Main.client.lua" }
+        "Main.client.lua": {
+          "$path": "src/StarterPlayer/StarterPlayerScripts/Main.client.lua"
+        },
+        "Sanctuary.client.lua": {
+          "$path": "src/StarterPlayer/StarterPlayerScripts/Sanctuary.client.lua"
+        }
       }
     },
     "ServerScriptService": {
       "$className": "ServerScriptService",
-      "Services": { "$path": "src/ServerScriptService/Services" },
-      "Bootstrap.server.lua": { "$path": "src/ServerScriptService/Bootstrap.server.lua" }
+      "Services": {
+        "$path": "src/ServerScriptService/Services"
+      },
+      "Bootstrap.server.lua": {
+        "$path": "src/ServerScriptService/Bootstrap.server.lua"
+      }
     }
   }
 }
