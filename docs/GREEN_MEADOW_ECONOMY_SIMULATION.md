@@ -56,7 +56,7 @@ This is a long-term progression estimate. The full 20-area roster, quests, explo
 
 ## Not modeled yet
 
-- Mutations are now included in the prototype data pipeline; the model's cash/EXP averages still exclude mutation-specific distribution and require a revised simulation after mutation values are finalized.
+- Mutation weights are Normal 900 / Golden 60 / Crystal 25 / Shadow 10 / Radiant 4 / Celestial 1 (10% total mutation chance). The expected mutation income multiplier is 1.081×. Mutation affects Sanctuary income only; it does not change catch Cash, catch EXP, rarity, or size.
 - Animal selling, storage expansion, Sanctuary upgrades, crafting/material sinks.
 - Quest EXP/Cash and exploration rewards.
 - Full 20-area rarity pools, Secret/Apex encounters, world events.
