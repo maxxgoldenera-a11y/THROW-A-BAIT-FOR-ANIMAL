@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local AnimalDatabase = require(ReplicatedStorage.Shared.AnimalDatabase)
+local MutationDatabase = require(ReplicatedStorage.Shared.MutationDatabase)
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local DataService = require(ServerScriptService.Services.DataService)
 
@@ -19,6 +20,20 @@ local function isValidAnimalDefinition(animal)
         and type(animal.BaseValue) == "number"
         and animal.BaseValue >= 0
         and animal.BaseValue < math.huge
+end
+
+local function rollMutation()
+    local totalWeight = 0
+    for _, mutation in pairs(MutationDatabase) do
+        totalWeight += mutation.Weight
+    end
+    local roll = math.random(1, totalWeight)
+    local cursor = 0
+    for mutationId, mutation in pairs(MutationDatabase) do
+        cursor += mutation.Weight
+        if roll <= cursor then return mutationId, mutation end
+    end
+    return "Normal", MutationDatabase.Normal
 end
 
 local function rollSize()
@@ -48,12 +63,15 @@ function AnimalCollectionService:AddCaughtAnimal(player, animalId)
         return nil
     end
 
+    local mutationId, mutation = rollMutation()
     local record = {
         InstanceId = HttpService:GenerateGUID(false),
         AnimalId = animalId,
         DisplayName = animal.DisplayName,
         Rarity = animal.Rarity,
         SizeMultiplier = rollSize(),
+        Mutation = mutationId,
+        MutationMultiplier = mutation.IncomeMultiplier,
         BaseValue = animal.BaseValue,
         CaughtAt = os.time(),
     }
@@ -82,6 +100,8 @@ function AnimalCollectionService:GetSnapshot(player)
                     DisplayName = record.DisplayName,
                     Rarity = record.Rarity,
                     SizeMultiplier = record.SizeMultiplier,
+                    Mutation = record.Mutation or "Normal",
+                    MutationMultiplier = record.MutationMultiplier or 1,
                     BaseValue = record.BaseValue,
                     CaughtAt = record.CaughtAt,
                 })
