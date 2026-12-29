@@ -9,6 +9,7 @@ local AnimalCollectionService = require(ServerScriptService.Services.AnimalColle
 local EquipmentService = require(ServerScriptService.Services.EquipmentService)
 local ThrowingService = require(ServerScriptService.Services.ThrowingService)
 local WildAnimalService = require(ServerScriptService.Services.WildAnimalService)
+local SanctuaryService = require(ServerScriptService.Services.SanctuaryService)
 
 local remotes = ReplicatedStorage:FindFirstChild("Remotes")
 if not remotes then
@@ -24,6 +25,8 @@ local remoteNames = {
     "RequestEquipBait", "RequestEquipRod",
     "RequestBuyBait", "RequestBuyRod", "RequestShop", "ShopUpdated",
     "InventoryUpdated", "RequestInventory",
+    "RequestSanctuary", "SanctuaryUpdated",
+    "RequestSanctuaryPlace", "RequestSanctuaryRemove", "RequestSanctuaryClaim",
 }
 
 for _, name in ipairs(remoteNames) do
@@ -70,6 +73,7 @@ DataService:StartAutosave()
 TrainingService:Start()
 AnimalCollectionService:Start()
 EquipmentService:Start()
+SanctuaryService:Start()
 WildAnimalService:Start()
 EncounterService:Start()
 ThrowingService:Start()
