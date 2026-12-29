@@ -171,7 +171,7 @@ local function reconcile(data)
     local placed, placedIds = sanitizePlacedAnimals(sanctuarySource.PlacedAnimals)
     sanitized.Sanctuary = {
         PlacedAnimals = placed,
-        LastClaimAt = safeInteger(sanctuarySource.LastClaimAt, os.time(), 0, os.time() + 86400),
+        LastClaimAt = safeInteger(sanctuarySource.LastClaimAt, os.time(), 0, os.time()),
     }
     local availableInventory = {}
     for _, record in ipairs(sanitized.AnimalInventory) do
