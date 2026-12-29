@@ -260,6 +260,224 @@ local lastTarget = 0.5
 local attractionVisuals = {}
 local attractionVisualGeneration = 0
 
+local cinematicCameraActive = false
+local cameraReturnGeneration = 0
+local currentBaitPosition = nil
+local captureVisuals = {}
+
+local rarityColors = {
+    Common = Color3.fromRGB(210, 218, 205),
+    Uncommon = Color3.fromRGB(115, 225, 125),
+    Rare = Color3.fromRGB(95, 165, 255),
+    Epic = Color3.fromRGB(190, 115, 255),
+    Legendary = Color3.fromRGB(255, 195, 75),
+    Mythical = Color3.fromRGB(255, 105, 205),
+}
+local animalEmojis = {
+    Rabbit = "🐰", Chicken = "🐔", Duck = "🦆", Squirrel = "🐿️",
+    Hedgehog = "🦔", Frog = "🐸", Fox = "🦊", Deer = "🦌",
+    Owl = "🦉", Bear = "🐻", SpiritWolf = "🐺", VerdantStag = "🦌",
+}
+
+local function getCamera()
+    return workspace.CurrentCamera
+end
+
+local function setCameraFocus(position, distance, height, duration)
+    local activeCamera = getCamera()
+    if not activeCamera or typeof(position) ~= "Vector3" then return end
+    cinematicCameraActive = true
+    activeCamera.CameraType = Enum.CameraType.Scriptable
+    local character = player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    local direction = root and (position - root.Position) or activeCamera.CFrame.LookVector
+    if direction.Magnitude < 0.01 then direction = activeCamera.CFrame.LookVector end
+    direction = direction.Unit
+    local cameraPosition = position - direction * (distance or 13) + Vector3.new(0, height or 5, 0)
+    local goal = CFrame.lookAt(cameraPosition, position + Vector3.new(0, 1.2, 0))
+    local tween = TweenService:Create(activeCamera,
+        TweenInfo.new(duration or 0.65, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
+        {CFrame = goal})
+    tween:Play()
+end
+
+local function returnToPlayerCamera(delaySeconds)
+    cameraReturnGeneration += 1
+    local generation = cameraReturnGeneration
+    task.delay(delaySeconds or 0, function()
+        if generation ~= cameraReturnGeneration then return end
+        local activeCamera = getCamera()
+        local character = player.Character
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+        local root = character and character:FindFirstChild("HumanoidRootPart")
+        if not activeCamera then return end
+        if root then
+            activeCamera.CameraType = Enum.CameraType.Scriptable
+            local goal = CFrame.lookAt(
+                root.Position + root.CFrame.LookVector * 11 + Vector3.new(0, 5, 0),
+                root.Position + Vector3.new(0, 2, 0)
+            )
+            local tween = TweenService:Create(activeCamera,
+                TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
+                {CFrame = goal})
+            tween:Play()
+            tween.Completed:Once(function()
+                if generation == cameraReturnGeneration and humanoid and humanoid.Parent then
+                    activeCamera.CameraSubject = humanoid
+                    activeCamera.CameraType = Enum.CameraType.Custom
+                    cinematicCameraActive = false
+                end
+            end)
+        elseif humanoid then
+            activeCamera.CameraSubject = humanoid
+            activeCamera.CameraType = Enum.CameraType.Custom
+            cinematicCameraActive = false
+        end
+    end)
+end
+
+local function playThrowCamera(landingPosition)
+    if typeof(landingPosition) ~= "Vector3" then return end
+    cameraReturnGeneration += 1
+    local activeCamera = getCamera()
+    local character = player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    if not activeCamera or not root then return end
+    local startPosition = root.Position + Vector3.new(0, 2.2, 0)
+    local direction = landingPosition - startPosition
+    local duration = math.clamp(direction.Magnitude / 95, 0.55, 1.45)
+    local controlPosition = (startPosition + landingPosition) * 0.5 + Vector3.new(0, math.clamp(direction.Magnitude * 0.16, 5, 18), 0)
+    local projectile = Instance.new("Part")
+    projectile.Name = "LocalCinematicBait"
+    projectile.Shape = Enum.PartType.Ball
+    projectile.Size = Vector3.new(0.65, 0.65, 0.65)
+    projectile.Material = Enum.Material.Neon
+    projectile.Color = Color3.fromRGB(183, 243, 107)
+    projectile.Anchored = true
+    projectile.CanCollide = false
+    projectile.CanTouch = false
+    projectile.CanQuery = false
+    projectile.Position = startPosition
+    projectile.Parent = workspace
+    Debris:AddItem(projectile, 3)
+
+    cinematicCameraActive = true
+    activeCamera.CameraType = Enum.CameraType.Scriptable
+    local startedAt = os.clock()
+    while projectile.Parent and os.clock() - startedAt < duration do
+        local alpha = math.clamp((os.clock() - startedAt) / duration, 0, 1)
+        local inverse = 1 - alpha
+        local point = startPosition * (inverse * inverse)
+            + controlPosition * (2 * inverse * alpha)
+            + landingPosition * (alpha * alpha)
+        projectile.Position = point
+        local travelDirection = (landingPosition - point)
+        if travelDirection.Magnitude < 0.1 then travelDirection = direction end
+        local cameraPosition = point - travelDirection.Unit * 10 + Vector3.new(0, 4.5, 0)
+        activeCamera.CFrame = CFrame.lookAt(cameraPosition, point)
+        RunService.RenderStepped:Wait()
+    end
+    if projectile.Parent then projectile:Destroy() end
+    currentBaitPosition = landingPosition
+    setCameraFocus(landingPosition, 12, 5, 0.45)
+end
+
+local function focusBattleAnimal(animalId)
+    local folder = workspace:FindFirstChild("WildAnimals")
+    if not folder then return end
+    local animal = nil
+    for _, model in ipairs(folder:GetChildren()) do
+        if model:IsA("Model") and model:GetAttribute("AnimalId") == animalId
+            and model:GetAttribute("Reserved") == true then
+            animal = model
+            break
+        end
+    end
+    if animal and animal.PrimaryPart then
+        local position = animal:GetPivot().Position
+        setCameraFocus(position, 10, 4, 0.75)
+    elseif currentBaitPosition then
+        setCameraFocus(currentBaitPosition, 11, 5, 0.65)
+    end
+end
+
+local function playCaptureOrb(animal)
+    if type(animal) ~= "table" then return end
+    local position = currentBaitPosition
+    local folder = workspace:FindFirstChild("WildAnimals")
+    if folder and type(animal.AnimalId) == "string" then
+        for _, model in ipairs(folder:GetChildren()) do
+            if model:IsA("Model") and model:GetAttribute("AnimalId") == animal.AnimalId
+                and model:GetAttribute("Reserved") == true then
+                position = model:GetPivot().Position
+                break
+            end
+        end
+    end
+    if typeof(position) ~= "Vector3" then
+        local character = player.Character
+        local root = character and character:FindFirstChild("HumanoidRootPart")
+        position = root and root.Position or Vector3.zero
+    end
+
+    local color = rarityColors[animal.Rarity] or Color3.fromRGB(183, 243, 107)
+    local orb = Instance.new("Part")
+    orb.Name = "LocalAnimalCaptureOrb"
+    orb.Shape = Enum.PartType.Ball
+    orb.Size = Vector3.new(0.8, 0.8, 0.8)
+    orb.Material = Enum.Material.Neon
+    orb.Color = color
+    orb.Transparency = 0.12
+    orb.Anchored = true
+    orb.CanCollide = false
+    orb.CanTouch = false
+    orb.CanQuery = false
+    orb.Position = position + Vector3.new(0, 1.5, 0)
+    orb.Parent = workspace
+    table.insert(captureVisuals, orb)
+
+    local light = Instance.new("PointLight")
+    light.Color = color
+    light.Brightness = 2
+    light.Range = 14
+    light.Parent = orb
+
+    local billboard = Instance.new("BillboardGui")
+    billboard.Size = UDim2.fromOffset(100, 100)
+    billboard.StudsOffset = Vector3.new(0, 0, 0)
+    billboard.AlwaysOnTop = true
+    billboard.Parent = orb
+    local icon = Instance.new("TextLabel")
+    icon.BackgroundTransparency = 1
+    icon.Size = UDim2.fromScale(1, 1)
+    icon.Font = Enum.Font.GothamBold
+    icon.Text = animalEmojis[animal.AnimalId] or "🐾"
+    icon.TextScaled = true
+    icon.TextColor3 = Color3.new(1, 1, 1)
+    icon.TextStrokeTransparency = 0.25
+    icon.Parent = billboard
+
+    local startSize = orb.Size
+    local rise = TweenService:Create(orb,
+        TweenInfo.new(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+        {Position = position + Vector3.new(0, 4, 0), Size = Vector3.new(3.2, 3.2, 3.2)})
+    rise:Play()
+    local pulse = TweenService:Create(orb,
+        TweenInfo.new(0.65, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 2, true),
+        {Size = Vector3.new(3.7, 3.7, 3.7)})
+    pulse:Play()
+    Debris:AddItem(orb, 2.8)
+
+    local rarityColor = color
+    statusLabel.Text = string.format("CAUGHT: %s  •  %s", animal.DisplayName or animal.AnimalId, animal.Rarity or "Common")
+    statusLabel.TextColor3 = rarityColor
+    task.delay(2.4, function()
+        if statusLabel.Parent then
+            statusLabel.TextColor3 = Color3.fromRGB(235, 241, 226)
+        end
+    end)
+end
+
 local function clearAttractionVisuals()
     for _, visual in ipairs(attractionVisuals) do
         if visual and visual.Parent then visual:Destroy() end
@@ -558,6 +776,7 @@ ThrowResult.OnClientEvent:Connect(function(success, result)
         return
     end
     showAttractionVisuals(result.LandingPosition, result.ExpiresIn)
+    task.spawn(playThrowCamera, result.LandingPosition)
     statusLabel.Text = string.format("Bait landed! Animals can sense it nearby.  •  %.0f studs", result.Distance or 0)
 end)
 
@@ -576,6 +795,7 @@ CatchState.OnClientEvent:Connect(function(payload)
         lastTarget = payload.Target or 0.5
         targetMarker.Position = UDim2.new(lastTarget, 0, 0, 4)
         statusLabel.Text = "Catch battle started!"
+        task.spawn(focusBattleAnimal, payload.AnimalId)
     elseif payload.Type == "TargetUpdate" then
         lastTarget = payload.Target or lastTarget
         targetMarker.Position = UDim2.new(lastTarget, 0, 0, 4)
@@ -589,11 +809,16 @@ CatchState.OnClientEvent:Connect(function(payload)
         catchActive = false
         catchPanel.Visible = false
         statusLabel.Text = string.format("Caught %s! +%d Cash", payload.Animal.DisplayName, payload.Reward or 0)
+        playCaptureOrb(payload.Animal)
+        returnToPlayerCamera(2.1)
+        currentBaitPosition = nil
     elseif payload.Type == "Escaped" or payload.Type == "InventoryFull" then
         clearAttractionVisuals()
         catchActive = false
         catchPanel.Visible = false
         statusLabel.Text = payload.Message or "Encounter ended."
+        returnToPlayerCamera(0.25)
+        currentBaitPosition = nil
     end
 end)
 
