@@ -399,3 +399,15 @@ For each test session record: date, Roblox Studio version, test place / branch, 
 - [ ] Confirm attraction tokens, reservations, encounter cleanup, and wildlife release still interrupt ambient behavior safely.
 - [ ] Profile the full configured wildlife population on low-end Android and PC; check for task leaks, movement conflicts, and frame/server-time regressions.
 - [ ] Record visual results in Roblox Studio; source changes and Rojo builds alone do not count as runtime acceptance.
+
+
+## Mystic Woodland Studio blockout
+- [ ] Confirm the Studio-only builder creates `Workspace/MysticWoodland_Generated` once and skips on subsequent runs.
+- [ ] Confirm the generated landmass visually joins the Enchanted Meadow landmass without a gap or severe overlap seam.
+- [ ] Confirm Ancient Tree Grove, Whispering River, Moonlit Waterfall, Forgotten Ruins, Hidden Cave, and Naturalist Research Camp are present.
+- [ ] Walk every path segment and verify river stepping stones are traversable.
+- [ ] Verify waterfall geometry, cave opening, ruin walls, and camp props have safe collisions.
+- [ ] Verify glowing mushrooms and firefly lights do not obscure players or cause unacceptable mobile performance cost.
+- [ ] Confirm the builder does not alter or replace Enchanted Meadow or existing Workspace content.
+- [ ] Confirm Mystic Woodland remains exploration-only; no current GreenMeadow gameplay service accidentally spawns wildlife or enables throws there.
+- [ ] Record Studio version, device, screenshots, Output warnings/errors, and pass/fail evidence before accepting the blockout.
