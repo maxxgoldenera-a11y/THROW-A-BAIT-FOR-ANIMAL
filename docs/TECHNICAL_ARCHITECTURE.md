@@ -121,3 +121,8 @@ The revision mechanism handles in-server mutations racing with autosave. The lea
 ## Disconnect and lease cleanup retries
 
 A failed disconnect save or lease-removal confirmation must not silently discard the in-memory profile. `DataService` retains the session and schedules another `Release` attempt every 15 seconds while the Player is no longer parented to Players. Once another owner is detected, the stale server clears only its local state and never writes that profile again. This retry worker is best-effort and remains subject to server shutdown limits and DataStore availability; it does not replace live outage and two-server tests.
+
+
+## Wildlife wander-loop recovery
+
+Attraction cleanup may occur while a wildlife wander coroutine is still unwinding from an idle wait or movement tween. The loop now clears its per-animal guard before scheduling a deferred restart, and restarts only when the animal remains parented, unreserved, and has no attraction token. This prevents a cleanup request from being dropped merely because the previous loop has not finished yet.
