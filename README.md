@@ -129,7 +129,7 @@ src/
 | Bait attraction effects | Client-only neon beacon and expanding pulse rings at the confirmed landing position; Studio/mobile visual tests pending |
 | Catch battle | Initial server-authoritative timing challenge; client UI and Studio test pending |
 | Animal inventory and Index | Server-owned collection records, discovery snapshot, capacity checks, and initial client collection/Index UI; Studio test pending |
-| Random size and mutations | Planned |
+| Random size and mutations | Independent random size rolls implemented; mutations planned |
 | Economy and sanctuary income | Planned |
 | Evolution and Apex encounters | Planned |
 | Mobile-first gameplay HUD, throwing control, catch UI, collection and Index | Initial client UI scaffold added; Studio test pending |
