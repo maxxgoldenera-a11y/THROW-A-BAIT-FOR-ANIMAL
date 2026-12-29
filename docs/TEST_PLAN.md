@@ -234,3 +234,11 @@ These tests require Roblox Studio with API access enabled and DataStore test con
 - [ ] Verify BindToClose remains bounded and document that retries cannot outlive server termination.
 
 - [ ] Disconnect while `DataService:Load` is still yielding; verify `Release` does not enqueue a nonexistent profile and the load path removes any lease it acquired.
+
+
+## Wildlife attraction cleanup regression
+- [ ] Begin attraction while an animal is in its idle wait; end attraction before the idle loop exits; verify the animal resumes wandering after the old loop releases its guard.
+- [ ] Begin attraction while an animal is walking; end attraction before the movement tween completes; verify no stale movement overwrites the restored origin and exactly one wander loop remains active.
+- [ ] Release a reserved animal after attraction cleanup; verify it returns to wandering without duplicate loops.
+- [ ] Consume an attracted animal; verify no movement task recreates or pivots the destroyed model.
+- [ ] Verify an animal reserved by one encounter cannot be selected by another token and is consumed at most once.
