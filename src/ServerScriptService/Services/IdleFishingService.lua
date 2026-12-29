@@ -44,9 +44,19 @@ end
 local function chooseAnimal()
     local candidates = {}
     local totalWeight = 0
+    local countByRarity = {}
+    for _, animal in pairs(AnimalDatabase) do
+        if (animal.AreaId or animal.Area) == GameConfig.StartingArea then
+            countByRarity[animal.Rarity] = (countByRarity[animal.Rarity] or 0) + 1
+        end
+    end
+
+    -- Keep Idle Fishing's rarity mix independent of how many species a tier has.
     for animalId, animal in pairs(AnimalDatabase) do
-        if animal.Area == GameConfig.StartingArea then
-            local weight = GameConfig.IdleFishing.EligibleRarityWeights[animal.Rarity] or 0
+        if (animal.AreaId or animal.Area) == GameConfig.StartingArea then
+            local tierWeight = GameConfig.IdleFishing.EligibleRarityWeights[animal.Rarity] or 0
+            local speciesCount = countByRarity[animal.Rarity] or 0
+            local weight = speciesCount > 0 and tierWeight / speciesCount or 0
             if weight > 0 then
                 totalWeight += weight
                 table.insert(candidates, {Id = animalId, Data = animal, Weight = weight})
