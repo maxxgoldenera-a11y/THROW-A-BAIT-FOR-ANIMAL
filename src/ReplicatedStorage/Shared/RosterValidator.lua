@@ -32,9 +32,8 @@ function RosterValidator.Validate(animalDatabase, areaDatabase, rarityDatabase)
     local areaIds = {}
 
     for areaId, area in pairs(areaDatabase) do
-        if type(area) == "table" and type(area.Order) == "number" then
+        if type(area) == "table" and type(area.RosterTarget) == "number" then
             report.AreasChecked += 1
-            areaIds[areaId] = true
             configuredAreaTotal += area.RosterTarget or 0
             report.ByArea[areaId] = {
                 Count = 0,
