@@ -91,7 +91,8 @@ local function finishCatch(player, session)
         return
     end
 
-    local reward = math.max(1, math.floor(session.Animal.BaseValue * 0.25))
+    local nominalReward = math.max(1, math.floor(session.Animal.BaseValue * 0.25))
+    local reward = math.min(nominalReward, math.max(0, 2000000000 - data.Cash))
     data.Cash += reward
     local playerEXP, levelledUp = awardPlayerEXP(data, session.Animal.Rarity)
     DataService:MarkDirty(player)
