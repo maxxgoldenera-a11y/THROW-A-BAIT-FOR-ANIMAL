@@ -12,6 +12,8 @@ local sessions = {}
 local saving = {}
 local loading = {}
 local releasing = {}
+local revisions = {}
+local savedRevisions = {}
 
 local MAX_STAT_VALUE = 2000000000
 local MAX_THROW_POWER = 100000
@@ -167,6 +169,13 @@ function DataService:Get(player)
     return sessions[player]
 end
 
+-- Call after every successful mutation to the in-memory profile.
+function DataService:MarkDirty(player)
+    if not sessions[player] then return false end
+    revisions[player] = (revisions[player] or 0) + 1
+    return true
+end
+
 function DataService:Load(player)
     while loading[player] do
         task.wait(0.1)
@@ -201,6 +210,8 @@ function DataService:Load(player)
 
     local data = reconcile(result)
     sessions[player] = data
+    revisions[player] = 1
+    savedRevisions[player] = 0
     return data
 end
 
@@ -210,23 +221,39 @@ function DataService:Save(player)
     if saving[player] then return false end
 
     saving[player] = true
-    local snapshot = clone(data)
     local key = "Player_" .. player.UserId
+    local allSaved = false
 
-    local success, err = pcall(function()
-        store:UpdateAsync(key, function()
-            return snapshot
+    -- A mutation during a DataStore request leaves the profile dirty.
+    -- Make a bounded follow-up pass so ordinary concurrent updates are captured.
+    for pass = 1, 3 do
+        local revision = revisions[player] or 0
+        if (savedRevisions[player] or 0) >= revision then
+            allSaved = true
+            break
+        end
+
+        local snapshot = clone(data)
+        local success, err = pcall(function()
+            store:UpdateAsync(key, function()
+                return snapshot
+            end)
         end)
-    end)
 
-    saving[player] = nil
+        if not success then
+            warn("[DataService] Save failed for", player.UserId, err)
+            break
+        end
 
-    if not success then
-        warn("[DataService] Save failed for", player.UserId, err)
-        return false
+        savedRevisions[player] = revision
+        if (revisions[player] or 0) == revision then
+            allSaved = true
+            break
+        end
     end
 
-    return true
+    saving[player] = nil
+    return allSaved
 end
 
 function DataService:Release(player)
@@ -248,6 +275,8 @@ function DataService:Release(player)
 
     if saved then
         sessions[player] = nil
+        revisions[player] = nil
+        savedRevisions[player] = nil
     else
         warn("[DataService] Retaining unsaved session in memory for", player.UserId)
     end
