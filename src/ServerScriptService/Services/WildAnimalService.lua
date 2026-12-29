@@ -406,6 +406,16 @@ local function wanderAnimal(animal, zone)
             animal:SetAttribute("AnimationState", "Idle")
         end
         activeWanderLoops[animal] = nil
+
+        -- Attraction can end while this loop is still unwinding. Restart only
+        -- after releasing the loop guard so the animal never gets stranded idle.
+        if animal.Parent and animal:GetAttribute("Reserved") ~= true
+            and animal:GetAttribute("AttractionToken") == nil then
+            local currentZone = getZone()
+            if currentZone then
+                task.defer(wanderAnimal, animal, currentZone)
+            end
+        end
     end)
 end
 
