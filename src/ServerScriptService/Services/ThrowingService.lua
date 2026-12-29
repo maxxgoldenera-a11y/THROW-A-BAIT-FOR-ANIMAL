@@ -35,6 +35,8 @@ function ThrowingService:Start()
             throwResult:FireClient(player, false, "Please wait before throwing again.")
             return
         end
+        -- Rate-limit every request, including malformed payloads, to prevent remote spam.
+        lastThrowAt[player] = now
         if not isFiniteVector(direction) or not isFiniteNumber(charge) then
             throwResult:FireClient(player, false, "Invalid throw request.")
             return
@@ -109,7 +111,6 @@ function ThrowingService:Start()
         baitVisual.Parent = workspace
         Debris:AddItem(baitVisual, BAIT_LIFETIME)
 
-        lastThrowAt[player] = now
         local encounterStarted = EncounterService:StartEncounter(
             player, landingPosition, luck, data.EquippedBait
         )
