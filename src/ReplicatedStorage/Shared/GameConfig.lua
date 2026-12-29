@@ -2,7 +2,7 @@ local GameConfig = {}
 
 GameConfig.GameName = "THROW A BAIT FOR ANIMAL"
 GameConfig.DataStoreName = "ThrowABait_PlayerData_v1"
-GameConfig.DataVersion = 2
+GameConfig.DataVersion = 3
 
 GameConfig.StartingArea = "GreenMeadow"
 GameConfig.StartingCash = 250
