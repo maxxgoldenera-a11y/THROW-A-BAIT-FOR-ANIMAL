@@ -61,6 +61,7 @@ function TrainingService:Start()
             powerIncreased = true
         end
 
+        DataService:MarkDirty(player)
         updateLeaderstats(player, data)
         resultRemote:FireClient(player, true, {
             EXP = data.EXP,
