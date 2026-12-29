@@ -7,7 +7,9 @@
 - [ ] Returning player data is preserved.
 - [ ] Failed DataStore load does not create a blank profile.
 - [ ] Save works on leave and server shutdown.
-- [ ] Concurrent save attempts do not overwrite newer session data.
+- [ ] Same-server save calls are serialized per Player instance; verify a second save is not falsely reported as completed while the first is running.
+- [ ] Mutations made during an in-flight autosave are persisted by the next save or release save.
+- [ ] Cross-server session ownership is enforced by the implemented lease/lock strategy before production; test duplicate joins, lease expiry, refresh failure, and safe release.
 - [ ] Training rejects unknown equipment IDs.
 - [ ] Training rejects equipment above the player's Throw Power.
 - [ ] Training cooldown is enforced on the server.
