@@ -54,8 +54,15 @@ The catch sequence should be an original skill challenge inspired by the broad i
 - Trading stays disabled until duplication prevention, transaction atomicity, rollback, and scam safeguards are implemented.
 - Do not add EXP potions or reset items unless the design is explicitly revisited.
 
-## Features still awaiting implementation
-Attraction AI, catch battle, inventory capacity/equipment flows, animal income/sanctuary, mutations, evolution, Apex/Massive encounters, quests, events, social systems, UI, and world construction.
+## Current implementation status
+
+The repository currently contains prototype source implementations for persistence, training, throwing, wildlife attraction, catch battle, animal collection/discovery, size and mutation rolls, equipment/shop flows, Player Level and catch EXP, Sanctuary offline income, and Idle Fishing.
+
+These systems are not yet confirmed playable: Roblox Studio runtime, DataStore concurrency, multiplayer, exploit-resistance, economy, and low-end mobile tests remain pending.
+
+The following agreed launch systems are still design-only or incomplete: full 20-area world construction and routing, the remaining 188 base animal species, 10 Apex species and special encounters, full per-area spawn pools, quests and NPC questlines, weather and world events, materials and rod crafting, rod Aura / Enchant / Mutation, complete mounts, social/cooperative systems, safe trading, approved monetization, and full UI/optimization.
+
+Do not treat an item as complete because it appears in this document or has a partial source scaffold. Use the comprehensive audit and launch roadmap for current implementation status.
 
 ## Designated throwing and landing zones
 - Players may only throw while standing on an authored ThrowingPlatform for the current area.
