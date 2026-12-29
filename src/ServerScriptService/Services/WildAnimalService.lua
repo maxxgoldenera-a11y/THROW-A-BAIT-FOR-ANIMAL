@@ -18,6 +18,29 @@ local rarityColors = {
     Legendary = Color3.fromRGB(255, 190, 70),
     Mythical = Color3.fromRGB(255, 100, 190),
 }
+local animalMovementProfiles = {
+    Rabbit = {Personality = "Quick", WalkSpeed = 7.0, ApproachSpeed = 9.0, WanderRadius = 13, IdleMin = 2, IdleMax = 4},
+    Chicken = {Personality = "Cautious", WalkSpeed = 3.8, ApproachSpeed = 4.8, WanderRadius = 7, IdleMin = 4, IdleMax = 7},
+    Duck = {Personality = "Leisurely", WalkSpeed = 3.5, ApproachSpeed = 4.5, WanderRadius = 6, IdleMin = 4, IdleMax = 7},
+    Squirrel = {Personality = "Agile", WalkSpeed = 7.5, ApproachSpeed = 9.5, WanderRadius = 14, IdleMin = 2, IdleMax = 4},
+    Hedgehog = {Personality = "Slow", WalkSpeed = 2.6, ApproachSpeed = 3.2, WanderRadius = 4, IdleMin = 5, IdleMax = 8},
+    Frog = {Personality = "Bouncy", WalkSpeed = 4.8, ApproachSpeed = 6.2, WanderRadius = 8, IdleMin = 3, IdleMax = 5},
+    Fox = {Personality = "Agile", WalkSpeed = 7.2, ApproachSpeed = 9.2, WanderRadius = 13, IdleMin = 2, IdleMax = 4},
+    Deer = {Personality = "Graceful", WalkSpeed = 5.2, ApproachSpeed = 6.5, WanderRadius = 10, IdleMin = 3, IdleMax = 6},
+    Owl = {Personality = "Calm", WalkSpeed = 2.8, ApproachSpeed = 3.6, WanderRadius = 5, IdleMin = 5, IdleMax = 8},
+    Bear = {Personality = "Heavy", WalkSpeed = 2.5, ApproachSpeed = 3.0, WanderRadius = 4, IdleMin = 5, IdleMax = 8},
+    SpiritWolf = {Personality = "Swift", WalkSpeed = 8.0, ApproachSpeed = 10.0, WanderRadius = 15, IdleMin = 2, IdleMax = 4},
+    VerdantStag = {Personality = "Regal", WalkSpeed = 5.5, ApproachSpeed = 6.8, WanderRadius = 11, IdleMin = 3, IdleMax = 6},
+}
+
+local function getMovementProfile(animal)
+    local animalId = animal and animal:GetAttribute("AnimalId")
+    return animalMovementProfiles[animalId] or {
+        Personality = "Balanced", WalkSpeed = 4.5, ApproachSpeed = 5.5,
+        WanderRadius = GameConfig.Wildlife.WanderRadius, IdleMin = 3, IdleMax = 6,
+    }
+end
+
 local animalColors = {
     Rabbit = Color3.fromRGB(224, 202, 177),
     Chicken = Color3.fromRGB(246, 226, 174),
@@ -266,6 +289,8 @@ local function buildAnimalModel(candidate, folder, zone)
     model:SetAttribute("Rarity", candidate.Data.Rarity)
     model:SetAttribute("Reserved", false)
     model:SetAttribute("AnimationState", "Idle")
+    local movementProfile = animalMovementProfiles[animalId]
+    model:SetAttribute("MovementPersonality", movementProfile and movementProfile.Personality or "Balanced")
     model.Parent = folder
     model:PivotTo(CFrame.new(randomPosition(zone)))
     return model
@@ -320,10 +345,8 @@ local function wanderAnimal(animal, zone)
             and animal:GetAttribute("AttractionToken") == nil do
             local base = animal:GetPivot()
             animal:SetAttribute("AnimationState", "Idle")
-            local waitDuration = math.random(
-                GameConfig.Wildlife.WanderIntervalMin,
-                GameConfig.Wildlife.WanderIntervalMax
-            )
+            local profile = getMovementProfile(animal)
+            local waitDuration = math.random(profile.IdleMin, profile.IdleMax)
             local elapsed = 0
             while elapsed < waitDuration and animal.Parent
                 and animal:GetAttribute("Reserved") ~= true do
@@ -342,10 +365,10 @@ local function wanderAnimal(animal, zone)
 
             local localPosition = zone.CFrame:PointToObjectSpace(animal:GetPivot().Position)
             local targetLocal = Vector3.new(
-                math.clamp(localPosition.X + (math.random() * 2 - 1) * GameConfig.Wildlife.WanderRadius,
+                math.clamp(localPosition.X + (math.random() * 2 - 1) * profile.WanderRadius,
                     -zone.Size.X * 0.5 + 2, zone.Size.X * 0.5 - 2),
                 localPosition.Y,
-                math.clamp(localPosition.Z + (math.random() * 2 - 1) * GameConfig.Wildlife.WanderRadius,
+                math.clamp(localPosition.Z + (math.random() * 2 - 1) * profile.WanderRadius,
                     -zone.Size.Z * 0.5 + 2, zone.Size.Z * 0.5 - 2)
             )
             local target = zone.CFrame:PointToWorldSpace(targetLocal)
@@ -364,8 +387,9 @@ local function wanderAnimal(animal, zone)
                         animal:PivotTo(driver.Value * CFrame.new(0, bob, 0))
                     end
                 end)
+                local travelDuration = math.clamp(direction.Magnitude / profile.WalkSpeed, 0.7, 4.5)
                 local tween = TweenService:Create(driver,
-                    TweenInfo.new(1.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
+                    TweenInfo.new(travelDuration, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
                     {Value = targetCFrame})
                 tween:Play()
                 tween.Completed:Wait()
@@ -456,7 +480,8 @@ function WildAnimalService:BeginAttraction(landingPosition, radius, token, areaI
                         animal:PivotTo(driver.Value * CFrame.new(0, bob, 0))
                     end
                 end)
-                local duration = math.clamp(offset.Magnitude / 8, 0.8, 3)
+                local profile = getMovementProfile(animal)
+                local duration = math.clamp(offset.Magnitude / profile.ApproachSpeed, 0.8, 4)
                 local tween = TweenService:Create(driver,
                     TweenInfo.new(duration, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
                     {Value = facing})
