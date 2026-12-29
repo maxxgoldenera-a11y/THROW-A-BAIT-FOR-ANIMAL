@@ -6,14 +6,15 @@
 
 ## Current persistence safeguards
 
-- Player loads are serialized per Player instance.
+- Player loads are serialized per Player instance and acquire an atomic per-profile DataStore lease.
 - Failed DataStore loads do not silently create a new profile; the player is asked to rejoin.
 - Player data is reconciled against defaults without intentionally resetting existing fields.
 - Autosave runs every 60 seconds.
-- Save calls use protected DataStore operations and cloned snapshots.
+- Save calls use protected DataStore operations, cloned snapshots, and revision-aware bounded follow-up passes.
 - Player release waits for an in-flight save and retries up to three times.
 - A failed release save retains the in-memory session instead of immediately discarding it.
 - Duplicate release calls wait for the active release operation.
+- Session ownership is checked on every save; a 30-second heartbeat refreshes a 120-second lease, and release removes the lease only after a successful save.
 - Bootstrap handles players already connected when it starts and runs release saves during shutdown.
 
 ## Profile validation added in this pass
@@ -27,8 +28,8 @@
 
 ## Findings and release blockers
 
-1. **No cross-server session lock.** The same account can theoretically have competing sessions on different servers. A later write from an older session can overwrite newer progress. This is a production blocker.
-2. **No mutation revision / dirty-state tracking.** Save snapshots are cloned before the asynchronous DataStore request. If the profile changes during that request, the in-flight snapshot does not include those later changes. Release performs another save after waiting, but an autosave alone cannot guarantee the newest mutations are persisted before an unexpected server failure.
+1. **Session lease requires live verification.** Atomic DataStore ownership, heartbeat, expiry, ownership-checked saves, and safe release are implemented in source. DataStore throttling, lease expiry, shutdown, and two-server contention have not been tested in Studio. This is a production blocker.
+2. **Dirty tracking is explicit.** Known profile mutation sites call `MarkDirty`, and saves perform up to three passes when a revision changes during a write. Future persistent mutations must also call `MarkDirty`; a missed call can still cause stale data to be saved.
 3. **Schema migration remains basic.** Defensive validation now covers current stats, equipment inventories, equipped-item ownership, and collection records. A formal migration framework is still needed as the schema evolves.
 4. **Shutdown has a bounded wait.** Bootstrap waits up to 25 seconds for parallel release tasks. A slow or repeatedly failing DataStore operation can outlive that window.
 5. **No Studio verification.** DataStore behavior, player lifecycle races, cross-server joins, and shutdown timing remain untested.
@@ -36,8 +37,8 @@
 ## Review conclusions
 
 - The current release flow is safer than immediately dropping a profile after one failed save, but it is not a complete session-management solution.
-- Do not claim that concurrent saves are fully protected: the current saving flag prevents overlapping saves for one Player instance in one server only.
-- Do not add a simplistic lock without handling lease expiry, refresh, ownership checks, load failure, player departure, and lock release. The lock design must be tested in a separate experience before production use.
+- Per-player saves are serialized locally; cross-server writes additionally require the current lease owner token. A server that detects ownership loss stops saving for that session.
+- The lease implementation is a source-level safeguard, not yet production-validated. Test it in a separate experience before public use.
 - Keep production DataStores disabled during early Studio testing.
 
 ## Required tests before public release
@@ -53,11 +54,11 @@
 
 ## Release gate
 
-This source foundation is not production-ready until cross-server session ownership, schema validation, persistence failure behavior, and the full Roblox Studio test suite have been addressed.
+This source foundation is not production-ready until session lease behavior, schema validation, persistence failure behavior, and the full Roblox Studio test suite have been validated.
 
 
 ## Autosave revision tracking update
 
 The profile save path now tracks an in-memory revision per player. Successful profile mutations call `DataService:MarkDirty(player)`. A save captures both a data snapshot and its revision; if the profile changes while `UpdateAsync` is yielding, the save performs up to two additional bounded passes and reports success only when the saved revision matches the current revision. Release retries remain in place, and an unsaved session is retained in memory after failed release saves. This reduces the window where mutations made during an autosave could be omitted from that snapshot.
 
-**Remaining persistence risks:** this is not a cross-server session lock. Two live servers can still load the same profile and overwrite one another. A server crash during continuous mutations or after the bounded save passes can still leave the profile dirty until another save opportunity; DataStore outages and shutdown limits also remain relevant. A lease/session-lock design and live Studio multi-server testing are still required.
+**Remaining persistence risks:** the atomic lease and ownership checks are implemented in source but not Studio-tested. DataStore outages, heartbeat throttling, abrupt server termination, and the bounded save retry window can still affect progress. The dirty-tracking contract must be maintained whenever new persistent fields or services are added. Live two-server testing remains mandatory.
