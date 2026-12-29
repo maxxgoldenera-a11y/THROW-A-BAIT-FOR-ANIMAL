@@ -1,0 +1,87 @@
+# Comprehensive Source and Launch-Scope Audit
+
+Audit date: 2026-12-29  
+Branch: `main`  
+Scope: shared data, server services, client scripts, progression, economy, world data, design documentation, and launch readiness.
+
+## Executive summary
+
+The repository is an early playable-systems scaffold, not a complete game and not launch-ready. Core prototype systems exist in source, but Roblox Studio runtime, persistence, multiplayer, exploit-resistance, economy, map, mobile, and performance acceptance tests remain outstanding.
+
+This audit is based on repository source and documentation. It does not claim Roblox Studio execution.
+
+## Verified source components
+
+- Player profile persistence, session leases, autosave, reconciliation, and bounded release retries.
+- Throw Power training and separate Player Level / catch EXP.
+- Server-authoritative throwing validation and designated Green Meadow throwing surfaces.
+- Wildlife spawning, attraction, reservation, movement, rarity metadata, and catch battle.
+- Animal collection, discovery, size, mutation, equipment, and shops.
+- Sanctuary placement and capped offline income.
+- Idle Fishing with an explicit named spot requirement, cycle/session limits, and restricted rarity pool.
+- Mobile-oriented main HUD, Sanctuary panel, and Idle Fishing panel.
+- Shared rarity metadata and a new canonical 20-area / 4-Realm metadata module.
+- Starter animals now include canonical `AreaId` while retaining legacy `Area` for compatibility.
+
+## Corrections made during this audit
+
+1. Fixed literal escaped newline characters in `WildAnimalService.lua` that made two code statements syntactically invalid.
+2. Corrected rarity selection in `WildAnimalService.lua` and `IdleFishingService.lua`: each configured rarity weight is now distributed evenly among the species in that rarity. Adding more species to a tier will no longer multiply that tier's total weight.
+3. Added `AreaDatabase.lua` with 20 area IDs, four Realm groupings, approved names, starter-region subzones, known Nature Realm adjacency, and the target roster contract.
+4. Added `AreaId = "EnchantedMeadow"` to the 12 starter animal records, preserving the existing `Area = "GreenMeadow"` field for compatibility.
+
+## World and roster contract
+
+- 4 Realms × 5 areas = 20 areas.
+- 10 base species per area = 200 base species.
+- Each area targets exactly one Mythical and one Secret base species.
+- The remaining eight base species per area are allocated among the other approved rarity tiers; their exact composition is not yet finalized.
+- 10 Apex species are additional special-encounter content, not normal spawn-pool entries. If every Apex is a distinct species, the overall unique species target becomes 210 (200 base + 10 Apex).
+- Apex remains disabled in normal spawn weights and must use dedicated special encounter logic.
+- Only the 12 Enchanted Meadow starter species are currently present. The other 188 base species and all 10 Apex species are not implemented.
+
+## Balance findings
+
+- The current rarity weights sum to 1,000 for the six currently enabled tiers. The selection code now preserves tier-level weights independent of species count.
+- Green Meadow rarity weights are prototype values, not final global values.
+- Idle Fishing only rolls configured Common, Uncommon, and Rare tiers and uses reduced rewards. It must not roll Epic, Legendary, Mythical, Secret, or Apex.
+- Sanctuary income is capped by the configured offline duration. Its rate, mutation multipliers, active-vs-idle throughput, and long-term Cash inflation still require simulation with the complete roster.
+- Catch EXP, income, size, mutation, bait, rod, training, and area unlock curves must be evaluated together. Do not finalize values from the starter area alone.
+- Existing size and mutation rolls are independent of species rarity. Mutation affects Sanctuary income; it does not change the original species or rarity.
+- The current data does not yet provide a complete per-area encounter pool, so the full-world balance cannot be validated.
+
+## High-priority implementation gaps
+
+### World and content
+- Build actual map geometry, terrain, landmarks, habitat boundaries, spawn zones, throwing platforms, landing surfaces, and safe routes for all areas.
+- Implement area routing and unlock progression; current gameplay is routed to the starter area.
+- Author the remaining 188 base species and 10 unique Apex species with distinct silhouettes, behavior, habitat, rarity, and encounter data.
+- Add per-area spawn pools and special Mythical / Secret / Apex encounter rules.
+- Configure and visually build Sanctuary locations and Idle Fishing Spots.
+
+### Systems
+- Complete quests, NPC questlines, weather, world events, materials, crafting, rod Aura / Enchant / Mutation, and the full mount system.
+- Implement social/cooperative systems and safe trading only after atomic transaction, rollback, and duplication protections.
+- Complete monetization strictly within the approved non-pay-to-win constraints.
+- Extend Idle Fishing and Sanctuary to all relevant areas and future species while preserving rarity restrictions and economy caps.
+
+### Quality and security
+- Run Luau syntax/static analysis; Rojo project build alone does not parse or execute all Luau logic.
+- Test all RemoteEvents with malformed, spammed, replayed, and out-of-order requests.
+- Test DataStore migration, session lock contention, concurrent joins, disconnects, throttling, and server shutdown in a separate test experience.
+- Test catch/collection/Sanctuary/Idle Fishing concurrency for duplication, lost records, and double rewards.
+- Test multiple players competing for wildlife and shared encounter cleanup.
+- Test mobile touch input, narrow screens, camera transitions, UI overlap, low-end device memory, and server/client performance.
+- Test all map assumptions against actual Roblox instances; missing or misnamed parts must fail safely.
+
+## Release gate
+
+Public launch remains blocked until:
+1. All agreed launch-scope systems and content are implemented.
+2. All 20 areas and the complete species roster are authored and connected.
+3. Economy simulations and playtests pass.
+4. Persistence, multiplayer, and exploit-resistance tests pass.
+5. Mobile, PC, tablet, and low-end performance acceptance tests pass.
+6. Roblox Studio regression tests pass and all critical defects are closed.
+
+A successful Rojo build only confirms that the project can be serialized into a Roblox place file. It is not proof of runtime correctness or launch readiness.
