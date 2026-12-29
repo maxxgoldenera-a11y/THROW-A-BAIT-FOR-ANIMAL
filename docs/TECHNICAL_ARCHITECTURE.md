@@ -88,3 +88,9 @@ The source tree is intended for Rojo. Roblox Studio is required for actual insta
 - Tagged wildlife pauses its wander loop and approaches a destination clamped to the configured spawn-zone bounds.
 - Candidate selection only considers animals tagged by that encounter token, preventing another player's attraction from reserving the same animal.
 - Ending the encounter cancels approach tweens, restores tagged animals to their saved pivots, removes highlights, and allows wandering to resume.
+
+
+## Animal movement personalities
+- Each species receives a small server-side movement profile defining personality label, wander speed, approach speed, wander radius, and idle duration.
+- Profiles create recognizable movement differences (for example quick rabbits and agile foxes versus slower bears and hedgehogs) without changing rarity, attraction eligibility, size, or rewards.
+- Unknown species use a balanced fallback profile so new content does not break wildlife movement.
