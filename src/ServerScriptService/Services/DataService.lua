@@ -353,6 +353,14 @@ function DataService:Release(player)
     releasing[player] = true
     pendingReleaseRetries[player] = nil
 
+    -- PlayerRemoving may run before an asynchronous profile load has completed.
+    -- In that case Load owns cleanup of any lock it acquires after this point.
+    if not sessions[player] then
+        clearLocalSession(player)
+        releasing[player] = nil
+        return
+    end
+
     -- If another server owns the profile now, this server must never write it again.
     if lostSessions[player] then
         clearLocalSession(player)
