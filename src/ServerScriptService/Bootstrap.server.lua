@@ -13,6 +13,7 @@ local WildAnimalService = require(ServerScriptService.Services.WildAnimalService
 local SanctuaryService = require(ServerScriptService.Services.SanctuaryService)
 local IdleFishingService = require(ServerScriptService.Services.IdleFishingService)
 local WorldValidationService = require(ServerScriptService.Services.WorldValidationService)
+local EnvironmentService = require(ServerScriptService.Services.EnvironmentService)
 
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local AreaDatabase = require(ReplicatedStorage.Shared.AreaDatabase)
@@ -105,6 +106,7 @@ EncounterService:Start()
 IdleFishingService:Start()
 ThrowingService:Start()
 WorldValidationService:Start()
+EnvironmentService:Start()
 
 Players.PlayerAdded:Connect(onPlayerAdded)
 Players.PlayerRemoving:Connect(function(player)
