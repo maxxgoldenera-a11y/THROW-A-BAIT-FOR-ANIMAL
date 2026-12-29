@@ -4,7 +4,8 @@ GameConfig.GameName = "THROW A BAIT FOR ANIMAL"
 GameConfig.DataStoreName = "ThrowABait_PlayerData_v1"
 GameConfig.DataVersion = 4
 
-GameConfig.StartingArea = "GreenMeadow"
+GameConfig.StartingArea = "GreenMeadow" -- Legacy Workspace folder name.
+GameConfig.StartingAreaId = "EnchantedMeadow" -- Canonical AreaDatabase / animal ID.
 GameConfig.StartingCash = 250
 GameConfig.StartingEXP = 0
 GameConfig.StartingThrowPower = 1
