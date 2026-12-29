@@ -11,7 +11,7 @@ This document records the first source audit and the implementation contract for
 
 ## Implementation progress — 2026-12-29
 
-- [x] Data schema version raised to 3 with backward-compatible reconciliation.
+- [x] Data schema version raised to 4 with backward-compatible reconciliation.
 - [x] Existing Version 1 `EXP` value remains untouched and continues to represent Throw Power training progress.
 - [x] Added separate persisted `PlayerLevel` and `PlayerEXP` fields with safe defaults and bounds.
 - [x] Added server-side catch EXP awards by current rarity and a configurable Player Level curve.
@@ -20,13 +20,12 @@ This document records the first source audit and the implementation contract for
 - [x] Connected Idle Fishing server session, reduced reward path, mobile controls, and mutual-exclusion checks implemented in source; world spot setup and Studio tests remain.
 - [ ] Full economy simulation and Roblox Studio validation.
 - [x] Independent animal mutation roll, persistence, collection display, and Sanctuary income multiplier implemented in source; mutation visuals and final weights remain pending.
-- [x] Independent animal mutation roll, persistence, collection display, and Sanctuary income multiplier implemented in source; mutation visuals and final weights remain pending.
 
 The Player Level curve and catch EXP values are initial balancing parameters, not final values. The current Green Meadow model is recorded in `docs/GREEN_MEADOW_ECONOMY_SIMULATION.md`; the complete 20-area economy must be simulated again before launch. The initial weighted Green Meadow rarity pool produces an estimated 10.934 catch EXP per active catch; the revised integer-rounded 1–100 curve requires 44,175 EXP in total, or approximately 4,041 catches at that weighted average. This is a mathematical estimate, not a measured playtime result.
 
 ### Idle Fishing implementation notes
 
-- Explicitly starts only within `Workspace/IdleFishingSpots/GreenMeadow` near a BasePart.
+- Explicitly starts only within `Workspace/IdleFishingSpots/GreenMeadow` near a BasePart named `IdleFishingSpot`; decorative parts are not valid stations.
 - Server validates profile, health, active encounter state, equipped rod/bait, collection capacity, and distance every two seconds.
 - 90-second cycle, maximum 10 cycles per session; movement, death, full inventory, missing profile, or encounter stops the session.
 - Eligible rarity weights are Common 600 / Uncommon 260 / Rare 105. Epic, Legendary, Mythical, Secret, Apex, and world encounters are excluded from unattended rolls.
@@ -43,7 +42,7 @@ The Player Level curve and catch EXP values are initial balancing parameters, no
 - Claiming advances a server timestamp, and placement/removal first settles accrued income to prevent retroactive duplication or loss.
 - A mobile-friendly management panel is added as a separate LocalScript and registered in the Rojo project mapping.
 - GitHub Actions Rojo build passed on source commit `f19fd09d1f2fa36d28e9ca879e3f1902457fa2ec`; the `.rbxlx` build artifact was uploaded successfully. This includes the Sanctuary, Idle Fishing, and mutation modules. It validates the Rojo project tree and path mapping, not Luau runtime behavior.
-- Source implementation is not Studio-tested. The Sanctuary is currently a data/economy management panel; physical Sanctuary world presentation and placement slots remain to be built.
+- Source implementation is not Studio-tested. The Sanctuary is currently a data/economy management panel; physical Sanctuary world presentation and placement slots remain to be built. Idle Fishing map parts must be named `IdleFishingSpot` and placed under `Workspace/IdleFishingSpots/GreenMeadow`.
 
 ## 1. Source audit findings
 
@@ -171,7 +170,7 @@ Run economy simulations across new, average, and highly active players before lo
 - [x] Offline income cap and timestamps are server-authoritative in source.
 - [ ] Rejoin/reconnect/server hopping cannot duplicate offline claims (requires Studio multi-server verification).
 - [ ] Sanctuary animal move/remove operations cannot duplicate or erase valid accrued income.
-- [x] Idle Fishing only starts at configured area spot parts.
+- [x] Idle Fishing only starts near explicitly named `IdleFishingSpot` parts in the configured area folder.
 - [x] Idle Fishing cannot overlap active encounters or invalid player states in server validation.
 - [x] Idle Fishing cycle limits and reward reductions are enforced on the server.
 - [x] Idle Fishing rarity allowlist excludes Mythical and all special encounter categories.
