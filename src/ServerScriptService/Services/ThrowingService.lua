@@ -14,6 +14,31 @@ local lastThrowAt = {}
 local THROW_COOLDOWN = 2
 local BAIT_LIFETIME = 18
 
+local function getThrowingZone(root)
+    local zones = workspace:FindFirstChild("ThrowingZones")
+    local area = zones and zones:FindFirstChild(GameConfig.StartingArea)
+    local platform = area and area:FindFirstChild("ThrowingPlatform")
+    local landing = area and area:FindFirstChild("LandingSurface")
+    if not platform or not platform:IsA("BasePart") or not landing or not landing:IsA("BasePart") then
+        return nil, nil, "This area's throwing zone is not configured yet."
+    end
+    local p = platform.CFrame:PointToObjectSpace(root.Position)
+    local half = platform.Size * 0.5
+    if math.abs(p.X) > half.X or math.abs(p.Z) > half.Z or math.abs(p.Y) > math.max(4, platform.Size.Y + 3) then
+        return nil, nil, "Move onto the marked Throwing Platform first."
+    end
+    return platform, landing, nil
+end
+
+local function isValidLandingHit(surface, hit)
+    if not hit or hit.Instance ~= surface then return false end
+    local p = surface.CFrame:PointToObjectSpace(hit.Position)
+    local half = surface.Size * 0.5
+    return math.abs(p.X) <= half.X - 0.5
+        and math.abs(p.Z) <= half.Z - 0.5
+        and math.abs(p.Y) <= half.Y + 1
+end
+
 local function isFiniteNumber(value)
     return typeof(value) == "number" and value == value and math.abs(value) < math.huge
 end
@@ -72,6 +97,12 @@ function ThrowingService:Start()
             return
         end
 
+        local _, landingSurface, zoneError = getThrowingZone(root)
+        if zoneError then
+            throwResult:FireClient(player, false, zoneError)
+            return
+        end
+
         local safeCharge = math.clamp(charge, 0, 1)
         local rawDistance = GameConfig.Throwing.BaseThrowDistance
             + data.ThrowPower * GameConfig.Throwing.DistancePerThrowPower
@@ -83,14 +114,21 @@ function ThrowingService:Start()
 
         local origin = root.Position + Vector3.new(0, 2, 0)
         local safeDirection = direction.Unit
-        local landingPosition = origin + safeDirection * distance
+        local landingPosition = nil
         local rayParams = RaycastParams.new()
         rayParams.FilterType = Enum.RaycastFilterType.Exclude
         rayParams.FilterDescendantsInstances = {character}
+        rayParams.IgnoreWater = true
         local hit = workspace:Raycast(origin, safeDirection * distance, rayParams)
-        if hit then
-            landingPosition = hit.Position + hit.Normal * 0.5
-            distance = (landingPosition - origin).Magnitude
+        if not isValidLandingHit(landingSurface, hit) then
+            throwResult:FireClient(player, false, "Aim at the marked Landing Zone.")
+            return
+        end
+        landingPosition = hit.Position + hit.Normal * 0.5
+        distance = (landingPosition - origin).Magnitude
+        if distance < GameConfig.Throwing.MinimumDistance then
+            throwResult:FireClient(player, false, "That landing point is too close.")
+            return
         end
 
         local luck = math.clamp(
