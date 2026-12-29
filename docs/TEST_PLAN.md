@@ -333,3 +333,25 @@ These tests require Roblox Studio with API access enabled and DataStore test con
 - [ ] Confirm Player Level EXP remains separate from Throw Power training EXP.
 - [ ] Confirm level 1 requires 17 EXP, level 50 requires 365 EXP, and level 99 requires 1,193 EXP.
 - [ ] Re-run the full 20-area economy simulation when the complete animal roster and quests exist; current Green Meadow weighted catch estimate is not final balance.
+
+
+## Cross-system integration smoke test
+
+- [ ] Start a clean test place and confirm all ModuleScripts require without errors.
+- [ ] Confirm Bootstrap creates every required RemoteEvent before service handlers connect.
+- [ ] Confirm each joining player receives one loaded profile and leaderstats match that profile.
+- [ ] Confirm `Workspace/AnimalSpawnZones/GreenMeadowSpawnZone` is a valid BasePart and wildlife remains within it.
+- [ ] Confirm `Workspace/ThrowingZones/GreenMeadow/ThrowingPlatform` and `LandingSurface` are valid BaseParts and server validation rejects off-platform / invalid landings.
+- [ ] Confirm `Workspace/IdleFishingSpots/GreenMeadow` contains at least one explicitly named `IdleFishingSpot` BasePart.
+- [ ] Complete the full loop: buy / equip → throw → attraction → catch → collection → Sanctuary place / remove → claim → Idle Fishing → leave / rejoin.
+- [ ] Confirm every catch and Idle Fishing cycle creates exactly one unique collection record and one corresponding reward.
+- [ ] Confirm character death during attraction or battle ends the encounter, releases the selected animal, and prevents further catch actions.
+- [ ] Confirm respawn does not revive the old encounter or leave the wildlife reserved.
+- [ ] Confirm placing / removing an animal preserves its InstanceId and never leaves it in both inventory and Sanctuary.
+- [ ] Confirm repeated Sanctuary claim requests cannot credit the same interval twice.
+- [ ] Confirm all profile mutations persist after rejoin and failed DataStore operations do not report a false save success.
+- [ ] Confirm the starter roster mismatch is visible in Studio diagnostics and is resolved only when the approved final roster allocation is authored.
+
+## Explicit runtime evidence log
+
+For each test session record: date, Roblox Studio version, test place / branch, device, player count, test case IDs, expected result, observed result, Output errors / warnings, and pass / fail. Do not mark tests passed from source review or a Rojo build.
