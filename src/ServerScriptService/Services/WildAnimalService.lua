@@ -428,8 +428,9 @@ function WildAnimalService:BeginAttraction(landingPosition, radius, token, areaI
             local highlight = Instance.new("Highlight")
             highlight.Name = "AttractionHighlight"
             highlight.Adornee = animal
-            highlight.FillColor = Color3.fromRGB(183, 243, 107)
-            highlight.OutlineColor = Color3.fromRGB(210, 255, 160)
+            local highlightColor = rarityColors[animal:GetAttribute("Rarity")] or Color3.fromRGB(183, 243, 107)
+            highlight.FillColor = highlightColor
+            highlight.OutlineColor = highlightColor:Lerp(Color3.new(1, 1, 1), 0.35)
             highlight.FillTransparency = 0.78
             highlight.OutlineTransparency = 0.12
             highlight.DepthMode = Enum.HighlightDepthMode.Occluded
