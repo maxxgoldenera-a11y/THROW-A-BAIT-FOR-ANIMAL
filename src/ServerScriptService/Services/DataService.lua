@@ -30,6 +30,8 @@ local DEFAULT_DATA = {
     Cash = GameConfig.StartingCash,
     EXP = GameConfig.StartingEXP,
     ThrowPower = GameConfig.StartingThrowPower,
+    PlayerLevel = GameConfig.StartingPlayerLevel,
+    PlayerEXP = GameConfig.StartingPlayerEXP,
     EquippedBait = "BasicBerry",
     EquippedRod = "WoodenRod",
     BaitInventory = { BasicBerry = 1 },
@@ -141,6 +143,12 @@ local function reconcile(data)
     sanitized.Cash = safeInteger(data.Cash, DEFAULT_DATA.Cash, 0, MAX_STAT_VALUE)
     sanitized.EXP = safeInteger(data.EXP, DEFAULT_DATA.EXP, 0, MAX_STAT_VALUE)
     sanitized.ThrowPower = safeInteger(data.ThrowPower, DEFAULT_DATA.ThrowPower, 1, MAX_THROW_POWER)
+    -- Version 1 EXP belongs to Throw Power training; preserve it unchanged.
+    sanitized.PlayerLevel = safeInteger(data.PlayerLevel, DEFAULT_DATA.PlayerLevel, 1, GameConfig.PlayerProgression.MaximumLevel)
+    sanitized.PlayerEXP = safeInteger(data.PlayerEXP, DEFAULT_DATA.PlayerEXP, 0, MAX_STAT_VALUE)
+    if sanitized.PlayerLevel >= GameConfig.PlayerProgression.MaximumLevel then
+        sanitized.PlayerEXP = 0
+    end
     sanitized.BaitInventory = sanitizeBaitInventory(data.BaitInventory)
     sanitized.RodInventory = sanitizeRodInventory(data.RodInventory)
     sanitized.AnimalInventory = sanitizeAnimalInventory(data.AnimalInventory)
