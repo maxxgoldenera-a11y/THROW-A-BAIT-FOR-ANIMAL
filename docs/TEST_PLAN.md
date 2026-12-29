@@ -270,3 +270,11 @@ These tests require Roblox Studio with API access enabled and DataStore test con
 - [ ] Valid shop actions still work after the cooldown and deduct Cash exactly once.
 - [ ] A player cannot bypass shop cooldown by alternating buy, equip, and shop snapshot requests.
 - [ ] Verify rate-limit state is cleared when the player leaves.
+
+
+## Full universal bait roster
+- [ ] Verify all 15 bait IDs exist exactly once and have non-negative prices.
+- [ ] Verify every bait has valid AttractionPower, AttractionRange, and LuckBonus values within server clamps.
+- [ ] Verify all 15 baits remain universal and can attract every species.
+- [ ] Verify every bait can be purchased once, persists after rejoin, and can be equipped.
+- [ ] Playtest the price curve and attraction differences before release; source values are not balance-validated.
