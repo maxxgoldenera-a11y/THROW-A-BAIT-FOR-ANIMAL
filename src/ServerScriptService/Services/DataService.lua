@@ -14,6 +14,12 @@ local loading = {}
 local releasing = {}
 local revisions = {}
 local savedRevisions = {}
+local lockOwners = {}
+local lostSessions = {}
+
+local SESSION_LEASE_SECONDS = 120
+local SESSION_HEARTBEAT_SECONDS = 30
+local serverId = game.JobId ~= "" and game.JobId or game:GetService("HttpService"):GenerateGUID(false)
 
 local MAX_STAT_VALUE = 2000000000
 local MAX_THROW_POWER = 100000
@@ -184,27 +190,75 @@ function DataService:Load(player)
     loading[player] = true
 
     local key = "Player_" .. player.UserId
+    local owner = serverId .. ":" .. game:GetService("HttpService"):GenerateGUID(false)
+    local blockedBySession = false
+    local futureVersion = false
     local success, result = pcall(function()
-        return store:GetAsync(key)
+        return store:UpdateAsync(key, function(current)
+            blockedBySession = false
+            futureVersion = false
+            if type(current) ~= "table" then current = {} end
+
+            if isFiniteNumber(current.Version) and current.Version > GameConfig.DataVersion then
+                futureVersion = true
+                return nil
+            end
+
+            local lock = current._SessionLock
+            if type(lock) == "table"
+                and isFiniteNumber(lock.ExpiresAt)
+                and lock.ExpiresAt > os.time()
+                and lock.Owner ~= owner then
+                blockedBySession = true
+                return nil
+            end
+
+            local updated = clone(current)
+            updated._SessionLock = {
+                Owner = owner,
+                ExpiresAt = os.time() + SESSION_LEASE_SECONDS,
+            }
+            return updated
+        end)
     end)
 
     loading[player] = nil
 
     if not success then
-        warn("[DataService] Load failed for", player.UserId, result)
-        if player.Parent then
-            player:Kick("Your data could not be loaded. Please rejoin in a moment.")
+        warn("[DataService] Load/session-lock acquisition failed for", player.UserId, result)
+        if player.Parent then player:Kick("Your data could not be loaded. Please rejoin in a moment.") end
+        return nil
+    end
+
+    if not player.Parent then
+        if type(result) == "table" then
+            pcall(function()
+                store:UpdateAsync(key, function(current)
+                    if type(current) == "table" and type(current._SessionLock) == "table"
+                        and current._SessionLock.Owner == owner then
+                        local updated = clone(current)
+                        updated._SessionLock = nil
+                        return updated
+                    end
+                    return nil
+                end)
+            end)
         end
         return nil
     end
 
-    if not player.Parent then return nil end
-
-    if type(result) == "table"
-        and isFiniteNumber(result.Version)
-        and result.Version > GameConfig.DataVersion then
+    if futureVersion then
         warn("[DataService] Profile version is newer than this server for", player.UserId)
         player:Kick("Your saved data requires a newer game version. Please update and rejoin.")
+        return nil
+    end
+
+    if blockedBySession or type(result) ~= "table"
+        or type(result._SessionLock) ~= "table"
+        or result._SessionLock.Owner ~= owner then
+        if player.Parent then
+            player:Kick("Your data is already active in another server. Please try again shortly.")
+        end
         return nil
     end
 
@@ -212,6 +266,8 @@ function DataService:Load(player)
     sessions[player] = data
     revisions[player] = 1
     savedRevisions[player] = 0
+    lockOwners[player] = owner
+    lostSessions[player] = nil
     return data
 end
 
@@ -233,15 +289,35 @@ function DataService:Save(player)
             break
         end
 
+        if lostSessions[player] then break end
+        local owner = lockOwners[player]
+        if not owner then break end
         local snapshot = clone(data)
+        local updatedProfile
         local success, err = pcall(function()
-            store:UpdateAsync(key, function()
+            updatedProfile = store:UpdateAsync(key, function(current)
+                if type(current) ~= "table"
+                    or type(current._SessionLock) ~= "table"
+                    or current._SessionLock.Owner ~= owner then
+                    return nil
+                end
+                snapshot._SessionLock = {
+                    Owner = owner,
+                    ExpiresAt = os.time() + SESSION_LEASE_SECONDS,
+                }
                 return snapshot
             end)
         end)
 
         if not success then
             warn("[DataService] Save failed for", player.UserId, err)
+            break
+        end
+        if type(updatedProfile) ~= "table"
+            or type(updatedProfile._SessionLock) ~= "table"
+            or updatedProfile._SessionLock.Owner ~= owner then
+            lostSessions[player] = true
+            warn("[DataService] Session lock ownership lost for", player.UserId)
             break
         end
 
@@ -274,10 +350,38 @@ function DataService:Release(player)
     end
 
     if saved then
-        sessions[player] = nil
-        revisions[player] = nil
-        savedRevisions[player] = nil
-    else
+        local owner = lockOwners[player]
+        local released = false
+        if owner then
+            local success, result = pcall(function()
+                return store:UpdateAsync("Player_" .. player.UserId, function(current)
+                    if type(current) ~= "table"
+                        or type(current._SessionLock) ~= "table"
+                        or current._SessionLock.Owner ~= owner then
+                        return nil
+                    end
+                    local updated = clone(current)
+                    updated._SessionLock = nil
+                    return updated
+                end)
+            end)
+            released = success and type(result) == "table"
+                and (result._SessionLock == nil or result._SessionLock.Owner ~= owner)
+        end
+
+        if released then
+            sessions[player] = nil
+            revisions[player] = nil
+            savedRevisions[player] = nil
+            lockOwners[player] = nil
+            lostSessions[player] = nil
+        else
+            saved = false
+            warn("[DataService] Saved profile but could not confirm session-lock release for", player.UserId)
+        end
+    end
+
+    if not saved then
         warn("[DataService] Retaining unsaved session in memory for", player.UserId)
     end
 
@@ -290,8 +394,45 @@ function DataService:StartAutosave()
             task.wait(60)
             for player in pairs(sessions) do
                 if not releasing[player] then
+                    task.spawn(function() self:Save(player) end)
+                end
+            end
+        end
+    end)
+
+    task.spawn(function()
+        while true do
+            task.wait(SESSION_HEARTBEAT_SECONDS)
+            for player in pairs(sessions) do
+                local owner = lockOwners[player]
+                if owner and not lostSessions[player] then
                     task.spawn(function()
-                        self:Save(player)
+                        local success, result = pcall(function()
+                            return store:UpdateAsync("Player_" .. player.UserId, function(current)
+                                if type(current) ~= "table"
+                                    or type(current._SessionLock) ~= "table"
+                                    or current._SessionLock.Owner ~= owner then
+                                    return nil
+                                end
+                                local updated = clone(current)
+                                updated._SessionLock.ExpiresAt = os.time() + SESSION_LEASE_SECONDS
+                                return updated
+                            end)
+                        end)
+
+                        if success then
+                            if type(result) ~= "table"
+                                or type(result._SessionLock) ~= "table"
+                                or result._SessionLock.Owner ~= owner then
+                                lostSessions[player] = true
+                                warn("[DataService] Session heartbeat lost ownership for", player.UserId)
+                                if player.Parent then
+                                    player:Kick("Your data session expired. Please rejoin to protect your progress.")
+                                end
+                            end
+                        else
+                            warn("[DataService] Session heartbeat failed for", player.UserId, result)
+                        end
                     end)
                 end
             end
