@@ -1,43 +1,47 @@
-# Initial Engineering Audit Notes
+# Engineering Audit Notes
 
 **Project:** THROW A BAIT FOR ANIMAL  
-**Scope:** Source foundation review before Roblox Studio integration  
-**Status:** Static source review only. No Roblox Studio runtime test has been performed.
+**Scope:** Static source review of the current server foundation and persistence lifecycle.  
+**Status:** Source review only. No Roblox Studio runtime, DataStore, or multiplayer test has been performed.
 
-## Changes made in this pass
+## Current persistence safeguards
 
-- Added a 60-second server-side autosave loop.
-- Added retry attempts when releasing player data.
-- Prevented a failed release save from immediately discarding the in-memory session.
-- Serialized duplicate player-load requests.
-- Made release calls wait for an already-running release operation.
-- Made leaderstats setup idempotent.
-- Added startup handling for players already connected when Bootstrap starts.
-- Preserved server-side validation for training equipment IDs and progression.
-- Updated README implementation status and repository tree.
+- Player loads are serialized per Player instance.
+- Failed DataStore loads do not silently create a new profile; the player is asked to rejoin.
+- Player data is reconciled against defaults without intentionally resetting existing fields.
+- Autosave runs every 60 seconds.
+- Save calls use protected DataStore operations and cloned snapshots.
+- Player release waits for an in-flight save and retries up to three times.
+- A failed release save retains the in-memory session instead of immediately discarding it.
+- Duplicate release calls wait for the active release operation.
+- Bootstrap handles players already connected when it starts and runs release saves during shutdown.
 
-## Known limitations requiring follow-up
+## Findings and release blockers
 
-1. **Cross-server session locking is not implemented.** A player joining two servers during a network or shutdown edge case could still create competing data sessions.
-2. **Save consistency needs deeper review.** A save snapshot can become stale if another service mutates player data while the DataStore request is in flight. A revision/dirty-state strategy or serialized mutation layer should be added before production.
-3. **Data schema validation is basic.** Existing values are reconciled by type at the top level, but numeric ranges and nested inventory contents need explicit validation.
-4. **Throwing is a scaffold.** The landing marker is placed directly at a calculated point; there is no final ballistic projectile, collision/obstruction handling, or bait consumption policy.
-5. **Catch/attraction remotes are placeholders.** They are created by Bootstrap but no catch or attraction service currently owns them.
-6. **No client implementation exists yet.** Input, mobile controls, rod/bait visuals, UI, and feedback still need to be authored.
-7. **No Studio tests have been run.** Luau runtime behavior, DataStore behavior, RemoteEvent integration, and multiplayer edge cases remain unverified.
+1. **No cross-server session lock.** The same account can theoretically have competing sessions on different servers. A later write from an older session can overwrite newer progress. This is a production blocker.
+2. **No mutation revision / dirty-state tracking.** Save snapshots are cloned before the asynchronous DataStore request. If the profile changes during that request, the in-flight snapshot does not include those later changes. Release performs another save after waiting, but an autosave alone cannot guarantee the newest mutations are persisted before an unexpected server failure.
+3. **Basic schema reconciliation only.** Top-level fields and default nested keys are restored, but numeric ranges, inventory item IDs/counts, equipped-item ownership, and collection record shapes are not comprehensively validated when loading old or malformed data.
+4. **Shutdown has a bounded wait.** Bootstrap waits up to 25 seconds for parallel release tasks. A slow or repeatedly failing DataStore operation can outlive that window.
+5. **No Studio verification.** DataStore behavior, player lifecycle races, cross-server joins, and shutdown timing remain untested.
 
-## Required test gates before public release
+## Review conclusions
 
-- Test first-time player creation and returning-player load.
-- Test simultaneous load attempts and player disconnect during load.
-- Test autosave, failed-save retry, shutdown save, and server restart.
-- Test malformed RemoteEvent payloads and high-frequency requests.
-- Test all training tiers and EXP rollover across multiple Throw Power levels.
-- Test throw direction, charge boundaries, cooldown, character death, and respawn.
-- Test with multiple players and simulated latency.
-- Verify no client can award currency, animals, rarity, size, or progression.
-- Verify all DataStore writes are compatible with the final schema and session-lock strategy.
+- The current release flow is safer than immediately dropping a profile after one failed save, but it is not a complete session-management solution.
+- Do not claim that concurrent saves are fully protected: the current saving flag prevents overlapping saves for one Player instance in one server only.
+- Do not add a simplistic lock without handling lease expiry, refresh, ownership checks, load failure, player departure, and lock release. The lock design must be tested in a separate experience before production use.
+- Keep production DataStores disabled during early Studio testing.
+
+## Required tests before public release
+
+- First-time profile creation and returning-player load.
+- Duplicate load requests and disconnect during load.
+- Autosave while profile mutations occur.
+- Save failure, retry, release, and server shutdown.
+- Same account attempting to join two servers; verify the chosen session-lock policy.
+- Malformed and legacy profile values, including nested inventories and collection records.
+- RemoteEvent validation, rate limits, and multiplayer edge cases.
+- Confirm no client can award currency, animals, rarity, size, or progression.
 
 ## Release gate
 
-Do not treat this source foundation as production-ready until the known limitations are addressed and the full experience is tested in a separate Roblox test place.
+This source foundation is not production-ready until cross-server session ownership, schema validation, persistence failure behavior, and the full Roblox Studio test suite have been addressed.
