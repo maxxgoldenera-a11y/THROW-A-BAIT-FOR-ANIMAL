@@ -65,7 +65,7 @@ The Player Level curve and catch EXP values are initial balancing parameters, no
 - Full launch economy and cross-system balancing.
 
 ### Important technical observations
-- `GameConfig.DataVersion` is currently 3. New persistent fields still require deliberate, backward-compatible reconciliation/migration.
+- `GameConfig.DataVersion` is currently 4. New persistent fields still require deliberate, backward-compatible reconciliation/migration.
 - Catch EXP and Player Level are implemented as an initial prototype; the curve is not yet validated against the full 200-species world or quest rewards.
 - Training EXP is currently consumed to increase Throw Power; it is not a separate player-level EXP track.
 - Current rarity definitions contain Common, Uncommon, Rare, Epic, Legendary, and Mythical only.
