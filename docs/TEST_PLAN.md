@@ -205,3 +205,15 @@
 - [ ] Valid owned animal records restore matching known-species discovery flags.
 - [ ] A profile with a future DataVersion is rejected and is never overwritten by this server version.
 - [ ] Legacy profiles from the current schema retain valid progress after reconciliation.
+
+
+## Profile revision / autosave regression tests
+
+- [ ] Start an autosave and cause a profile mutation while the DataStore request is yielding; verify the save performs a follow-up pass and persists the newer revision.
+- [ ] Mutate the profile during each bounded save pass; verify `Save` does not report success while the current revision remains newer than the saved revision.
+- [ ] Verify training EXP / ThrowPower, bait and rod purchases, equipment selection, animal inventory / discovery, and catch Cash rewards each mark the profile dirty.
+- [ ] Verify a failed save leaves the profile session available for release retries and does not clear revision tracking.
+- [ ] Verify successful release clears the session and its revision tracking only after the latest revision is saved.
+- [ ] Test DataStore throttling, server shutdown, and two-server concurrent sessions. The last test is expected to expose the still-unimplemented cross-server session-lock risk until that separate system is implemented.
+
+These tests require Roblox Studio with API access enabled and DataStore test configuration; they have not been run in this repository environment.
