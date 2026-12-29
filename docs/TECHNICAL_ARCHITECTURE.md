@@ -101,3 +101,10 @@ The source tree is intended for Rojo. Roblox Studio is required for actual insta
 
 ## Attraction reaction cleanup
 The short reserved-animal attraction reaction must not restore a captured pivot after encounter cleanup. Encounter cleanup owns the authoritative return-to-origin step; the reaction only animates while the animal remains reserved. This prevents a delayed reaction task from moving a released animal back to an outdated position.
+
+
+## Profile validation on load
+- Loaded numeric progression values are normalized to finite bounded integers before use by gameplay services.
+- Bait and rod inventories accept only IDs present in their shared databases; equipped items must be owned.
+- Collection records are structurally validated and capped by the configured collection capacity. Discovery flags are restricted to known species and reconciled with owned records.
+- A profile declaring a newer DataVersion is rejected to prevent an older server from downgrading and overwriting it. Schema changes still require deliberate migration code.
