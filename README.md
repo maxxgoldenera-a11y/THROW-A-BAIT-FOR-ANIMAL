@@ -121,7 +121,7 @@ src/
 | Rod definitions | 5 starter rods |
 | Bait and rod shop/equipment | Initial server-validated purchase and equip flow with mobile UI; Studio test pending |
 | Training equipment | 10 starter tiers |
-| Player data persistence | Initial implementation with autosave and retry-on-release safeguards; Studio/DataStore test pending |
+| Player data persistence | Profile validation, revision-aware autosave, atomic cross-server session lease, heartbeat, ownership-checked saves, and retry-on-release; Studio/DataStore test pending |
 | Training progression | Initial server-validated implementation with multi-level EXP handling |
 | Throwing and distance-based Luck | Initial server-side scaffold added; Studio test pending |
 | Wild animal models, spawning, and attraction | Procedural multi-part models for the 12 starter species, bounded wandering, and server-side radius detection/reservation; Studio test pending |
