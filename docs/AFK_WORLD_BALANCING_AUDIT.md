@@ -9,6 +9,19 @@ The current source is an early playable-systems scaffold, not a launch-ready gam
 
 This document records the first source audit and the implementation contract for the next roadmap work. Source review is not a Roblox Studio runtime test.
 
+## Implementation progress — 2026-12-29
+
+- [x] Data schema version raised from 1 to 2.
+- [x] Existing Version 1 `EXP` value remains untouched and continues to represent Throw Power training progress.
+- [x] Added separate persisted `PlayerLevel` and `PlayerEXP` fields with safe defaults and bounds.
+- [x] Added server-side catch EXP awards by current rarity and a configurable Player Level curve.
+- [x] Added Level and PlayerEXP leaderstats and HUD Level display.
+- [ ] Sanctuary placement and offline income.
+- [ ] Connected Idle Fishing.
+- [ ] Economy simulation and Roblox Studio validation.
+
+The Player Level curve and catch EXP values are initial balancing parameters, not final values. They must be simulated against the full rarity and area roster before launch.
+
 ## 1. Source audit findings
 
 ### Confirmed present in source
