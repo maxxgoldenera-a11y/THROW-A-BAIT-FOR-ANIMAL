@@ -20,6 +20,9 @@
         },
         "Sanctuary.client.lua": {
           "$path": "src/StarterPlayer/StarterPlayerScripts/Sanctuary.client.lua"
+        },
+        "IdleFishing.client.lua": {
+          "$path": "src/StarterPlayer/StarterPlayerScripts/IdleFishing.client.lua"
         }
       }
     },
