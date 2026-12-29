@@ -262,6 +262,7 @@ local attractionVisualGeneration = 0
 
 local cinematicCameraActive = false
 local cameraReturnGeneration = 0
+local throwCameraGeneration = 0
 local currentBaitPosition = nil
 
 local rarityColors = {
@@ -301,6 +302,7 @@ local function setCameraFocus(position, distance, height, duration)
 end
 
 local function returnToPlayerCamera(delaySeconds)
+    throwCameraGeneration += 1
     cameraReturnGeneration += 1
     local generation = cameraReturnGeneration
     task.delay(delaySeconds or 0, function()
@@ -338,6 +340,8 @@ end
 local function playThrowCamera(landingPosition)
     if typeof(landingPosition) ~= "Vector3" then return end
     cameraReturnGeneration += 1
+    throwCameraGeneration += 1
+    local generation = throwCameraGeneration
     local activeCamera = getCamera()
     local character = player.Character
     local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -363,7 +367,7 @@ local function playThrowCamera(landingPosition)
     cinematicCameraActive = true
     activeCamera.CameraType = Enum.CameraType.Scriptable
     local startedAt = os.clock()
-    while projectile.Parent and os.clock() - startedAt < duration do
+    while projectile.Parent and generation == throwCameraGeneration and os.clock() - startedAt < duration do
         local alpha = math.clamp((os.clock() - startedAt) / duration, 0, 1)
         local inverse = 1 - alpha
         local point = startPosition * (inverse * inverse)
@@ -377,11 +381,13 @@ local function playThrowCamera(landingPosition)
         RunService.RenderStepped:Wait()
     end
     if projectile.Parent then projectile:Destroy() end
+    if generation ~= throwCameraGeneration then return end
     currentBaitPosition = landingPosition
     setCameraFocus(landingPosition, 12, 5, 0.45)
 end
 
 local function focusBattleAnimal(animalId)
+    throwCameraGeneration += 1
     local folder = workspace:FindFirstChild("WildAnimals")
     if not folder then return end
     local animal = nil
