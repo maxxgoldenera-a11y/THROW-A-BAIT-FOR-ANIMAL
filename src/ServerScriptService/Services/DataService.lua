@@ -97,26 +97,21 @@ local function sanitizeAnimalInventory(source)
             and type(record.AnimalId) == "string"
             and #record.AnimalId > 0
             and #record.AnimalId <= 64
-            and type(record.DisplayName) == "string"
-            and #record.DisplayName > 0
-            and #record.DisplayName <= 80
-            and type(record.Rarity) == "string"
-            and GameConfig.Rarities[record.Rarity] ~= nil then
+            and AnimalDatabase[record.AnimalId] ~= nil then
+            local animal = AnimalDatabase[record.AnimalId]
             local size = record.SizeMultiplier
-            local baseValue = record.BaseValue
             local caughtAt = record.CaughtAt
 
             if isFiniteNumber(size) and size >= 0.1 and size <= 10
-                and isFiniteNumber(baseValue) and baseValue >= 0 and baseValue <= MAX_STAT_VALUE
                 and isFiniteNumber(caughtAt) and caughtAt >= 0 then
                 seenIds[record.InstanceId] = true
                 table.insert(inventory, {
                     InstanceId = record.InstanceId,
                     AnimalId = record.AnimalId,
-                    DisplayName = record.DisplayName,
-                    Rarity = record.Rarity,
+                    DisplayName = animal.DisplayName,
+                    Rarity = animal.Rarity,
                     SizeMultiplier = size,
-                    BaseValue = math.floor(baseValue),
+                    BaseValue = math.floor(animal.BaseValue),
                     CaughtAt = math.floor(caughtAt),
                 })
             end
