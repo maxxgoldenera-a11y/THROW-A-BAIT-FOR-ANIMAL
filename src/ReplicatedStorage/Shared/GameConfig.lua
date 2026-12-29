@@ -27,13 +27,20 @@ GameConfig.PlayerProgression = {
     },
 }
 
+-- Spawn weights are intentionally enabled only for the current Green Meadow
+-- prototype pool. New/special tiers stay disabled until their area roster and
+-- encounter rules are implemented and economy-tested.
 GameConfig.Rarities = {
-    Common = {Order = 1},
-    Uncommon = {Order = 2},
-    Rare = {Order = 3},
-    Epic = {Order = 4},
-    Legendary = {Order = 5},
-    Mythical = {Order = 6},
+    Common = {Order = 1, SpawnWeight = 600, Color = Color3.fromRGB(190, 190, 190)},
+    Uncommon = {Order = 2, SpawnWeight = 260, Color = Color3.fromRGB(100, 220, 120)},
+    Unusual = {Order = 3, SpawnWeight = 0, Color = Color3.fromRGB(90, 205, 170)},
+    Rare = {Order = 4, SpawnWeight = 105, Color = Color3.fromRGB(80, 160, 255)},
+    Epic = {Order = 5, SpawnWeight = 28, Color = Color3.fromRGB(190, 100, 255)},
+    Legendary = {Order = 6, SpawnWeight = 6, Color = Color3.fromRGB(255, 190, 70)},
+    Mythical = {Order = 7, SpawnWeight = 1, Color = Color3.fromRGB(255, 100, 190)},
+    Exotic = {Order = 8, SpawnWeight = 0, Color = Color3.fromRGB(255, 115, 65)},
+    Secret = {Order = 9, SpawnWeight = 0, Color = Color3.fromRGB(45, 45, 65)},
+    Apex = {Order = 10, SpawnWeight = 0, Color = Color3.fromRGB(255, 235, 145), SpecialEncounter = true},
 }
 
 GameConfig.Throwing = {
