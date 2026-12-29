@@ -126,3 +126,10 @@ A failed disconnect save or lease-removal confirmation must not silently discard
 ## Wildlife wander-loop recovery
 
 Attraction cleanup may occur while a wildlife wander coroutine is still unwinding from an idle wait or movement tween. The loop now clears its per-animal guard before scheduling a deferred restart, and restarts only when the animal remains parented, unreserved, and has no attraction token. This prevents a cleanup request from being dropped merely because the previous loop has not finished yet.
+
+## Throwing zone map contract
+Each playable area must author this structure in Workspace:
+- `ThrowingZones/<AreaId>/ThrowingPlatform`: a BasePart marking where the player is allowed to stand and throw.
+- `ThrowingZones/<AreaId>/LandingSurface`: a BasePart representing the valid bait landing surface.
+
+ThrowingService validates that the character is inside the current area's platform, computes range from server-owned Throw Power and bounded charge, raycasts along the submitted aim direction, and accepts the throw only if the first raycast hit is the configured LandingSurface. The final landing point and distance come from the server raycast. The client cannot submit a landing position or Luck value. Missing or invalid map parts reject the throw rather than falling back to arbitrary world positions. The current implementation resolves the configured starting area; area-specific routing must be added with the area progression system.
