@@ -319,6 +319,15 @@ These tests require Roblox Studio with API access enabled and DataStore test con
 - [ ] Confirm player departure clears the in-memory session and no reward is granted after departure.
 - [ ] Verify the button and result text on narrow Android screens, PC, and tablet.
 
+## Animal mutation regression
+- [ ] Confirm mutation roll is independent from species rarity and size.
+- [ ] Confirm mutation selection is server-side and client cannot submit mutation IDs or multipliers.
+- [ ] Confirm legacy animals without a mutation migrate to Normal with multiplier 1.0.
+- [ ] Confirm all six mutation weights sum to 1,000 and observed frequencies approach the configured distribution over a large test sample.
+- [ ] Confirm mutation multiplier is applied only to Sanctuary income and never modifies catch Cash, EXP, or rarity.
+- [ ] Confirm mutated animals retain their original species and rarity.
+- [ ] Confirm mutation color and sparkle effect appear on capture without causing mobile performance issues.
+
 ## Progression balance regression
 - [ ] Confirm each Player Level threshold is an integer and EXP overflow is preserved.
 - [ ] Confirm Player Level EXP remains separate from Throw Power training EXP.
