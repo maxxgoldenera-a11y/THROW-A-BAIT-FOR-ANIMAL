@@ -125,7 +125,8 @@ function EncounterService:StartEncounter(player, landingPosition, luck, baitId)
         end
 
         local candidate = WildAnimalService:FindAndReserveNearby(
-            landingPosition, session.AttractionRadius, GameConfig.StartingArea, session.Luck
+            landingPosition, session.AttractionRadius, GameConfig.StartingArea, session.Luck,
+            session.AttractionToken
         )
         if not candidate then
             send(player, {Type = "Escaped", Message = "No wild animals are close enough to this bait. Try another spot."})
