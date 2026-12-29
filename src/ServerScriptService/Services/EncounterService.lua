@@ -59,8 +59,8 @@ end
 
 local function playerEXPRequired(level)
     local progression = GameConfig.PlayerProgression
-    return progression.BaseEXPToNextLevel + level * progression.EXPPerLevel
-        + level * level * progression.EXPPerLevelSquared
+    return math.floor(progression.BaseEXPToNextLevel + level * progression.EXPPerLevel
+        + level * level * progression.EXPPerLevelSquared)
 end
 
 local function awardPlayerEXP(data, rarity)
