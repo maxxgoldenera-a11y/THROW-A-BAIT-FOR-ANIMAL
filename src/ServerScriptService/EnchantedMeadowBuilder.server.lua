@@ -64,8 +64,8 @@ end
 
 -- Central lake and a connected river channel represented by shallow water basins.
 part(water, "MeadowLake", Vector3.new(104, 2, 82), CFrame.new(0, 0.2, -95), blue, Enum.Material.Glass, Enum.PartType.Cylinder, 0.18, false)
-part(water, "WhisperingRiver_North", Vector3.new(26, 2, 118), CFrame.new(62, 0.15, -15) * CFrame.Angles(0, 0, math.rad(90)), blue, Enum.Material.Glass, Enum.PartType.Block, 0.2, false)
-part(water, "WhisperingRiver_South", Vector3.new(26, 2, 128), CFrame.new(75, 0.15, 105) * CFrame.Angles(0, 0, math.rad(90)), blue, Enum.Material.Glass, Enum.PartType.Block, 0.2, false)
+part(water, "WhisperingRiver_North", Vector3.new(26, 2, 118), CFrame.new(62, 0.15, -15) * CFrame.Angles(0, math.rad(90), 0), blue, Enum.Material.Glass, Enum.PartType.Block, 0.2, false)
+part(water, "WhisperingRiver_South", Vector3.new(26, 2, 128), CFrame.new(75, 0.15, 105) * CFrame.Angles(0, math.rad(90), 0), blue, Enum.Material.Glass, Enum.PartType.Block, 0.2, false)
 -- Simple bridge across the river route.
 part(paths, "RiverBridge", Vector3.new(48, 2, 18), CFrame.new(70, 3, 38), wood, Enum.Material.WoodPlanks)
 
@@ -146,6 +146,75 @@ idleArea.Name = "GreenMeadow"
 idleArea.Parent = idleRoot
 part(idleArea, "IdleFishingSpot", Vector3.new(8, 1, 8), CFrame.new(35, 2, -55), cream, Enum.Material.WoodPlanks)
 
+-- Decorative pass: clustered trees, shrubs, stones, benches, and warm path lights.
+local nature = folder("NatureDecor")
+for i, tree in ipairs({
+    {Vector3.new(-225, 0, -185), 1.0}, {Vector3.new(220, 0, -195), 1.1},
+    {Vector3.new(-225, 0, 15), 0.85}, {Vector3.new(225, 0, 25), 1.0},
+    {Vector3.new(-220, 0, 205), 1.15}, {Vector3.new(220, 0, 205), 0.9},
+    {Vector3.new(-95, 0, -205), 0.8}, {Vector3.new(115, 0, -210), 0.9},
+}) do
+    local scale = tree[2]
+    local x, z = tree[1].X, tree[1].Z
+    part(nature, "MeadowTreeTrunk"..i, Vector3.new(5, 19, 5) * scale, CFrame.new(x, 9.5 * scale, z), wood, Enum.Material.Wood, Enum.PartType.Cylinder)
+    part(nature, "MeadowTreeCanopy"..i, Vector3.new(22, 19, 22) * scale, CFrame.new(x, 23 * scale, z), darkGreen, Enum.Material.Grass, Enum.PartType.Ball)
+    part(nature, "MeadowTreeCanopyLight"..i, Vector3.new(13, 12, 13) * scale, CFrame.new(x + 4 * scale, 27 * scale, z - 3 * scale), lightGreen, Enum.Material.Grass, Enum.PartType.Ball)
+end
+for i = 1, 22 do
+    local x = math.random(-235, 235)
+    local z = math.random(-225, 225)
+    if math.abs(x) > 105 and not (z > 0 and z < 65 and math.abs(x) < 190) then
+        part(nature, "MeadowShrub"..i, Vector3.new(7, 4, 7), CFrame.new(x, 2, z), i % 2 == 0 and darkGreen or lightGreen, Enum.Material.Grass, Enum.PartType.Ball, 0, false)
+    end
+end
+for i, pos in ipairs({
+    Vector3.new(-60, 2, -30), Vector3.new(105, 2, -95), Vector3.new(-105, 2, 65),
+    Vector3.new(105, 2, 90), Vector3.new(-35, 2, 175), Vector3.new(190, 2, -75),
+}) do
+    part(nature, "MeadowStone"..i, Vector3.new(9, 5, 7), CFrame.new(pos), stone, Enum.Material.Slate, Enum.PartType.Ball)
+end
+
+local villageProps = folder("VillageProps")
+for i, pos in ipairs({Vector3.new(-22, 3, -10), Vector3.new(22, 3, -10), Vector3.new(-22, 3, 59), Vector3.new(22, 3, 59)}) do
+    part(villageProps, "MarketStallPostA"..i, Vector3.new(1.2, 8, 1.2), CFrame.new(pos + Vector3.new(-4, 4, 0)), wood, Enum.Material.Wood)
+    part(villageProps, "MarketStallPostB"..i, Vector3.new(1.2, 8, 1.2), CFrame.new(pos + Vector3.new(4, 4, 0)), wood, Enum.Material.Wood)
+    part(villageProps, "MarketStallCanopy"..i, Vector3.new(11, 1.2, 8), CFrame.new(pos + Vector3.new(0, 8.5, 0)), i % 2 == 0 and Color3.fromRGB(180, 100, 76) or Color3.fromRGB(224, 190, 112), Enum.Material.Fabric)
+end
+
+local lights = folder("PathLanterns")
+for i, pos in ipairs({
+    Vector3.new(-12, 0, -35), Vector3.new(-12, 0, 5), Vector3.new(-12, 0, 65),
+    Vector3.new(12, 0, -35), Vector3.new(12, 0, 5), Vector3.new(12, 0, 65),
+    Vector3.new(-80, 0, 18), Vector3.new(80, 0, 18),
+}) do
+    part(lights, "LanternPost"..i, Vector3.new(1.2, 9, 1.2), CFrame.new(pos + Vector3.new(0, 4.5, 0)), wood, Enum.Material.Wood)
+    local lamp = part(lights, "LanternGlow"..i, Vector3.new(2.2, 2.2, 2.2), CFrame.new(pos + Vector3.new(0, 9.2, 0)), Color3.fromRGB(255, 218, 139), Enum.Material.Neon, Enum.PartType.Ball, 0, false)
+    local light = Instance.new("PointLight")
+    light.Color = Color3.fromRGB(255, 210, 140)
+    light.Brightness = 0.7
+    light.Range = 15
+    light.Parent = lamp
+end
+
+local seating = folder("RestingSpots")
+for i, pos in ipairs({Vector3.new(-48, 2, -48), Vector3.new(100, 2, -48), Vector3.new(-110, 2, 140), Vector3.new(105, 2, 145)}) do
+    part(seating, "BenchSeat"..i, Vector3.new(12, 1.2, 3), CFrame.new(pos), wood, Enum.Material.WoodPlanks)
+    part(seating, "BenchBack"..i, Vector3.new(12, 4, 1), CFrame.new(pos + Vector3.new(0, 2.2, 1)), wood, Enum.Material.WoodPlanks)
+end
+
+-- Small magical accents around the Great Meadow Tree; static and low-cost.
+local magic = folder("TreeGlimmers")
+for i = 1, 10 do
+    local angle = math.rad(i * 36)
+    local pos = Vector3.new(math.cos(angle) * 13, 16 + (i % 3) * 5, 80 + math.sin(angle) * 13)
+    local mote = part(magic, "Glimmer"..i, Vector3.new(0.8, 0.8, 0.8), CFrame.new(pos), Color3.fromRGB(190, 255, 160), Enum.Material.Neon, Enum.PartType.Ball, 0.12, false)
+    local glow = Instance.new("PointLight")
+    glow.Color = Color3.fromRGB(170, 255, 145)
+    glow.Brightness = 0.35
+    glow.Range = 7
+    glow.Parent = mote
+end
+
 local spawn = Instance.new("SpawnLocation")
 spawn.Name = "MeadowPlayerSpawn"
 spawn.Size = Vector3.new(10, 1, 10)
@@ -154,4 +223,4 @@ spawn.Anchored = true
 spawn.Neutral = true
 spawn.Parent = root
 
-print("[MeadowBuilder] Enchanted Meadow blockout created. Review scale, water, paths, and gameplay zones in Studio before acceptance.")
+print("[MeadowBuilder] Enchanted Meadow greybox and decorative pass created. Review scale, water, paths, collisions, and gameplay zones in Studio before acceptance.")
