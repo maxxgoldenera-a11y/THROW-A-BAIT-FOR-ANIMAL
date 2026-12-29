@@ -108,3 +108,10 @@ The short reserved-animal attraction reaction must not restore a captured pivot 
 - Bait and rod inventories accept only IDs present in their shared databases; equipped items must be owned.
 - Collection records are structurally validated and capped by the configured collection capacity. Discovery flags are restricted to known species and reconciled with owned records.
 - A profile declaring a newer DataVersion is rejected to prevent an older server from downgrading and overwriting it. Schema changes still require deliberate migration code.
+
+
+## Profile revision and save consistency
+
+`DataService` maintains a per-player mutation revision and last successfully saved revision. Services must call `DataService:MarkDirty(player)` immediately after each successful mutation to persistent profile data. `Save` snapshots the current profile and revision, writes through `UpdateAsync`, and makes up to three bounded passes if the revision changes while the DataStore request is in flight. It only reports a fully saved result when the saved revision equals the current revision. `Release` retains its retry behavior and only clears the in-memory session after a fully saved result. Any future service that mutates profile fields must participate in this dirty-marking contract.
+
+This mechanism handles in-server mutations racing with an autosave; it does not provide cross-server ownership or prevent two servers from writing the same profile. Cross-server session locking remains a separate required persistence task.
