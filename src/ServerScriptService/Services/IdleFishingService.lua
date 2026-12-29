@@ -27,7 +27,9 @@ local function findNearbySpot(root)
     if not areaFolder then return nil end
     local closest, closestDistance
     for _, item in ipairs(areaFolder:GetDescendants()) do
-        if item:IsA("BasePart") then
+        -- Only explicitly named spot parts are valid; decorative BaseParts must not
+        -- accidentally become unattended fishing stations.
+        if item:IsA("BasePart") and item.Name == "IdleFishingSpot" then
             local distance = (root.Position - item.Position).Magnitude
             if distance <= GameConfig.IdleFishing.MaximumDistanceFromSpot
                 and (not closestDistance or distance < closestDistance) then
@@ -151,6 +153,7 @@ local function awardCycle(player, session)
         Type = "CycleResult",
         Animal = record.DisplayName,
         Rarity = record.Rarity,
+        Mutation = record.Mutation,
         Cash = cash,
         EXP = exp,
         PlayerLevel = data.PlayerLevel,
