@@ -1,7 +1,7 @@
 # Test Plan and Audit Checklist
 
 ## Current foundation
-- [x] GitHub Actions Rojo build completes and produces the `.rbxlx` artifact.
+- [x] GitHub Actions Rojo build completes and produces the `.rbxlx` artifact, including Sanctuary, Idle Fishing, and mutation modules.
 - [ ] Live Rojo plugin sync inside Roblox Studio completes without missing paths.
 - [ ] All ModuleScripts require successfully.
 - [ ] New player receives exactly one default profile.
