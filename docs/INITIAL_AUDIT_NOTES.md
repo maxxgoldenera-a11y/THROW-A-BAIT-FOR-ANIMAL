@@ -67,3 +67,8 @@ The profile save path now tracks an in-memory revision per player. Successful pr
 ## Disconnect retry hardening
 
 A failed final save or failed lease-removal confirmation now enters a background retry queue. The worker retries `Release` every 15 seconds for disconnected players, so a temporary DataStore outage does not leave a stale local session and lease indefinitely. When the service has detected ownership loss, it clears the old local copy without writing, avoiding interference with the new owner. This remains source-reviewed only; test outage recovery, repeated throttling, and shutdown interaction in Studio.
+
+
+## Wildlife lifecycle audit update
+
+Static review found a lifecycle edge case in `wanderAnimal`: when attraction ended during an animal's idle wait, `EndAttraction` could request a new wander loop while the old loop still held `activeWanderLoops[animal]`. The request was ignored, and the old loop could then exit without restarting, leaving the animal idle indefinitely. The loop now releases its guard first and defers a restart only if the model still exists, is not reserved, and has no active attraction token. A regression test was added. This is source-level correction only; verify timing in Studio.
