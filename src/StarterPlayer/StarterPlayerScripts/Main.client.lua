@@ -263,7 +263,6 @@ local attractionVisualGeneration = 0
 local cinematicCameraActive = false
 local cameraReturnGeneration = 0
 local currentBaitPosition = nil
-local captureVisuals = {}
 
 local rarityColors = {
     Common = Color3.fromRGB(210, 218, 205),
@@ -434,7 +433,6 @@ local function playCaptureOrb(animal)
     orb.CanQuery = false
     orb.Position = position + Vector3.new(0, 1.5, 0)
     orb.Parent = workspace
-    table.insert(captureVisuals, orb)
 
     local light = Instance.new("PointLight")
     light.Color = color
@@ -457,7 +455,6 @@ local function playCaptureOrb(animal)
     icon.TextStrokeTransparency = 0.25
     icon.Parent = billboard
 
-    local startSize = orb.Size
     local rise = TweenService:Create(orb,
         TweenInfo.new(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
         {Position = position + Vector3.new(0, 4, 0), Size = Vector3.new(3.2, 3.2, 3.2)})
