@@ -405,7 +405,7 @@ function DataService:StartAutosave()
             task.wait(SESSION_HEARTBEAT_SECONDS)
             for player in pairs(sessions) do
                 local owner = lockOwners[player]
-                if owner and not lostSessions[player] then
+                if owner and not lostSessions[player] and not releasing[player] then
                     task.spawn(function()
                         local success, result = pcall(function()
                             return store:UpdateAsync("Player_" .. player.UserId, function(current)
