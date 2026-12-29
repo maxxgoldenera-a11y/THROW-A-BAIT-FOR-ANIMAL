@@ -43,6 +43,7 @@ local function sendSnapshot(player, message)
             DisplayName = record.DisplayName,
             Rarity = record.Rarity,
             SizeMultiplier = record.SizeMultiplier,
+            Mutation = record.Mutation or "Normal",
         })
     end
     ReplicatedStorage.Remotes.SanctuaryUpdated:FireClient(player, {
