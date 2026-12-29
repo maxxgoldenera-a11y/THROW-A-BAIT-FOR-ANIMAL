@@ -5,6 +5,7 @@ local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local BaitDatabase = require(ReplicatedStorage.Shared.BaitDatabase)
 local RodDatabase = require(ReplicatedStorage.Shared.RodDatabase)
 local AnimalDatabase = require(ReplicatedStorage.Shared.AnimalDatabase)
+local MutationDatabase = require(ReplicatedStorage.Shared.MutationDatabase)
 local store = DataStoreService:GetDataStore(GameConfig.DataStoreName)
 
 local DataService = {}
@@ -108,12 +109,16 @@ local function sanitizeAnimalInventory(source)
             if isFiniteNumber(size) and size >= 0.1 and size <= 10
                 and isFiniteNumber(caughtAt) and caughtAt >= 0 then
                 seenIds[record.InstanceId] = true
+                local mutationId = type(record.Mutation) == "string" and MutationDatabase[record.Mutation] and record.Mutation or "Normal"
+                local mutation = MutationDatabase[mutationId]
                 table.insert(inventory, {
                     InstanceId = record.InstanceId,
                     AnimalId = record.AnimalId,
                     DisplayName = animal.DisplayName,
                     Rarity = animal.Rarity,
                     SizeMultiplier = size,
+                    Mutation = mutationId,
+                    MutationMultiplier = mutation.IncomeMultiplier,
                     BaseValue = math.floor(animal.BaseValue),
                     CaughtAt = math.floor(caughtAt),
                 })
