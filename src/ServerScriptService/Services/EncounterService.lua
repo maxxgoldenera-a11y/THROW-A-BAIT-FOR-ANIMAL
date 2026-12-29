@@ -69,6 +69,7 @@ local function finishCatch(player, session)
 
     local reward = math.max(1, math.floor(session.Animal.BaseValue * 0.25))
     data.Cash += reward
+    DataService:MarkDirty(player)
     local stats = player:FindFirstChild("leaderstats")
     local cash = stats and stats:FindFirstChild("Cash")
     if cash then cash.Value = data.Cash end
