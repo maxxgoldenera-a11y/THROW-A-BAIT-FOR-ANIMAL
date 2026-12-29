@@ -56,3 +56,11 @@ The catch sequence should be an original skill challenge inspired by the broad i
 
 ## Features still awaiting implementation
 Attraction AI, catch battle, inventory capacity/equipment flows, animal income/sanctuary, mutations, evolution, Apex/Massive encounters, quests, events, social systems, UI, and world construction.
+
+## Designated throwing and landing zones
+- Players may only throw while standing on an authored ThrowingPlatform for the current area.
+- Each area has a designated LandingSurface. A throw is valid only when the server raycast hits that surface; arbitrary terrain, walls, water, and off-map positions are not valid landing targets.
+- Landing is not a fixed point. The player's aim selects a point on the permitted surface, while server-calculated Throw Power and charge determine the maximum reachable distance.
+- Higher Throw Power expands the reachable portion of the landing surface. It must not teleport bait to a fixed far point or increase Luck without a correspondingly longer measured throw.
+- Luck uses the measured distance from the server's throw origin to the confirmed landing position, plus equipped bait and rod modifiers.
+- Every area will need its own authored ThrowingPlatform and LandingSurface; the server must fail closed when these map parts are missing.
