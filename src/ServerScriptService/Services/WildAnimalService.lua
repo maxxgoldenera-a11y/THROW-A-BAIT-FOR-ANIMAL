@@ -171,11 +171,23 @@ local function chooseSpawnAnimal()
     return candidates[#candidates]
 end
 
-local function randomPosition(zone)
+local function getPreferredHabitat(animalId)
+    if animalId == "Rabbit" or animalId == "Chicken" or animalId == "Squirrel"
+        or animalId == "Hedgehog" or animalId == "Deer" or animalId == "VerdantStag" then
+        return "FlowerHills"
+    end
+    return "MeadowEdge"
+end
+
+local function randomPosition(zone, animalId)
     local halfX = math.max(2, zone.Size.X * 0.5 - 2)
     local halfZ = math.max(2, zone.Size.Z * 0.5 - 2)
+    local habitat = getPreferredHabitat(animalId)
+    local localX = habitat == "FlowerHills"
+        and -math.random() * math.max(2, halfX - 2)
+        or math.random() * math.max(2, halfX - 2)
     local localPosition = Vector3.new(
-        (math.random() * 2 - 1) * halfX,
+        localX,
         zone.Size.Y * 0.5 + GameConfig.Wildlife.SpawnHeight,
         (math.random() * 2 - 1) * halfZ
     )
@@ -365,11 +377,11 @@ local function buildAnimalModel(candidate, folder, zone)
     model:SetAttribute("Reserved", false)
     model:SetAttribute("AnimationState", "Idle")
     model:SetAttribute("ActivityState", "Exploring")
-    model:SetAttribute("HabitatZone", "Unassigned")
+    model:SetAttribute("HabitatZone", getPreferredHabitat(animalId))
     local movementProfile = animalMovementProfiles[animalId]
     model:SetAttribute("MovementPersonality", movementProfile and movementProfile.Personality or "Balanced")
     model.Parent = folder
-    model:PivotTo(CFrame.new(randomPosition(zone)))
+    model:PivotTo(CFrame.new(randomPosition(zone, animalId)))
     return model
 end
 
@@ -442,11 +454,17 @@ local function wanderAnimal(animal, zone)
             animal:PivotTo(base)
 
             local localPosition = zone.CFrame:PointToObjectSpace(animal:GetPivot().Position)
+            local habitatMinX, habitatMaxX = -zone.Size.X * 0.5 + 2, zone.Size.X * 0.5 - 2
+            if animal:GetAttribute("HabitatZone") == "FlowerHills" then
+                habitatMaxX = -2
+            else
+                habitatMinX = 2
+            end
             local targetLocal = Vector3.new(
                 math.clamp(localPosition.X + (math.random() * 2 - 1) * behavior.WanderRadius,
-                    -zone.Size.X * 0.5 + 2, zone.Size.X * 0.5 - 2),
+                    habitatMinX, habitatMaxX),
                 localPosition.Y,
-                math.clamp(localPosition.Z + (math.random() * 2 - 1) * profile.WanderRadius,
+                math.clamp(localPosition.Z + (math.random() * 2 - 1) * behavior.WanderRadius,
                     -zone.Size.Z * 0.5 + 2, zone.Size.Z * 0.5 - 2)
             )
             local target = zone.CFrame:PointToWorldSpace(targetLocal)
