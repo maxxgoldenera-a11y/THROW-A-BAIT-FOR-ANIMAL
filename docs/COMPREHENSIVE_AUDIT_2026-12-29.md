@@ -30,6 +30,7 @@ This audit is based on repository source and documentation. It does not claim Ro
 3. Added `AreaDatabase.lua` with 20 area IDs, four Realm groupings, approved names, starter-region subzones, known Nature Realm adjacency, and the target roster contract.
 4. Added `AreaId = "EnchantedMeadow"` to the 12 starter animal records, preserving the existing `Area = "GreenMeadow"` field for compatibility. Added a separate canonical `StartingAreaId` while retaining the legacy Workspace folder name.
 5. Fixed a critical undefined `rarityWeights` reference in nearby wildlife encounter selection. It could leave the candidate total at zero and prevent a nearby animal from being reserved. The selector now reads centralized rarity metadata and normalizes tier weight across the nearby candidates.
+6. Clamped active-catch and Idle Fishing Cash rewards to the profile Cash ceiling, and made the displayed reward equal the amount actually credited.
 
 ## World and roster contract
 
@@ -46,7 +47,7 @@ This audit is based on repository source and documentation. It does not claim Ro
 - The current rarity weights sum to 1,000 for the six currently enabled tiers. Spawn selection, Idle Fishing selection, and nearby encounter selection now preserve tier-level weights independent of species count.
 - Green Meadow rarity weights are prototype values, not final global values.
 - Idle Fishing only rolls configured Common, Uncommon, and Rare tiers and uses reduced rewards. It must not roll Epic, Legendary, Mythical, Secret, or Apex.
-- Sanctuary income is capped by the configured offline duration. Its rate, mutation multipliers, active-vs-idle throughput, and long-term Cash inflation still require simulation with the complete roster.
+- Active catch, Idle Fishing, and Sanctuary now clamp Cash to the profile ceiling. Sanctuary income is capped by the configured offline duration. Its rate, mutation multipliers, active-vs-idle throughput, and long-term Cash inflation still require simulation with the complete roster.
 - Catch EXP, income, size, mutation, bait, rod, training, and area unlock curves must be evaluated together. Do not finalize values from the starter area alone.
 - Existing size and mutation rolls are independent of species rarity. Mutation affects Sanctuary income; it does not change the original species or rarity.
 - The current data does not yet provide a complete per-area encounter pool, so the full-world balance cannot be validated.
