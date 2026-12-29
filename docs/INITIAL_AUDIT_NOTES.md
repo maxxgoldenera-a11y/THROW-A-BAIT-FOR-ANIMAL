@@ -12,9 +12,9 @@
 - Autosave runs every 60 seconds.
 - Save calls use protected DataStore operations, cloned snapshots, and revision-aware bounded follow-up passes.
 - Player release waits for an in-flight save and retries up to three times.
-- A failed release save retains the in-memory session instead of immediately discarding it.
+- A failed release save retains the in-memory session instead of immediately discarding it; a background worker retries the final save and lease removal every 15 seconds while the player is disconnected.
 - Duplicate release calls wait for the active release operation.
-- Session ownership is checked on every save; a 30-second heartbeat refreshes a 120-second lease, and release removes the lease only after a successful save.
+- Session ownership is checked on every save; a 30-second heartbeat refreshes a 120-second lease, and release removes the lease only after a successful save. If ownership is confirmed lost, the old server discards its local session without attempting another write.
 - Bootstrap handles players already connected when it starts and runs release saves during shutdown.
 
 ## Profile validation added in this pass
@@ -62,3 +62,8 @@ This source foundation is not production-ready until session lease behavior, sch
 The profile save path now tracks an in-memory revision per player. Successful profile mutations call `DataService:MarkDirty(player)`. A save captures both a data snapshot and its revision; if the profile changes while `UpdateAsync` is yielding, the save performs up to two additional bounded passes and reports success only when the saved revision matches the current revision. Release retries remain in place, and an unsaved session is retained in memory after failed release saves. This reduces the window where mutations made during an autosave could be omitted from that snapshot.
 
 **Remaining persistence risks:** the atomic lease and ownership checks are implemented in source but not Studio-tested. DataStore outages, heartbeat throttling, abrupt server termination, and the bounded save retry window can still affect progress. The dirty-tracking contract must be maintained whenever new persistent fields or services are added. Live two-server testing remains mandatory.
+
+
+## Disconnect retry hardening
+
+A failed final save or failed lease-removal confirmation now enters a background retry queue. The worker retries `Release` every 15 seconds for disconnected players, so a temporary DataStore outage does not leave a stale local session and lease indefinitely. When the service has detected ownership loss, it clears the old local copy without writing, avoiding interference with the new owner. This remains source-reviewed only; test outage recovery, repeated throttling, and shutdown interaction in Studio.
