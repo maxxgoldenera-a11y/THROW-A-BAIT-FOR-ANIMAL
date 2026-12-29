@@ -141,6 +141,11 @@ local function reconcile(data)
     sanitized.RodInventory = sanitizeRodInventory(data.RodInventory)
     sanitized.AnimalInventory = sanitizeAnimalInventory(data.AnimalInventory)
     sanitized.DiscoveredAnimals = sanitizeDiscoveredAnimals(data.DiscoveredAnimals)
+    for _, record in ipairs(sanitized.AnimalInventory) do
+        if AnimalDatabase[record.AnimalId] then
+            sanitized.DiscoveredAnimals[record.AnimalId] = true
+        end
+    end
 
     if type(data.EquippedBait) == "string"
         and BaitDatabase[data.EquippedBait]
@@ -185,6 +190,14 @@ function DataService:Load(player)
     end
 
     if not player.Parent then return nil end
+
+    if type(result) == "table"
+        and isFiniteNumber(result.Version)
+        and result.Version > GameConfig.DataVersion then
+        warn("[DataService] Profile version is newer than this server for", player.UserId)
+        player:Kick("Your saved data requires a newer game version. Please update and rejoin.")
+        return nil
+    end
 
     local data = reconcile(result)
     sessions[player] = data
