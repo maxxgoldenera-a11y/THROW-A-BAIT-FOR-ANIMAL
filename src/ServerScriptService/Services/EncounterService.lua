@@ -57,6 +57,29 @@ local function clearSession(player, caught)
     active[player] = nil
 end
 
+local function playerEXPRequired(level)
+    local progression = GameConfig.PlayerProgression
+    return progression.BaseEXPToNextLevel + level * progression.EXPPerLevel
+        + level * level * progression.EXPPerLevelSquared
+end
+
+local function awardPlayerEXP(data, rarity)
+    local progression = GameConfig.PlayerProgression
+    if data.PlayerLevel >= progression.MaximumLevel then return 0, false end
+    local gained = progression.CatchEXP[rarity] or progression.CatchEXP.Common
+    data.PlayerEXP += gained
+    local levelledUp = false
+    while data.PlayerLevel < progression.MaximumLevel do
+        local required = playerEXPRequired(data.PlayerLevel)
+        if data.PlayerEXP < required then break end
+        data.PlayerEXP -= required
+        data.PlayerLevel += 1
+        levelledUp = true
+    end
+    if data.PlayerLevel >= progression.MaximumLevel then data.PlayerEXP = 0 end
+    return gained, levelledUp
+end
+
 local function finishCatch(player, session)
     local data = DataService:Get(player)
     if not data then clearSession(player, false) return end
@@ -69,12 +92,21 @@ local function finishCatch(player, session)
 
     local reward = math.max(1, math.floor(session.Animal.BaseValue * 0.25))
     data.Cash += reward
+    local playerEXP, levelledUp = awardPlayerEXP(data, session.Animal.Rarity)
     DataService:MarkDirty(player)
     local stats = player:FindFirstChild("leaderstats")
     local cash = stats and stats:FindFirstChild("Cash")
+    local level = stats and stats:FindFirstChild("Level")
+    local playerExpValue = stats and stats:FindFirstChild("PlayerEXP")
     if cash then cash.Value = data.Cash end
+    if level then level.Value = data.PlayerLevel end
+    if playerExpValue then playerExpValue.Value = data.PlayerEXP end
 
-    send(player, {Type = "Caught", Animal = record, Reward = reward})
+    send(player, {
+        Type = "Caught", Animal = record, Reward = reward,
+        PlayerEXP = playerEXP, PlayerLevel = data.PlayerLevel,
+        PlayerEXPProgress = data.PlayerEXP, LevelledUp = levelledUp,
+    })
     local inventoryUpdated = ReplicatedStorage.Remotes:FindFirstChild("InventoryUpdated")
     local snapshot = AnimalCollectionService:GetSnapshot(player)
     if inventoryUpdated and snapshot then inventoryUpdated:FireClient(player, {Type = "Snapshot", Data = snapshot}) end
