@@ -84,7 +84,7 @@ The source tree is intended for Rojo. Roblox Studio is required for actual insta
 
 
 ## Wildlife approach behavior
-- When bait lands, eligible unreserved wildlife inside its server-calculated radius receives a per-encounter attraction token and a lime highlight.
+- When bait lands, eligible unreserved wildlife inside its server-calculated radius receives a per-encounter attraction token and a rarity-colored highlight (gray, green, blue, purple, gold, or pink across the six rarity tiers).
 - Tagged wildlife pauses its wander loop and approaches a destination clamped to the configured spawn-zone bounds.
 - Candidate selection only considers animals tagged by that encounter token, preventing another player's attraction from reserving the same animal.
 - Ending the encounter cancels approach tweens, restores tagged animals to their saved pivots, removes highlights, and allows wandering to resume.
