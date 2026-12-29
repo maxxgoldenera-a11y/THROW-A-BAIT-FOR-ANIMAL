@@ -125,14 +125,16 @@ SanctuaryUpdated.OnClientEvent:Connect(function(data)
     clearRows()
     local order = 1
     for _, animal in ipairs(data.PlacedAnimals or {}) do
-        makeRow("REMOVE  •  " .. animal.DisplayName .. "  (" .. animal.Rarity .. ")", function()
+        local mutationText = animal.Mutation and animal.Mutation ~= "Normal" and ("  •  " .. animal.Mutation) or ""
+        makeRow("REMOVE  •  " .. animal.DisplayName .. "  (" .. animal.Rarity .. mutationText .. ")", function()
             RequestRemove:FireServer(animal.InstanceId)
         end, order)
         order += 1
     end
     for _, animal in ipairs(data.Inventory or {}) do
         if # (data.PlacedAnimals or {}) < (data.Capacity or 0) then
-            makeRow("PLACE  •  " .. animal.DisplayName .. "  (" .. animal.Rarity .. ")", function()
+            local mutationText = animal.Mutation and animal.Mutation ~= "Normal" and ("  •  " .. animal.Mutation) or ""
+            makeRow("PLACE  •  " .. animal.DisplayName .. "  (" .. animal.Rarity .. mutationText .. ")", function()
                 RequestPlace:FireServer(animal.InstanceId)
             end, order)
             order += 1
