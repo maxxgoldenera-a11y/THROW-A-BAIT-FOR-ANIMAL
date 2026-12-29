@@ -9,7 +9,7 @@ Status reflects the current source tree. **Implemented in source** does not mean
 | 3 | Attraction AI, animal approach, catch battle, discovery reveal | Initial server-side encounter lifecycle, wildlife spawning, attraction movement, catch battle, and discovery flow implemented in source; Studio tests pending |
 | 4 | Animal inventory, Index, random size, mutations, income | Inventory, Index snapshot, independent size rolls, and basic catch Cash reward implemented; mutations and passive income not implemented |
 | 5 | Training depth, levels, mastery, equipment unlocks | Basic server-validated training and equipment progression present; mastery system not implemented |
-| 6 | 15 universal baits, shop, prices, unlock progression | Initial shop/equip flow and 8 universal bait definitions present; remaining bait content and unlock progression pending |
+| 6 | 15 universal baits, shop, prices, unlock progression | All 15 universal bait definitions and initial server-validated shop/equip flow implemented; unlock progression and economy balancing still pending |
 | 7 | 20 fantasy areas, exploration, secrets | Area concepts listed; world construction and exploration not implemented |
 | 8 | Evolution, Massive, Apex, Sanctuary, Trophy Room | Design targets only; systems not implemented |
 | 9 | Events, quests, group play, leaderboards, safe trading | Not implemented; trading remains deferred until anti-duplication and exploit safeguards are tested |
