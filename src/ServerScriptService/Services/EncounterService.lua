@@ -45,6 +45,10 @@ end
 
 local function clearSession(player, caught)
     local session = active[player]
+    if session and session.DiedConnection then
+        session.DiedConnection:Disconnect()
+        session.DiedConnection = nil
+    end
     if session and session.AttractionToken then
         WildAnimalService:EndAttraction(session.AttractionToken)
     end
@@ -141,6 +145,16 @@ function EncounterService:StartEncounter(player, landingPosition, luck, baitId)
         AttractionToken = HttpService:GenerateGUID(false),
     }
     active[player] = session
+    local character = player.Character
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    if humanoid then
+        session.DiedConnection = humanoid.Died:Connect(function()
+            if active[player] == session then
+                send(player, {Type = "Escaped", Message = "Your encounter ended because your character was defeated."})
+                clearSession(player, false)
+            end
+        end)
+    end
     WildAnimalService:BeginAttraction(
         landingPosition, attractionRadius, session.AttractionToken, (GameConfig.StartingAreaId or GameConfig.StartingArea)
     )
@@ -226,6 +240,13 @@ function EncounterService:Start()
     requestCatchAction.OnServerEvent:Connect(function(player, indicatorPosition)
         local session = active[player]
         if not session or session.State ~= "Battle" then return end
+        local character = player.Character
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+        if not humanoid or humanoid.Health <= 0 then
+            send(player, {Type = "Escaped", Message = "Your encounter ended because your character is no longer active."})
+            clearSession(player, false)
+            return
+        end
         if typeof(indicatorPosition) ~= "number"
             or indicatorPosition ~= indicatorPosition
             or math.abs(indicatorPosition) == math.huge
