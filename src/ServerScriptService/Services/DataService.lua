@@ -2,6 +2,9 @@ local DataStoreService = game:GetService("DataStoreService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
+local BaitDatabase = require(ReplicatedStorage.Shared.BaitDatabase)
+local RodDatabase = require(ReplicatedStorage.Shared.RodDatabase)
+local AnimalDatabase = require(ReplicatedStorage.Shared.AnimalDatabase)
 local store = DataStoreService:GetDataStore(GameConfig.DataStoreName)
 
 local DataService = {}
@@ -10,6 +13,9 @@ local saving = {}
 local loading = {}
 local releasing = {}
 
+local MAX_STAT_VALUE = 2000000000
+local MAX_THROW_POWER = 100000
+local MAX_ANIMAL_RECORDS = GameConfig.Collection.MaxAnimals
 local DEFAULT_DATA = {
     Version = GameConfig.DataVersion,
     Cash = GameConfig.StartingCash,
@@ -30,28 +36,126 @@ local function clone(value)
     return copy
 end
 
-local function reconcile(data)
-    if type(data) ~= "table" then data = {} end
-    for key, defaultValue in pairs(DEFAULT_DATA) do
-        if data[key] == nil then
-            data[key] = clone(defaultValue)
-        elseif type(defaultValue) == "table" and type(data[key]) ~= "table" then
-            data[key] = clone(defaultValue)
+local function isFiniteNumber(value)
+    return type(value) == "number"
+        and value == value
+        and value > -math.huge
+        and value < math.huge
+end
+
+local function safeInteger(value, fallback, minimum, maximum)
+    if not isFiniteNumber(value) then return fallback end
+    return math.clamp(math.floor(value), minimum, maximum)
+end
+
+local function sanitizeBaitInventory(source)
+    local inventory = { BasicBerry = 1 }
+    if type(source) ~= "table" then return inventory end
+
+    for itemId, count in pairs(source) do
+        if type(itemId) == "string" and BaitDatabase[itemId] then
+            local owned = safeInteger(count, 0, 0, 1)
+            if owned > 0 then inventory[itemId] = owned end
         end
     end
+    return inventory
+end
 
-    for key, defaultValue in pairs(DEFAULT_DATA) do
-        if type(defaultValue) == "table" then
-            for nestedKey, nestedValue in pairs(defaultValue) do
-                if data[key][nestedKey] == nil then
-                    data[key][nestedKey] = clone(nestedValue)
-                end
+local function sanitizeRodInventory(source)
+    local inventory = { WoodenRod = true }
+    if type(source) ~= "table" then return inventory end
+
+    for itemId, owned in pairs(source) do
+        if type(itemId) == "string" and RodDatabase[itemId] and owned == true then
+            inventory[itemId] = true
+        end
+    end
+    return inventory
+end
+
+local function sanitizeAnimalInventory(source)
+    local inventory = {}
+    local seenIds = {}
+    if type(source) ~= "table" then return inventory end
+
+    for _, record in ipairs(source) do
+        if #inventory >= MAX_ANIMAL_RECORDS then break end
+        if type(record) == "table"
+            and type(record.InstanceId) == "string"
+            and #record.InstanceId > 0
+            and #record.InstanceId <= 80
+            and not seenIds[record.InstanceId]
+            and type(record.AnimalId) == "string"
+            and #record.AnimalId > 0
+            and #record.AnimalId <= 64
+            and type(record.DisplayName) == "string"
+            and #record.DisplayName > 0
+            and #record.DisplayName <= 80
+            and type(record.Rarity) == "string"
+            and GameConfig.Rarities[record.Rarity] ~= nil then
+            local size = record.SizeMultiplier
+            local baseValue = record.BaseValue
+            local caughtAt = record.CaughtAt
+
+            if isFiniteNumber(size) and size >= 0.1 and size <= 10
+                and isFiniteNumber(baseValue) and baseValue >= 0 and baseValue <= MAX_STAT_VALUE
+                and isFiniteNumber(caughtAt) and caughtAt >= 0 then
+                seenIds[record.InstanceId] = true
+                table.insert(inventory, {
+                    InstanceId = record.InstanceId,
+                    AnimalId = record.AnimalId,
+                    DisplayName = record.DisplayName,
+                    Rarity = record.Rarity,
+                    SizeMultiplier = size,
+                    BaseValue = math.floor(baseValue),
+                    CaughtAt = math.floor(caughtAt),
+                })
             end
         end
     end
+    return inventory
+end
 
-    data.Version = GameConfig.DataVersion
-    return data
+local function sanitizeDiscoveredAnimals(source)
+    local discovered = {}
+    if type(source) ~= "table" then return discovered end
+
+    for animalId, isDiscovered in pairs(source) do
+        if type(animalId) == "string"
+            and AnimalDatabase[animalId] ~= nil
+            and isDiscovered == true then
+            discovered[animalId] = true
+        end
+    end
+    return discovered
+end
+
+local function reconcile(data)
+    if type(data) ~= "table" then data = {} end
+
+    local sanitized = clone(DEFAULT_DATA)
+    sanitized.Cash = safeInteger(data.Cash, DEFAULT_DATA.Cash, 0, MAX_STAT_VALUE)
+    sanitized.EXP = safeInteger(data.EXP, DEFAULT_DATA.EXP, 0, MAX_STAT_VALUE)
+    sanitized.ThrowPower = safeInteger(data.ThrowPower, DEFAULT_DATA.ThrowPower, 1, MAX_THROW_POWER)
+    sanitized.BaitInventory = sanitizeBaitInventory(data.BaitInventory)
+    sanitized.RodInventory = sanitizeRodInventory(data.RodInventory)
+    sanitized.AnimalInventory = sanitizeAnimalInventory(data.AnimalInventory)
+    sanitized.DiscoveredAnimals = sanitizeDiscoveredAnimals(data.DiscoveredAnimals)
+
+    if type(data.EquippedBait) == "string"
+        and BaitDatabase[data.EquippedBait]
+        and (sanitized.BaitInventory[data.EquippedBait] or 0) > 0 then
+        sanitized.EquippedBait = data.EquippedBait
+    end
+
+    if type(data.EquippedRod) == "string"
+        and RodDatabase[data.EquippedRod]
+        and sanitized.RodInventory[data.EquippedRod] == true then
+        sanitized.EquippedRod = data.EquippedRod
+    end
+
+    sanitized.Version = GameConfig.DataVersion
+    return sanitized
 end
 
 function DataService:Get(player)
