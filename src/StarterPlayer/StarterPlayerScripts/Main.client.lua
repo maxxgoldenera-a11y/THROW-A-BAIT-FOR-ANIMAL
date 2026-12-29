@@ -89,7 +89,7 @@ corner(top, 14)
 stroke(top)
 
 makeLabel(top, "GameTitle", "THROW A BAIT", UDim2.new(0.48, 0, 1, 0), UDim2.fromOffset(14, 0), 17)
-local statsLabel = makeLabel(top, "Stats", "Cash: --   |   Power: --", UDim2.new(0.48, -8, 1, 0), UDim2.new(0.5, 0, 0, 0), 13, Color3.fromRGB(205, 220, 194))
+local statsLabel = makeLabel(top, "Stats", "Cash: --   |   Lv. --   |   Power: --", UDim2.new(0.48, -8, 1, 0), UDim2.new(0.5, 0, 0, 0), 12, Color3.fromRGB(205, 220, 194))
 statsLabel.TextXAlignment = Enum.TextXAlignment.Right
 
 local inventoryButton = makeButton(gui, "InventoryButton", "COLLECTION", UDim2.fromOffset(124, 42), UDim2.new(1, -136, 0, 78))
@@ -811,7 +811,9 @@ CatchState.OnClientEvent:Connect(function(payload)
         clearAttractionVisuals()
         catchActive = false
         catchPanel.Visible = false
-        statusLabel.Text = string.format("Caught %s! +%d Cash", payload.Animal.DisplayName, payload.Reward or 0)
+        statusLabel.Text = string.format("Caught %s! +%d Cash  •  +%d EXP%s",
+            payload.Animal.DisplayName, payload.Reward or 0, payload.PlayerEXP or 0,
+            payload.LevelledUp and "  •  LEVEL UP!" or "")
         playCaptureOrb(payload.Animal)
         returnToPlayerCamera(2.1)
         currentBaitPosition = nil
@@ -845,7 +847,11 @@ task.spawn(function()
         local stats = player:FindFirstChild("leaderstats")
         local cash = stats and stats:FindFirstChild("Cash")
         local power = stats and stats:FindFirstChild("ThrowPower")
-        statsLabel.Text = string.format("Cash: %s   |   Power: %s", cash and tostring(cash.Value) or "--", power and tostring(power.Value) or "--")
+        local level = stats and stats:FindFirstChild("Level")
+        statsLabel.Text = string.format("Cash: %s   |   Lv. %s   |   Power: %s",
+            cash and tostring(cash.Value) or "--",
+            level and tostring(level.Value) or "--",
+            power and tostring(power.Value) or "--")
         task.wait(1)
     end
 end)
