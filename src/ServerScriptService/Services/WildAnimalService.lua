@@ -71,7 +71,7 @@ end
 local function chooseSpawnAnimal()
     local candidates, totalWeight, countByRarity = {}, 0, {}
     for _, data in pairs(AnimalDatabase) do
-        if (data.AreaId or data.Area) == GameConfig.StartingArea then
+        if (data.AreaId or data.Area) == (GameConfig.StartingAreaId or GameConfig.StartingArea) then
             countByRarity[data.Rarity] = (countByRarity[data.Rarity] or 0) + 1
         end
     end
@@ -79,7 +79,7 @@ local function chooseSpawnAnimal()
     -- Apply each rarity's configured weight once across the tier, then divide
     -- that tier evenly among its species. Roster size cannot distort rarity odds.
     for animalId, data in pairs(AnimalDatabase) do
-        if (data.AreaId or data.Area) == GameConfig.StartingArea then
+        if (data.AreaId or data.Area) == (GameConfig.StartingAreaId or GameConfig.StartingArea) then
             local rarity = GameConfig.Rarities[data.Rarity]
             local tierWeight = rarity and rarity.SpawnWeight or 0
             local speciesCount = countByRarity[data.Rarity] or 0
@@ -288,7 +288,7 @@ local function buildAnimalModel(candidate, folder, zone)
     label.Parent = billboard
 
     model:SetAttribute("AnimalId", animalId)
-    model:SetAttribute("AreaId", candidate.Data.Area)
+    model:SetAttribute("AreaId", candidate.Data.AreaId or candidate.Data.Area)
     model:SetAttribute("Rarity", candidate.Data.Rarity)
     model:SetAttribute("Reserved", false)
     model:SetAttribute("AnimationState", "Idle")
@@ -302,7 +302,7 @@ end
 local function countZoneAnimals(folder)
     local count = 0
     for _, animal in ipairs(folder:GetChildren()) do
-        if animal:IsA("Model") and animal:GetAttribute("AreaId") == GameConfig.StartingArea then
+        if animal:IsA("Model") and animal:GetAttribute("AreaId") == (GameConfig.StartingAreaId or GameConfig.StartingArea) then
             count += 1
         end
     end
@@ -553,7 +553,7 @@ function WildAnimalService:FindAndReserveNearby(landingPosition, radius, areaId,
             and (animal:GetPivot().Position - landingPosition).Magnitude <= radius then
             local animalId = animal:GetAttribute("AnimalId")
             local data = type(animalId) == "string" and AnimalDatabase[animalId]
-            if data and data.Area == areaId then
+            if data and (data.AreaId or data.Area) == areaId then
                 local baseWeight = rarityWeights[data.Rarity] or 0
                 local order = (GameConfig.Rarities[data.Rarity] or {}).Order or 1
                 local weight = baseWeight * (1 + math.max(0, luck or 0) * 0.025 * order)
