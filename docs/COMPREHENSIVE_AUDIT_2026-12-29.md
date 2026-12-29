@@ -70,6 +70,25 @@ Source-level performance review covered the wildlife spawn / movement / attracti
 
 No speculative performance refactor was applied: the current wildlife cap is eight and the reviewed loops are bounded. Actual frame time, memory, network replication, and server heartbeat impact cannot be established from source inspection alone. Required profiling: low-end Android, PC, tablet, 1 / 5 / 10 / 20 players, maximum wildlife, simultaneous throws, simultaneous Idle Fishing, and repeated Sanctuary / collection updates. Capture server script activity, client frame time, memory, instance counts, and network receive / send rates in Roblox Studio.
 
+## End-to-end gameplay integrity audit
+
+The source trace covered Throw request → bait / attraction token → wildlife reservation → catch battle → collection record / rewards → Sanctuary transfer / income claim → Idle Fishing reward → DataService persistence.
+
+- **Throw / encounter start:** the server validates the player profile, inventory capacity, equipped items, throwing platform, and server raycast landing surface. The encounter service creates a per-player session and unique attraction token. The token limits attraction cleanup and candidate selection to the correct encounter.
+- **Attraction / reservation:** only unreserved animals carrying the active token can be selected. A selected animal is marked Reserved before it is returned to the encounter service. Escape, timeout, and player departure release it; a successful catch consumes it. No duplicate reservation path was found in the reviewed single-threaded handlers.
+- **Catch / collection:** battle progress and target tolerance are calculated on the server. The final catch handler and collection insertion do not yield between the inventory-capacity check and insertion, and the session is cleared after the record is created. The generated InstanceId is unique. Cash and Player EXP are applied after insertion and the profile is marked dirty. No replay path was found that can award the same encounter twice in the reviewed handler.
+- **Sanctuary:** placement and removal validate the InstanceId against the correct source list, then move the same record with table.remove / table.insert without yielding. Claim updates LastClaimAt before returning; a repeated claim therefore cannot credit the same elapsed interval twice. Reconciliation removes inventory records whose InstanceIds already exist in the placed list, preventing a persisted duplicate from appearing in both locations.
+- **Idle Fishing:** one session per player, one worker loop per session, bounded cycle count, and validation before each award. Each successful cycle inserts one collection record, then applies capped Cash and EXP and marks the profile dirty. It cannot start while an encounter is active, and active throwing is blocked while Idle Fishing is active.
+- **Persistence:** collection insertion marks dirty; catch, Idle Fishing, Sanctuary movement, and claim mutations also mark dirty. DataService snapshots profile revisions and performs bounded follow-up saves when a mutation occurs during a save.
+
+### Defect fixed
+
+A player could be defeated after an encounter began and still potentially complete the catch battle: the catch-action handler did not re-check the current Humanoid, and encounter sessions had no death cleanup. EncounterService.lua now binds the active encounter to the character's Humanoid.Died event, sends an escape result, and clears / releases the encounter immediately. The catch-action handler also checks that the current character is alive before accepting progress. Session cleanup disconnects the death listener to avoid stale connections.
+
+### Remaining runtime acceptance tests
+
+This is a source-level trace only. Roblox Studio multiplayer tests are still required for simultaneous requests, repeated catch-action replay, death / respawn during attraction and battle, two players attracting overlapping wildlife, disconnect during each state, full inventory during battle, simultaneous Sanctuary place / remove / claim requests, DataStore failure during each mutation, and save / leave overlap. No Studio runtime result is claimed.
+
 ## World and roster contract
 
 **Current roster inconsistency:** the Enchanted Meadow prototype currently contains 12 records while its configured target is 10. The other 19 areas have no authored species yet. This is intentionally reported by the validator rather than silently deleting two existing prototype animals or changing the approved 200-species target. Final per-area allocation needs to be resolved when the full roster is authored.
