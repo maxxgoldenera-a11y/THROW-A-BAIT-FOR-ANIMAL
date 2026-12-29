@@ -260,3 +260,13 @@ These tests require Roblox Studio with API access enabled and DataStore test con
 - [ ] Luck uses the measured server-side landing distance, not requested range or client input.
 - [ ] Missing zone folders/parts fail closed with a clear user-facing message.
 - [ ] Test rotated platform/surface parts and mobile camera aiming in Roblox Studio.
+
+
+## Remote request rate-limit regression
+- [ ] Repeated malformed Training requests are rate-limited before database lookup and do not generate unbounded response traffic.
+- [ ] Repeated unknown Training equipment IDs are rate-limited and do not grant EXP or Throw Power.
+- [ ] Malformed bait/rod purchase requests are rate-limited before database lookup.
+- [ ] Malformed bait/rod equip requests are rate-limited before ownership checks.
+- [ ] Valid shop actions still work after the cooldown and deduct Cash exactly once.
+- [ ] A player cannot bypass shop cooldown by alternating buy, equip, and shop snapshot requests.
+- [ ] Verify rate-limit state is cleared when the player leaves.
