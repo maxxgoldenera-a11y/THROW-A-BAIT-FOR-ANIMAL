@@ -9,7 +9,13 @@
 - [ ] Save works on leave and server shutdown.
 - [ ] Same-server save calls are serialized per Player instance; verify a second save is not falsely reported as completed while the first is running.
 - [ ] Mutations made during an in-flight autosave are persisted by the next save or release save.
-- [ ] Cross-server session ownership is enforced by the implemented lease/lock strategy before production; test duplicate joins, lease expiry, refresh failure, and safe release.
+- [ ] A second server cannot acquire a profile while its 120-second lease is active.
+- [ ] An expired lease can be acquired by a new server.
+- [ ] Heartbeat refreshes the lease before expiry without overwriting profile fields.
+- [ ] A server that no longer owns the lock cannot save or overwrite the current profile.
+- [ ] Successful release saves the latest revision and removes only its own lock.
+- [ ] Failed saves retain the local session and do not falsely release ownership.
+- [ ] Simultaneous load attempts, heartbeat/save overlap, disconnect during load, and shutdown are tested across two Studio servers.
 - [ ] Training rejects unknown equipment IDs.
 - [ ] Training rejects equipment above the player's Throw Power.
 - [ ] Training cooldown is enforced on the server.
@@ -214,6 +220,6 @@
 - [ ] Verify training EXP / ThrowPower, bait and rod purchases, equipment selection, animal inventory / discovery, and catch Cash rewards each mark the profile dirty.
 - [ ] Verify a failed save leaves the profile session available for release retries and does not clear revision tracking.
 - [ ] Verify successful release clears the session and its revision tracking only after the latest revision is saved.
-- [ ] Test DataStore throttling, server shutdown, and two-server concurrent sessions. The last test is expected to expose the still-unimplemented cross-server session-lock risk until that separate system is implemented.
+- [ ] Test DataStore throttling, lease heartbeat failures, lease expiry, server shutdown, and two-server concurrent sessions. Confirm that the lock never permits an older session to overwrite a newer owner's profile.
 
 These tests require Roblox Studio with API access enabled and DataStore test configuration; they have not been run in this repository environment.
