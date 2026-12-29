@@ -481,10 +481,21 @@ closeButton.Activated:Connect(function() inventoryPanel.Visible = false end)
 collectionTab.Activated:Connect(function() setTab("Collection") end)
 indexTab.Activated:Connect(function() setTab("Index") end)
 
+local chargeInput = nil
+
+local function cancelCharge()
+    charging = false
+    chargeInput = nil
+    currentCharge = 0
+    chargeFill.Size = UDim2.new(0, 0, 1, 0)
+    throwButton.Text = "HOLD TO THROW"
+end
+
 local function beginCharge(input)
     if charging or catchActive or inventoryPanel.Visible or shopPanel.Visible then return end
     if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
     charging = true
+    chargeInput = input
     chargeStartedAt = os.clock()
     currentCharge = 0
     statusLabel.Text = "Charging throw..."
@@ -493,19 +504,27 @@ end
 throwButton.InputBegan:Connect(beginCharge)
 
 UserInputService.InputEnded:Connect(function(input)
-    if not charging then return end
-    if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
+    if not charging or input ~= chargeInput then return end
     charging = false
+    chargeInput = nil
     currentCharge = math.clamp((os.clock() - chargeStartedAt) / 1.5, 0, 1)
     chargeFill.Size = UDim2.new(currentCharge, 0, 1, 0)
     local activeCamera = workspace.CurrentCamera
     if not activeCamera then
         statusLabel.Text = "Camera is not ready."
+        throwButton.Text = "HOLD TO THROW"
         return
     end
     RequestThrow:FireServer(activeCamera.CFrame.LookVector, currentCharge)
     statusLabel.Text = "Bait thrown. Waiting for an animal..."
     throwButton.Text = "HOLD TO THROW"
+end)
+
+UserInputService.WindowFocusReleased:Connect(function()
+    if charging then
+        cancelCharge()
+        statusLabel.Text = "Throw charge cancelled."
+    end
 end)
 
 RunService.RenderStepped:Connect(function()
