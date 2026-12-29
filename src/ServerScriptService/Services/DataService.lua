@@ -318,6 +318,9 @@ function DataService:Save(player)
             or updatedProfile._SessionLock.Owner ~= owner then
             lostSessions[player] = true
             warn("[DataService] Session lock ownership lost for", player.UserId)
+            if player.Parent then
+                player:Kick("Your data session is no longer active. Please rejoin to protect your progress.")
+            end
             break
         end
 
@@ -353,20 +356,24 @@ function DataService:Release(player)
         local owner = lockOwners[player]
         local released = false
         if owner then
-            local success, result = pcall(function()
-                return store:UpdateAsync("Player_" .. player.UserId, function(current)
-                    if type(current) ~= "table"
-                        or type(current._SessionLock) ~= "table"
-                        or current._SessionLock.Owner ~= owner then
-                        return nil
-                    end
-                    local updated = clone(current)
-                    updated._SessionLock = nil
-                    return updated
+            for attempt = 1, 3 do
+                local success, result = pcall(function()
+                    return store:UpdateAsync("Player_" .. player.UserId, function(current)
+                        if type(current) ~= "table"
+                            or type(current._SessionLock) ~= "table"
+                            or current._SessionLock.Owner ~= owner then
+                            return nil
+                        end
+                        local updated = clone(current)
+                        updated._SessionLock = nil
+                        return updated
+                    end)
                 end)
-            end)
-            released = success and type(result) == "table"
-                and (result._SessionLock == nil or result._SessionLock.Owner ~= owner)
+                released = success and type(result) == "table"
+                    and (result._SessionLock == nil or result._SessionLock.Owner ~= owner)
+                if released then break end
+                if attempt < 3 then task.wait(attempt) end
+            end
         end
 
         if released then
