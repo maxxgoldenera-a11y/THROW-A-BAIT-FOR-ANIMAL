@@ -54,3 +54,10 @@
 ## Release gate
 
 This source foundation is not production-ready until cross-server session ownership, schema validation, persistence failure behavior, and the full Roblox Studio test suite have been addressed.
+
+
+## Autosave revision tracking update
+
+The profile save path now tracks an in-memory revision per player. Successful profile mutations call `DataService:MarkDirty(player)`. A save captures both a data snapshot and its revision; if the profile changes while `UpdateAsync` is yielding, the save performs up to two additional bounded passes and reports success only when the saved revision matches the current revision. Release retries remain in place, and an unsaved session is retained in memory after failed release saves. This reduces the window where mutations made during an autosave could be omitted from that snapshot.
+
+**Remaining persistence risks:** this is not a cross-server session lock. Two live servers can still load the same profile and overwrite one another. A server crash during continuous mutations or after the bounded save passes can still leave the profile dirty until another save opportunity; DataStore outages and shutdown limits also remain relevant. A lease/session-lock design and live Studio multi-server testing are still required.
