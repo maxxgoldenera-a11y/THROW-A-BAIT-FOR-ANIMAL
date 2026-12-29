@@ -428,9 +428,10 @@ function DataService:StartAutosave()
                         end)
 
                         if success then
-                            if type(result) ~= "table"
-                                or type(result._SessionLock) ~= "table"
-                                or result._SessionLock.Owner ~= owner then
+                            if sessions[player] and not releasing[player]
+                                and (type(result) ~= "table"
+                                    or type(result._SessionLock) ~= "table"
+                                    or result._SessionLock.Owner ~= owner) then
                                 lostSessions[player] = true
                                 warn("[DataService] Session heartbeat lost ownership for", player.UserId)
                                 if player.Parent then
