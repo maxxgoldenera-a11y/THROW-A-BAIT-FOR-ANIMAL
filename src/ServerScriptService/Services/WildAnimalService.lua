@@ -544,7 +544,8 @@ end
 function WildAnimalService:FindAndReserveNearby(landingPosition, radius, areaId, luck, token)
     local folder = Workspace:FindFirstChild(GameConfig.Wildlife.FolderName)
     if not folder then return nil end
-    local candidates, totalWeight = {}, 0
+
+    local candidates, countByRarity = {}, {}
     for _, animal in ipairs(folder:GetChildren()) do
         if animal:IsA("Model") and animal.PrimaryPart and animal.Parent
             and animal:GetAttribute("AreaId") == areaId
@@ -554,15 +555,22 @@ function WildAnimalService:FindAndReserveNearby(landingPosition, radius, areaId,
             local animalId = animal:GetAttribute("AnimalId")
             local data = type(animalId) == "string" and AnimalDatabase[animalId]
             if data and (data.AreaId or data.Area) == areaId then
-                local baseWeight = rarityWeights[data.Rarity] or 0
-                local order = (GameConfig.Rarities[data.Rarity] or {}).Order or 1
-                local weight = baseWeight * (1 + math.max(0, luck or 0) * 0.025 * order)
-                if weight > 0 then
-                    totalWeight += weight
-                    table.insert(candidates, {Id = animalId, Data = data, Instance = animal, Weight = weight})
-                end
+                table.insert(candidates, {Id = animalId, Data = data, Instance = animal})
+                countByRarity[data.Rarity] = (countByRarity[data.Rarity] or 0) + 1
             end
         end
+    end
+
+    local totalWeight = 0
+    for _, candidate in ipairs(candidates) do
+        local rarity = GameConfig.Rarities[candidate.Data.Rarity]
+        local tierWeight = rarity and rarity.SpawnWeight or 0
+        local speciesCount = countByRarity[candidate.Data.Rarity] or 0
+        local order = rarity and rarity.Order or 1
+        local normalizedTierWeight = speciesCount > 0 and tierWeight / speciesCount or 0
+        candidate.Weight = normalizedTierWeight
+            * (1 + math.max(0, luck or 0) * 0.025 * order)
+        totalWeight += candidate.Weight
     end
     if totalWeight <= 0 then return nil end
 
