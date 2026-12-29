@@ -94,3 +94,7 @@ The source tree is intended for Rojo. Roblox Studio is required for actual insta
 - Each species receives a small server-side movement profile defining personality label, wander speed, approach speed, wander radius, and idle duration.
 - Profiles create recognizable movement differences (for example quick rabbits and agile foxes versus slower bears and hedgehogs) without changing rarity, attraction eligibility, size, or rewards.
 - Unknown species use a balanced fallback profile so new content does not break wildlife movement.
+
+
+## Attraction reaction cleanup
+The short reserved-animal attraction reaction must not restore a captured pivot after encounter cleanup. Encounter cleanup owns the authoritative return-to-origin step; the reaction only animates while the animal remains reserved. This prevents a delayed reaction task from moving a released animal back to an outdated position.
