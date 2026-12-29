@@ -7,6 +7,7 @@ local Workspace = game:GetService("Workspace")
 local EnvironmentService = {}
 local started = false
 local weatherIndex = 1
+local currentWeatherBrightness = 2.2
 
 local DAY_LENGTH_SECONDS = 18 * 60
 local WEATHER_INTERVAL_SECONDS = 180
@@ -87,6 +88,7 @@ local function tween(instance, duration, properties)
 end
 
 local function applyWeather(preset)
+    currentWeatherBrightness = preset.Brightness
     tween(Lighting, WEATHER_TRANSITION_SECONDS, {
         Brightness = preset.Brightness,
         Ambient = preset.Ambient,
@@ -139,6 +141,9 @@ function EnvironmentService:Start()
             weatherElapsed += step
 
             Lighting.ClockTime = (Lighting.ClockTime + (24 / DAY_LENGTH_SECONDS) * step) % 24
+            local solarPhase = math.sin(((Lighting.ClockTime - 6) / 12) * math.pi)
+            local daylight = math.clamp(0.32 + 0.68 * math.max(0, solarPhase), 0.32, 1)
+            Lighting.Brightness = currentWeatherBrightness * daylight
 
             if weatherElapsed >= WEATHER_INTERVAL_SECONDS then
                 weatherElapsed = 0
