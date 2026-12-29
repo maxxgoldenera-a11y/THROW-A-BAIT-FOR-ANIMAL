@@ -328,9 +328,9 @@ local function playAttractionReaction(animal)
     if animal.Parent and animal:GetAttribute("Reserved") == true then
         down:Play()
         down.Completed:Wait()
-    elseif animal.Parent then
-        animal:PivotTo(base)
     end
+    -- Do not restore the captured pivot here: the encounter cleanup may
+    -- already have returned this animal to its original spawn position.
     connection:Disconnect()
     driver:Destroy()
 end
