@@ -60,6 +60,8 @@ Keep visual effects from covering important gameplay surfaces or making the map 
 ## Build and acceptance checklist
 
 - [ ] Connected landmass and seven subzones are present.
+- [ ] Greybox decorative props, lantern lighting, and subtle tree-glimmer animation render correctly.
+- [ ] River and lake surfaces are visually flat, correctly oriented, and do not obstruct routes.
 - [ ] Village Center and Great Meadow Tree establish clear orientation.
 - [ ] Lake and river read as connected natural geography.
 - [ ] All subzones have walkable routes.
