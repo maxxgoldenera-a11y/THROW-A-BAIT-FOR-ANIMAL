@@ -278,3 +278,11 @@ These tests require Roblox Studio with API access enabled and DataStore test con
 - [ ] Verify all 15 baits remain universal and can attract every species.
 - [ ] Verify every bait can be purchased once, persists after rejoin, and can be equipped.
 - [ ] Playtest the price curve and attraction differences before release; source values are not balance-validated.
+
+
+## Canonical animal profile reconciliation
+- [ ] Unknown AnimalId records are discarded during profile load.
+- [ ] Saved DisplayName, Rarity, and BaseValue are replaced with canonical AnimalDatabase values.
+- [ ] Invalid size multipliers and timestamps are discarded.
+- [ ] Duplicate InstanceId values are discarded.
+- [ ] Valid known animal records preserve their instance IDs, size rolls, and catch timestamps.
