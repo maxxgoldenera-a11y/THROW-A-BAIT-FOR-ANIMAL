@@ -1,7 +1,8 @@
 # Test Plan and Audit Checklist
 
 ## Current foundation
-- [ ] Rojo project syncs without missing paths.
+- [x] GitHub Actions Rojo build completes and produces the `.rbxlx` artifact.
+- [ ] Live Rojo plugin sync inside Roblox Studio completes without missing paths.
 - [ ] All ModuleScripts require successfully.
 - [ ] New player receives exactly one default profile.
 - [ ] Returning player data is preserved.
