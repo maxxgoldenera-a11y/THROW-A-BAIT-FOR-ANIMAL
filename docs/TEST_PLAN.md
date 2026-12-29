@@ -238,3 +238,14 @@ These tests require Roblox Studio with API access enabled and DataStore test con
 - [ ] Release a reserved animal after attraction cleanup; verify it returns to wandering without duplicate loops.
 - [ ] Consume an attracted animal; verify no movement task recreates or pivots the destroyed model.
 - [ ] Verify an animal reserved by one encounter cannot be selected by another token and is consumed at most once.
+
+
+## Cinematic throw and capture presentation
+- [ ] Throw camera follows the locally rendered bait arc and ends focused on the server-confirmed landing position.
+- [ ] Camera switches smoothly to the reserved animal when BattleStarted arrives.
+- [ ] Camera returns to the character after catch success, escape, timeout, or inventory-full response.
+- [ ] Camera return is cancelled if a newer cinematic sequence begins.
+- [ ] Capture orb uses the caught animal's server-provided AnimalId, display name, and rarity; it does not create or grant inventory records.
+- [ ] Capture visuals remain client-only and clean themselves up after the effect.
+- [ ] Verify camera transitions and touch controls on mobile, PC, and tablet in Roblox Studio.
+- [ ] Verify camera behavior after character respawn and when the animal model is removed before the client receives the catch event.
