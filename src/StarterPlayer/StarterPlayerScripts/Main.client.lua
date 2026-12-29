@@ -26,6 +26,7 @@ local BaitDatabase = require(ReplicatedStorage.Shared.BaitDatabase)
 local RodDatabase = require(ReplicatedStorage.Shared.RodDatabase)
 local AnimalDatabase = require(ReplicatedStorage.Shared.AnimalDatabase)
 local TrainingDatabase = require(ReplicatedStorage.Shared.TrainingDatabase)
+local MutationDatabase = require(ReplicatedStorage.Shared.MutationDatabase)
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "ThrowABaitHUD"
@@ -425,7 +426,8 @@ local function playCaptureOrb(animal)
         position = root and root.Position or Vector3.zero
     end
 
-    local color = rarityColors[animal.Rarity] or Color3.fromRGB(183, 243, 107)
+    local mutation = animal.Mutation and MutationDatabase[animal.Mutation]
+    local color = mutation and mutation.Color or rarityColors[animal.Rarity] or Color3.fromRGB(183, 243, 107)
     local orb = Instance.new("Part")
     orb.Name = "LocalAnimalCaptureOrb"
     orb.Shape = Enum.PartType.Ball
@@ -445,6 +447,11 @@ local function playCaptureOrb(animal)
     light.Brightness = 2
     light.Range = 14
     light.Parent = orb
+    if animal.Mutation and animal.Mutation ~= "Normal" then
+        local sparkles = Instance.new("Sparkles")
+        sparkles.SparkleColor = color
+        sparkles.Parent = orb
+    end
 
     local billboard = Instance.new("BillboardGui")
     billboard.Size = UDim2.fromOffset(100, 100)
