@@ -60,6 +60,13 @@ GameConfig.Collection = {
     MaxAnimals = 250,
 }
 
+-- Conservative prototype values; validate against the full launch economy.
+GameConfig.Sanctuary = {
+    MaximumPlacedAnimals = 5,
+    IncomeRatePerHour = 0.015,
+    OfflineCapHours = 6,
+}
+
 GameConfig.Training = {
     CooldownSeconds = 2,
     BaseEXPToNextPower = 25,
