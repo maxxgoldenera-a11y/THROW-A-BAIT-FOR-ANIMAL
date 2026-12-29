@@ -5,6 +5,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local TrainingDatabase = require(ReplicatedStorage.Shared.TrainingDatabase)
 local DataService = require(ServerScriptService.Services.DataService)
+local IdleFishingService = require(ServerScriptService.Services.IdleFishingService)
 
 local TrainingService = {}
 local lastTrainingAt = {}
@@ -28,6 +29,10 @@ function TrainingService:Start()
     local resultRemote = remotes:WaitForChild("TrainingResult")
 
     requestTrain.OnServerEvent:Connect(function(player, equipmentId)
+        if IdleFishingService:IsActive(player) then
+            resultRemote:FireClient(player, false, "Stop Idle Fishing before training.")
+            return
+        end
         local now = os.clock()
         if lastTrainingAt[player] and now - lastTrainingAt[player] < GameConfig.Training.CooldownSeconds then
             resultRemote:FireClient(player, false, "Please wait before training again.")
