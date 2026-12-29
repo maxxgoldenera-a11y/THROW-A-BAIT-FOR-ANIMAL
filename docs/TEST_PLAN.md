@@ -176,3 +176,13 @@
 - [ ] Reservation and catch battle stop competing movement tasks.
 - [ ] Animals outside the spawn zone are never pulled toward bait.
 - [ ] Verify approach speed, spacing, and visual quality with multiple animals in Roblox Studio.
+
+
+## Animal movement personalities
+- [ ] Verify all 12 Green Meadow species receive a configured MovementPersonality attribute.
+- [ ] Verify Rabbit, Squirrel, Fox, and SpiritWolf move faster than slow species such as Bear, Hedgehog, and Owl.
+- [ ] Verify each species uses its own wander radius and idle interval.
+- [ ] Verify approach speed varies by species while every destination remains clamped to the spawn zone.
+- [ ] Verify movement personality does not alter rarity, candidate weights, species eligibility, size rolls, or catch rewards.
+- [ ] Verify unknown future animal IDs use the balanced fallback profile.
+- [ ] Compare movement readability and server performance with the full wildlife population in Roblox Studio.
