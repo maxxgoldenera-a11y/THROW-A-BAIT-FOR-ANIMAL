@@ -101,6 +101,10 @@ local function stop(player, reason)
     local session = active[player]
     if not session then return end
     active[player] = nil
+    if session.DiedConnection then
+        session.DiedConnection:Disconnect()
+        session.DiedConnection = nil
+    end
     notify(player, {Type = "Stopped", Message = reason or "Idle Fishing stopped."})
 end
 
@@ -206,6 +210,11 @@ function IdleFishingService:Start()
 
         local session = {Spot = spot, Cycles = 0}
         active[player] = session
+        session.DiedConnection = humanoid.Died:Connect(function()
+            if active[player] == session then
+                stop(player, "Your character was defeated. Idle Fishing ended.")
+            end
+        end)
         notify(player, {
             Type = "Started",
             Message = "Idle Fishing started. Stay near this spot.",
@@ -229,7 +238,7 @@ function IdleFishingService:Start()
     end)
 
     Players.PlayerRemoving:Connect(function(player)
-        active[player] = nil
+        stop(player, "Player left the server.")
         lastRequestAt[player] = nil
     end)
 end
