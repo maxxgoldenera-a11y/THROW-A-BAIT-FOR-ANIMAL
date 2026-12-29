@@ -68,6 +68,7 @@ function EquipmentService:Start()
         if data.Cash < price then sendSnapshot(player, data, "Not enough Cash.") return end
         data.Cash -= price
         if isBait then data.BaitInventory[itemId] = 1 else data.RodInventory[itemId] = true end
+        DataService:MarkDirty(player)
         updateCash(player, data)
         sendSnapshot(player, data, (isBait and "Bait" or "Rod") .. " purchased successfully.")
     end
@@ -81,6 +82,7 @@ function EquipmentService:Start()
         if not data then return end
         if not BaitDatabase[id] or (data.BaitInventory[id] or 0) < 1 then sendSnapshot(player, data, "You do not own that bait.") return end
         data.EquippedBait = id
+        DataService:MarkDirty(player)
         sendSnapshot(player, data, "Bait equipped.")
     end)
 
@@ -90,6 +92,7 @@ function EquipmentService:Start()
         if not data then return end
         if not RodDatabase[id] or data.RodInventory[id] ~= true then sendSnapshot(player, data, "You do not own that rod.") return end
         data.EquippedRod = id
+        DataService:MarkDirty(player)
         sendSnapshot(player, data, "Fishing rod equipped.")
     end)
 
