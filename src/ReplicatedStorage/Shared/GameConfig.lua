@@ -14,9 +14,9 @@ GameConfig.StartingPlayerEXP = 0
 -- Player Level is separate from Throw Power training EXP.
 GameConfig.PlayerProgression = {
     MaximumLevel = 100,
-    BaseEXPToNextLevel = 75,
-    EXPPerLevel = 28,
-    EXPPerLevelSquared = 2,
+    BaseEXPToNextLevel = 15,
+    EXPPerLevel = 2,
+    EXPPerLevelSquared = 0.1,
     CatchEXP = {
         Common = 8,
         Uncommon = 12,
