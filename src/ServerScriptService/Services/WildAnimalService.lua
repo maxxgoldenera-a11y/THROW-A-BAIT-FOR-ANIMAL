@@ -186,10 +186,17 @@ local function randomPosition(zone, animalId)
     local localX = habitat == "FlowerHills"
         and -math.random() * math.max(2, halfX - 2)
         or math.random() * math.max(2, halfX - 2)
+    local localZ
+    if habitat == "FlowerHills" then
+        -- Flower Hills occupies the southern portion of the starter spawn zone.
+        localZ = math.random(-math.min(halfZ - 2, 45), math.max(2, halfZ - 2))
+    else
+        localZ = (math.random() * 2 - 1) * halfZ
+    end
     local localPosition = Vector3.new(
         localX,
         zone.Size.Y * 0.5 + GameConfig.Wildlife.SpawnHeight,
-        (math.random() * 2 - 1) * halfZ
+        localZ
     )
     return zone.CFrame:PointToWorldSpace(localPosition)
 end
