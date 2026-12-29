@@ -56,7 +56,7 @@ This is a long-term progression estimate. The full 20-area roster, quests, explo
 
 ## Not modeled yet
 
-- Mutations and their income modifiers.
+- Mutations are now included in the prototype data pipeline; the model's cash/EXP averages still exclude mutation-specific distribution and require a revised simulation after mutation values are finalized.
 - Animal selling, storage expansion, Sanctuary upgrades, crafting/material sinks.
 - Quest EXP/Cash and exploration rewards.
 - Full 20-area rarity pools, Secret/Apex encounters, world events.
