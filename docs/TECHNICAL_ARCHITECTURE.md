@@ -43,10 +43,13 @@ New data fields must be reconciled with defaults and migrated deliberately. Do n
 Every remote must validate types, ranges, ownership, cooldowns, and player state on the server.
 
 ## Persistence
-- Use a versioned DataStore key.
+- Use a versioned DataStore schema and reconcile defaults without resetting existing progress.
 - Load failure must not silently create a fresh profile over inaccessible existing data.
-- Saves must be protected with pcall and tested under Studio API access in a separate test experience.
-- Consider session locking and retry/backoff before public release.
+- Saves use cloned snapshots and protected DataStore operations. The current per-player saving flag serializes calls only inside one server; it is not a cross-server lock.
+- The current implementation does not track profile revisions or dirty fields. Mutations made during an in-flight autosave require a later save to be persisted.
+- Cross-server session ownership is a production release blocker. Implement a lease-based lock with ownership validation, refresh, expiry, and safe release before live launch; test it in a separate experience.
+- Validate numeric ranges, inventory identifiers/counts, equipped-item ownership, and collection record shapes when loading persisted data.
+- Shutdown saving has a bounded wait and must be tested under slow/failing DataStore conditions.
 - Do not use production data during early testing.
 
 ## Build and test
