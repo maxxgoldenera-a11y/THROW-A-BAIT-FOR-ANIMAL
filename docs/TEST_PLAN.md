@@ -387,6 +387,9 @@ For each test session record: date, Roblox Studio version, test place / branch, 
 
 - [ ] Confirm each spawned animal receives `HabitatZone` and `ActivityState` attributes.
 - [ ] Move animals across the spawn-zone local X boundary and verify their habitat context changes between FlowerHills and MeadowEdge.
+- [ ] Confirm Rabbit, Chicken, Squirrel, Hedgehog, Deer, and VerdantStag initially spawn in FlowerHills; confirm Duck, Frog, Owl, Fox, Bear, and SpiritWolf initially spawn in MeadowEdge.
+- [ ] Confirm ambient wandering remains inside each animal's assigned habitat half, including when the spawn zone is rotated.
+- [ ] Confirm the habitat-specific spawn placement does not alter rarity-tier weights or total wildlife population.
 - [ ] Observe Owl and Fox activity during day and night; verify daytime resting modifiers and nighttime active modifiers.
 - [ ] Observe Rabbit and Squirrel around dawn/dusk and at night; verify activity and movement pacing change as configured.
 - [ ] Observe Deer and VerdantStag at dawn/dusk and night; verify grazing/resting context changes without affecting encounter eligibility.
