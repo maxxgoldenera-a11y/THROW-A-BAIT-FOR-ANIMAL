@@ -90,9 +90,13 @@ windmill.Name = "OldWindmill"
 windmill.Parent = landmarks
 part(windmill, "Tower", Vector3.new(18, 38, 18), CFrame.new(-150, 20, -25), cream, Enum.Material.WoodPlanks)
 part(windmill, "Roof", Vector3.new(24, 10, 24), CFrame.new(-150, 44, -25), wood, Enum.Material.Wood, Enum.PartType.Ball)
-part(windmill, "Hub", Vector3.new(7, 7, 7), CFrame.new(-150, 33, -14), wood, Enum.Material.Wood, Enum.PartType.Ball)
+local rotor = Instance.new("Model")
+rotor.Name = "WindmillRotor"
+rotor.Parent = windmill
+local hub = part(rotor, "Hub", Vector3.new(7, 7, 7), CFrame.new(-150, 33, -14), wood, Enum.Material.Wood, Enum.PartType.Ball)
+rotor.PrimaryPart = hub
 for i = 1, 4 do
-    part(windmill, "Blade"..i, Vector3.new(5, 34, 2), CFrame.new(-150, 33, -10) * CFrame.Angles(0, 0, math.rad((i-1)*90)), cream, Enum.Material.Wood)
+    part(rotor, "Blade"..i, Vector3.new(5, 34, 2), CFrame.new(-150, 33, -10) * CFrame.Angles(0, 0, math.rad((i-1)*90)), cream, Enum.Material.Wood)
 end
 
 -- Flower Hills: scattered stylized flower stems and petals.
