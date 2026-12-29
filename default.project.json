@@ -4,23 +4,42 @@
     "$className": "DataModel",
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
-      "Shared": { "$path": "src/ReplicatedStorage/Shared" },
-      "Remotes": { "$className": "Folder" }
+      "Shared": {
+        "$path": "src/ReplicatedStorage/Shared"
+      },
+      "Remotes": {
+        "$className": "Folder"
+      }
     },
     "StarterPlayer": {
       "$className": "StarterPlayer",
       "StarterPlayerScripts": {
         "$className": "StarterPlayerScripts",
-        "Main.client.lua": { "$path": "src/StarterPlayer/StarterPlayerScripts/Main.client.lua" },
-        "Sanctuary.client.lua": { "$path": "src/StarterPlayer/StarterPlayerScripts/Sanctuary.client.lua" },
-        "IdleFishing.client.lua": { "$path": "src/StarterPlayer/StarterPlayerScripts/IdleFishing.client.lua" }
+        "Main.client.lua": {
+          "$path": "src/StarterPlayer/StarterPlayerScripts/Main.client.lua"
+        },
+        "Sanctuary.client.lua": {
+          "$path": "src/StarterPlayer/StarterPlayerScripts/Sanctuary.client.lua"
+        },
+        "IdleFishing.client.lua": {
+          "$path": "src/StarterPlayer/StarterPlayerScripts/IdleFishing.client.lua"
+        }
       }
     },
     "ServerScriptService": {
       "$className": "ServerScriptService",
-      "Services": { "$path": "src/ServerScriptService/Services" },
-      "Bootstrap.server.lua": { "$path": "src/ServerScriptService/Bootstrap.server.lua" },
-      "EnchantedMeadowBuilder.server.lua": { "$path": "src/ServerScriptService/EnchantedMeadowBuilder.server.lua" }
+      "Services": {
+        "$path": "src/ServerScriptService/Services"
+      },
+      "Bootstrap.server.lua": {
+        "$path": "src/ServerScriptService/Bootstrap.server.lua"
+      },
+      "EnchantedMeadowBuilder.server.lua": {
+        "$path": "src/ServerScriptService/EnchantedMeadowBuilder.server.lua"
+      },
+      "MysticWoodlandBuilder.server.lua": {
+        "$path": "src/ServerScriptService/MysticWoodlandBuilder.server.lua"
+      }
     }
   }
 }
