@@ -22,6 +22,7 @@ This audit is based on repository source and documentation. It does not claim Ro
 - Mobile-oriented main HUD, Sanctuary panel, and Idle Fishing panel.
 - Shared rarity metadata and a new canonical 20-area / 4-Realm metadata module.
 - Starter animals now include canonical `AreaId` while retaining legacy `Area` for compatibility.
+- A roster validator checks area count, configured roster totals, species area references, rarity references, display names, BaseValue, per-area Mythical / Secret counts, and the global Apex target. Roblox Studio runs it on startup and prints diagnostics; it does not fabricate placeholder species.
 
 ## Corrections made during this audit
 
@@ -33,6 +34,8 @@ This audit is based on repository source and documentation. It does not claim Ro
 6. Clamped active-catch and Idle Fishing Cash rewards to the profile Cash ceiling, and made the displayed reward equal the amount actually credited.
 
 ## World and roster contract
+
+**Current roster inconsistency:** the Enchanted Meadow prototype currently contains 12 records while its configured target is 10. The other 19 areas have no authored species yet. This is intentionally reported by the validator rather than silently deleting two existing prototype animals or changing the approved 200-species target. Final per-area allocation needs to be resolved when the full roster is authored.
 
 - 4 Realms × 5 areas = 20 areas.
 - 10 base species per area = 200 base species.
