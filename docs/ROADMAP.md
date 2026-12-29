@@ -5,7 +5,7 @@ Status reflects the current source tree. **Implemented in source** does not mean
 | Phase | Scope | Current status |
 |---|---|---|
 | 1 | Foundation, shared data, player persistence, training | Initial implementation present; DataStore and lifecycle audit still require Studio tests |
-| 2 | Rod + bait throwing, charge, distance, distance Luck | Server-side validation and throw calculation scaffold present; Studio tests pending |
+| 2 | Rod + bait throwing, charge, distance, distance Luck | Server-side dynamic range and designated platform/landing-surface validation implemented for the starting area; Studio map parts and runtime tests pending |
 | 3 | Attraction AI, animal approach, catch battle, discovery reveal | Initial server-side encounter lifecycle, wildlife spawning, attraction movement, catch battle, and discovery flow implemented in source; Studio tests pending |
 | 4 | Animal inventory, Index, random size, mutations, income | Inventory, Index snapshot, independent size rolls, and basic catch Cash reward implemented; mutations and passive income not implemented |
 | 5 | Training depth, levels, mastery, equipment unlocks | Basic server-validated training and equipment progression present; mastery system not implemented |
