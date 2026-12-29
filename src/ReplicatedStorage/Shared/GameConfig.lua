@@ -2,12 +2,30 @@ local GameConfig = {}
 
 GameConfig.GameName = "THROW A BAIT FOR ANIMAL"
 GameConfig.DataStoreName = "ThrowABait_PlayerData_v1"
-GameConfig.DataVersion = 1
+GameConfig.DataVersion = 2
 
 GameConfig.StartingArea = "GreenMeadow"
 GameConfig.StartingCash = 250
 GameConfig.StartingEXP = 0
 GameConfig.StartingThrowPower = 1
+GameConfig.StartingPlayerLevel = 1
+GameConfig.StartingPlayerEXP = 0
+
+-- Player Level is separate from Throw Power training EXP.
+GameConfig.PlayerProgression = {
+    MaximumLevel = 100,
+    BaseEXPToNextLevel = 75,
+    EXPPerLevel = 28,
+    EXPPerLevelSquared = 2,
+    CatchEXP = {
+        Common = 8,
+        Uncommon = 12,
+        Rare = 18,
+        Epic = 28,
+        Legendary = 45,
+        Mythical = 70,
+    },
+}
 
 GameConfig.Rarities = {
     Common = {Order = 1},
