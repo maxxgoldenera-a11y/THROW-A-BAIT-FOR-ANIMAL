@@ -472,7 +472,8 @@ local function playCaptureOrb(animal)
     Debris:AddItem(orb, 2.8)
 
     local rarityColor = color
-    statusLabel.Text = string.format("CAUGHT: %s  •  %s", animal.DisplayName or animal.AnimalId, animal.Rarity or "Common")
+    local mutationText = animal.Mutation and animal.Mutation ~= "Normal" and ("  •  " .. animal.Mutation) or ""
+    statusLabel.Text = string.format("CAUGHT: %s  •  %s%s", animal.DisplayName or animal.AnimalId, animal.Rarity or "Common", mutationText)
     statusLabel.TextColor3 = rarityColor
     task.delay(2.4, function()
         if statusLabel.Parent then
@@ -576,7 +577,8 @@ local function renderSnapshot()
             addEntry(1, "No animals yet", "Throw your bait to attract your first animal.", Color3.fromRGB(183, 243, 107))
         else
             for index, record in ipairs(inventory) do
-                addEntry(index, record.DisplayName or record.AnimalId, string.format("%s  •  Size %.2fx", record.Rarity or "Unknown", record.SizeMultiplier or 1), Color3.fromRGB(183, 243, 107))
+                local mutationText = record.Mutation and record.Mutation ~= "Normal" and (record.Mutation .. "  •  ") or ""
+                addEntry(index, record.DisplayName or record.AnimalId, string.format("%s%s  •  Size %.2fx", mutationText, record.Rarity or "Unknown", record.SizeMultiplier or 1), Color3.fromRGB(183, 243, 107))
             end
         end
     else
