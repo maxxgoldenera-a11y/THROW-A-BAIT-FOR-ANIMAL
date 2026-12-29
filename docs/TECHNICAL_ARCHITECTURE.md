@@ -81,3 +81,10 @@ The source tree is intended for Rojo. Roblox Studio is required for actual insta
 - The client creates a local neon bait beacon and expanding pulse rings from the server-confirmed landing position.
 - These effects are presentation-only: they do not determine attraction range, animal eligibility, rarity, or catch results.
 - Visuals are cleared on battle start, encounter end, or their bounded lifetime; generation checks prevent stale cleanup timers from clearing a newer throw's effects.
+
+
+## Wildlife approach behavior
+- When bait lands, eligible unreserved wildlife inside its server-calculated radius receives a per-encounter attraction token and a lime highlight.
+- Tagged wildlife pauses its wander loop and approaches a destination clamped to the configured spawn-zone bounds.
+- Candidate selection only considers animals tagged by that encounter token, preventing another player's attraction from reserving the same animal.
+- Ending the encounter cancels approach tweens, restores tagged animals to their saved pivots, removes highlights, and allows wandering to resume.
