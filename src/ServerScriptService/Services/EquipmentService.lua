@@ -50,7 +50,8 @@ function EquipmentService:Start()
     end)
 
     local function purchase(player, itemId, database, isBait)
-        if typeof(itemId) ~= "string" or #itemId > 64 or not canRequest(player) then return end
+        if not canRequest(player) then return end
+        if typeof(itemId) ~= "string" or #itemId > 64 then return end
         local data = DataService:Get(player)
         local item = database[itemId]
         if not data or not item then return end
@@ -77,7 +78,8 @@ function EquipmentService:Start()
     buyRod.OnServerEvent:Connect(function(player, id) purchase(player, id, RodDatabase, false) end)
 
     equipBait.OnServerEvent:Connect(function(player, id)
-        if typeof(id) ~= "string" or #id > 64 or not canRequest(player) then return end
+        if not canRequest(player) then return end
+        if typeof(id) ~= "string" or #id > 64 then return end
         local data = DataService:Get(player)
         if not data then return end
         if not BaitDatabase[id] or (data.BaitInventory[id] or 0) < 1 then sendSnapshot(player, data, "You do not own that bait.") return end
@@ -87,7 +89,8 @@ function EquipmentService:Start()
     end)
 
     equipRod.OnServerEvent:Connect(function(player, id)
-        if typeof(id) ~= "string" or #id > 64 or not canRequest(player) then return end
+        if not canRequest(player) then return end
+        if typeof(id) ~= "string" or #id > 64 then return end
         local data = DataService:Get(player)
         if not data then return end
         if not RodDatabase[id] or data.RodInventory[id] ~= true then sendSnapshot(player, data, "You do not own that rod.") return end
