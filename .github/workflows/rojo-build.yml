@@ -19,6 +19,9 @@ jobs:
         with:
           version: 7.5.1
 
+      - name: Prepare build directory
+        run: mkdir -p build
+
       - name: Build Roblox place file
         run: rojo build default.project.json --output build/ThrowABaitForAnimal.rbxlx
 
