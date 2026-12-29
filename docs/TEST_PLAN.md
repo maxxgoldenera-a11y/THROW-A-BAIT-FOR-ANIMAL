@@ -232,3 +232,5 @@ These tests require Roblox Studio with API access enabled and DataStore test con
 - [ ] Change lock ownership from a second server; verify the old server clears its local session and never writes over the new owner.
 - [ ] Verify retry tasks do not overlap an active Release and stop once local session state is cleared.
 - [ ] Verify BindToClose remains bounded and document that retries cannot outlive server termination.
+
+- [ ] Disconnect while `DataService:Load` is still yielding; verify `Release` does not enqueue a nonexistent profile and the load path removes any lease it acquired.
