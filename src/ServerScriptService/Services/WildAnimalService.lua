@@ -1,5 +1,6 @@
 local Workspace = game:GetService("Workspace")
 local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
@@ -30,6 +31,77 @@ local function getMovementProfile(animal)
     return animalMovementProfiles[animalId] or {
         Personality = "Balanced", WalkSpeed = 4.5, ApproachSpeed = 5.5,
         WanderRadius = GameConfig.Wildlife.WanderRadius, IdleMin = 3, IdleMax = 6,
+    }
+end
+
+-- Environmental behavior is presentation-only: it never changes spawn odds,
+-- rarity, encounter selection, catch rewards, or species eligibility.
+local function getEnvironmentalBehavior(animal, zone, profile)
+    local position = animal:GetPivot().Position
+    local localPosition = zone.CFrame:PointToObjectSpace(position)
+    local habitat = localPosition.X < 0 and "FlowerHills" or "MeadowEdge"
+    local hour = Lighting.ClockTime
+    local isNight = hour >= 19 or hour < 5
+    local isDawnOrDusk = (hour >= 5 and hour < 8) or (hour >= 17 and hour < 19)
+    local weather = Lighting:GetAttribute("MeadowWeather") or "Clear"
+    local animalId = animal:GetAttribute("AnimalId")
+    local state = "Exploring"
+    local speedScale, radiusScale, idleScale = 1, 1, 1
+
+    if animalId == "Owl" or animalId == "Fox" then
+        if isNight then
+            state, speedScale, radiusScale = "Active", 1.12, 1.18
+        else
+            state, speedScale, radiusScale, idleScale = "Resting", 0.82, 0.72, 1.35
+        end
+    elseif animalId == "Deer" or animalId == "VerdantStag" then
+        if isDawnOrDusk then
+            state, speedScale, radiusScale = "Grazing", 1.08, 1.12
+        elseif isNight then
+            state, speedScale, radiusScale, idleScale = "Resting", 0.82, 0.75, 1.3
+        else
+            state = "Foraging"
+        end
+    elseif animalId == "Rabbit" or animalId == "Squirrel" then
+        if isDawnOrDusk then
+            state, speedScale, radiusScale = "Foraging", 1.12, 1.15
+        elseif isNight then
+            state, speedScale, radiusScale, idleScale = "Resting", 0.78, 0.7, 1.4
+        else
+            state = "Exploring"
+        end
+    elseif animalId == "Duck" or animalId == "Frog" then
+        state = habitat == "MeadowEdge" and "Exploring" or "Foraging"
+    elseif animalId == "Bear" or animalId == "Hedgehog" then
+        state, speedScale, radiusScale = "Foraging", 0.88, 0.78
+    end
+
+    if habitat == "FlowerHills" then
+        if animalId == "Rabbit" or animalId == "Squirrel" or animalId == "Chicken" then
+            state = "Foraging"
+            radiusScale *= 0.88
+        end
+    else
+        if animalId == "Duck" or animalId == "Frog" then
+            radiusScale *= 1.12
+        end
+    end
+
+    if weather == "Misty" then
+        speedScale *= 0.88
+        idleScale *= 1.15
+        if state ~= "Resting" then state = "Cautious" end
+    elseif weather == "Cloudy" then
+        speedScale *= 0.95
+    end
+
+    animal:SetAttribute("HabitatZone", habitat)
+    animal:SetAttribute("ActivityState", state)
+    return {
+        WalkSpeed = math.max(1.5, profile.WalkSpeed * speedScale),
+        WanderRadius = math.max(2, profile.WanderRadius * radiusScale),
+        IdleMin = math.max(1, math.floor(profile.IdleMin * idleScale)),
+        IdleMax = math.max(2, math.floor(profile.IdleMax * idleScale)),
     }
 end
 
@@ -292,6 +364,8 @@ local function buildAnimalModel(candidate, folder, zone)
     model:SetAttribute("Rarity", candidate.Data.Rarity)
     model:SetAttribute("Reserved", false)
     model:SetAttribute("AnimationState", "Idle")
+    model:SetAttribute("ActivityState", "Exploring")
+    model:SetAttribute("HabitatZone", "Unassigned")
     local movementProfile = animalMovementProfiles[animalId]
     model:SetAttribute("MovementPersonality", movementProfile and movementProfile.Personality or "Balanced")
     model.Parent = folder
@@ -349,7 +423,8 @@ local function wanderAnimal(animal, zone)
             local base = animal:GetPivot()
             animal:SetAttribute("AnimationState", "Idle")
             local profile = getMovementProfile(animal)
-            local waitDuration = math.random(profile.IdleMin, profile.IdleMax)
+            local behavior = getEnvironmentalBehavior(animal, zone, profile)
+            local waitDuration = math.random(behavior.IdleMin, behavior.IdleMax)
             local elapsed = 0
             while elapsed < waitDuration and animal.Parent
                 and animal:GetAttribute("Reserved") ~= true do
@@ -368,7 +443,7 @@ local function wanderAnimal(animal, zone)
 
             local localPosition = zone.CFrame:PointToObjectSpace(animal:GetPivot().Position)
             local targetLocal = Vector3.new(
-                math.clamp(localPosition.X + (math.random() * 2 - 1) * profile.WanderRadius,
+                math.clamp(localPosition.X + (math.random() * 2 - 1) * behavior.WanderRadius,
                     -zone.Size.X * 0.5 + 2, zone.Size.X * 0.5 - 2),
                 localPosition.Y,
                 math.clamp(localPosition.Z + (math.random() * 2 - 1) * profile.WanderRadius,
@@ -390,7 +465,7 @@ local function wanderAnimal(animal, zone)
                         animal:PivotTo(driver.Value * CFrame.new(0, bob, 0))
                     end
                 end)
-                local travelDuration = math.clamp(direction.Magnitude / profile.WalkSpeed, 0.7, 4.5)
+                local travelDuration = math.clamp(direction.Magnitude / behavior.WalkSpeed, 0.7, 4.5)
                 local tween = TweenService:Create(driver,
                     TweenInfo.new(travelDuration, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
                     {Value = targetCFrame})
