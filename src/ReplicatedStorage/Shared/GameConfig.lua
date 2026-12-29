@@ -67,6 +67,15 @@ GameConfig.Sanctuary = {
     OfflineCapHours = 6,
 }
 
+GameConfig.IdleFishing = {
+    CycleSeconds = 90,
+    MaximumCyclesPerSession = 10,
+    MaximumDistanceFromSpot = 14,
+    CashRewardRate = 0.08,
+    EXPRewardRate = 0.25,
+    EligibleRarityWeights = {Common = 600, Uncommon = 260, Rare = 105},
+}
+
 GameConfig.Training = {
     CooldownSeconds = 2,
     BaseEXPToNextPower = 25,
