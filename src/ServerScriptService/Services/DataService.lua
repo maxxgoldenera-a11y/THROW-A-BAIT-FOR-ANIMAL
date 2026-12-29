@@ -37,7 +37,7 @@ local DEFAULT_DATA = {
     BaitInventory = { BasicBerry = 1 },
     RodInventory = { WoodenRod = true },
     AnimalInventory = {},
-    Sanctuary = {PlacedAnimals = {}, LastClaimAt = 0},
+    Sanctuary = {PlacedAnimals = {}, LastClaimAt = 0, IncomeRemainder = 0},
     DiscoveredAnimals = {},
 }
 
@@ -172,6 +172,8 @@ local function reconcile(data)
     sanitized.Sanctuary = {
         PlacedAnimals = placed,
         LastClaimAt = safeInteger(sanctuarySource.LastClaimAt, os.time(), 0, os.time()),
+        IncomeRemainder = isFiniteNumber(sanctuarySource.IncomeRemainder)
+            and math.clamp(sanctuarySource.IncomeRemainder, 0, 0.999999) or 0,
     }
     local availableInventory = {}
     for _, record in ipairs(sanitized.AnimalInventory) do
