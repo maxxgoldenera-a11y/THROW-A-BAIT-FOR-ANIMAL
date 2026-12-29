@@ -135,6 +135,34 @@ This is a source-level trace only. Roblox Studio multiplayer tests are still req
 - Test mobile touch input, narrow screens, camera transitions, UI overlap, low-end device memory, and server/client performance.
 - Test all map assumptions against actual Roblox instances; missing or misnamed parts must fail safely.
 
+## Cross-system integration and test-readiness audit
+
+### Integration contracts verified in source
+
+- `Bootstrap.server.lua` creates the RemoteEvent folder and all remotes before starting the services. Services are started once from the bootstrap entry point; player profile loading is connected to PlayerAdded and existing players are also handled.
+- Shared databases are consumed by the corresponding server services: bait / rod definitions feed shop, equipment, throwing, and encounter calculations; animal and mutation definitions feed collection creation and persistence reconciliation; GameConfig supplies shared limits and progression values.
+- Throwing, encounter, collection, Sanctuary, and Idle Fishing use the same profile owned by DataService. Persistent mutations call MarkDirty, and leaderstats are updated on the relevant reward / progression paths.
+- The current area contract is intentionally only partially connected: canonical area metadata names 20 areas, while runtime spawn, throwing, encounter selection, and Idle Fishing still resolve the legacy GreenMeadow Workspace folders and the EnchantedMeadow starter roster. This is a starter prototype boundary, not multi-area support.
+
+### Readiness findings
+
+1. **Build readiness:** GitHub Actions Rojo builds pass. This confirms project serialization and artifact generation only; it does not parse / execute every Luau path or prove that required Workspace instances exist.
+2. **Runtime readiness:** not yet established. No Roblox Studio test evidence is present in this repository audit. All runtime checkboxes remain acceptance work until performed in a separate test experience.
+3. **Content readiness:** not ready. The starter roster has 12 records against the configured Enchanted Meadow target of 10; the other 19 areas and all 10 Apex species are not authored. The validator intentionally reports the mismatch rather than deleting content.
+4. **World readiness:** not ready. The required Green Meadow spawn zone, throwing platform, landing surface, and named Idle Fishing spot must be created and verified in Studio. The current Sanctuary interface is profile-backed; a complete physical Sanctuary world presentation is still a content task.
+5. **Release readiness:** not ready. Quests, NPCs, full world routing, complete rosters, multi-area encounter pools, full economy simulation, and the remaining approved systems are not implemented. The release gate remains closed.
+
+### Recommended Studio acceptance order
+
+1. **Boot / dependency smoke test:** start a clean test place; check Output for require errors and roster diagnostics; verify all expected remotes exist; verify one profile and matching leaderstats per player.
+2. **Starter-world setup:** verify the spawn zone, throwing platform, landing surface, and explicit IdleFishingSpot are correctly named, positioned, and typed. Confirm missing / invalid instances fail safely.
+3. **Single-player core loop:** buy / equip bait and rod → throw → attract → battle → catch → inspect collection → place / remove in Sanctuary → claim income → Idle Fishing → leave / rejoin and verify persistence.
+4. **State / failure cases:** full inventory, no eligible wildlife, invalid equipment, death / respawn, encounter timeout, Idle Fishing stop / movement, and Cash ceiling.
+5. **Multiplayer / adversarial:** overlapping throws, competing attraction tokens, request replay / spam, simultaneous Sanctuary actions, player departure in each state, and two-server DataStore lock contention.
+6. **Device / performance:** touch, mouse, tablet layout, low-end Android, memory, frame time, server script activity, and network traffic at increasing player counts.
+
+A stage must be recorded as passed only with a reproducible Studio test result. Rojo build success must not be substituted for a gameplay acceptance pass.
+
 ## Release gate
 
 Public launch remains blocked until:
