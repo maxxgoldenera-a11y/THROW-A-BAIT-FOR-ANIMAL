@@ -367,3 +367,18 @@ For each test session record: date, Roblox Studio version, test place / branch, 
 - [ ] Confirm ambient wildlife spawns in the starter zone, wanders while unreserved, and stops movement safely while reserved/encountered.
 - [ ] Profile environment and wildlife on a low-end Android device and PC; record frame time and instance count.
 - [ ] Confirm no unexpected Output errors during at least one full weather cycle.
+
+
+## Enchanted Meadow environmental animation and audio
+
+- [ ] Confirm MeadowPresentationService starts after the generated map exists.
+- [ ] Confirm only WindmillRotor rotates; the tower, roof, and surrounding scenery remain stationary.
+- [ ] Confirm all eight light canopy parts sway subtly without visible snapping or collision problems.
+- [ ] Confirm lake and river transparency shimmer is subtle and does not affect gameplay visibility.
+- [ ] Confirm birdsong is spatially audible near the Great Meadow Tree and fades with distance.
+- [ ] Confirm wind/leaves ambience is spatially audible in the outer meadow and its volume responds to Clear, Cloudy, and Misty weather.
+- [ ] Confirm flowing-water ambience is spatially audible near Whispering River.
+- [ ] Confirm all three Creator Store audio assets load for this experience without permission or moderation errors.
+- [ ] Check sound looping for audible gaps/clicks and adjust or replace any unsuitable asset.
+- [ ] Test ambience at default, low, and muted device volume; confirm no sound is excessively loud or intrusive.
+- [ ] Profile on a low-end Android device and PC; confirm animation/audio do not cause noticeable frame drops.
