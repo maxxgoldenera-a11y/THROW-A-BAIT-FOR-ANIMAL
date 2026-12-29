@@ -158,7 +158,7 @@
 
 
 ## Animal attraction behavior
-- [ ] Nearby unreserved animals show a lime attraction highlight as soon as bait lands.
+- [ ] Nearby unreserved animals show an attraction highlight whose color matches their rarity (Common gray, Uncommon green, Rare blue, Epic purple, Legendary gold, Mythical pink).
 - [ ] Animals outside the server-calculated attraction radius do not show attraction feedback.
 - [ ] Attraction feedback is cleared when the encounter starts, fails, times out, or the player leaves.
 - [ ] Overlapping players cannot clear another player's attraction highlight.
