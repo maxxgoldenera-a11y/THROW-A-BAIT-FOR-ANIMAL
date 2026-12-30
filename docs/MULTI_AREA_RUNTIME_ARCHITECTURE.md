@@ -39,6 +39,16 @@ File: `src/ServerScriptService/Services/AreaService.lua`
 - `GetRegisteredAreas()`: ordered status list for all configured areas.
 - `Start()`: emits a registry summary after waiting briefly for Studio builders.
 
+## Gameplay service integration (phase 1.1)
+
+- ThrowingService resolves the player's area on the server and rejects requests outside a registered playable area.
+- EncounterService receives and stores the same area ID; attraction and candidate selection use that captured ID rather than re-reading the global starting-area constant.
+- EncounterService currently accepts only Enchanted Meadow because WildAnimalService still has one legacy spawn zone and one starter roster.
+- IdleFishingService resolves the area when a session starts, selects candidates by that area's AnimalDatabase records, and stops the session if the player leaves the registered playable area.
+- Idle Fishing spot lookup first checks the canonical area ID folder, then the legacy `GreenMeadow` folder for Enchanted Meadow compatibility.
+
+These changes keep existing Meadow behavior while preventing Mystic Woodland from accidentally using Meadow gameplay. They are not yet a full multi-area gameplay rollout.
+
 ## Current registration
 
 - Enchanted Meadow: registered, marked playable; current gameplay services still use their legacy GreenMeadow dependency names.
