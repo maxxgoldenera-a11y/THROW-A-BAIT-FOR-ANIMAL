@@ -30,6 +30,19 @@ if not woodlandRuntime then
     woodlandRuntime.Parent = areaRuntimeRoot
 end
 woodlandRuntime:SetAttribute("Playable", false)
+if not woodlandRuntime:FindFirstChild("AreaSpawn") then
+    local areaSpawn = Instance.new("Part")
+    areaSpawn.Name = "AreaSpawn"
+    areaSpawn.Size = Vector3.new(8, 1, 8)
+    areaSpawn.CFrame = CFrame.new(CENTER + Vector3.new(0, 4, 0))
+    areaSpawn.Anchored = true
+    areaSpawn.Transparency = 1
+    areaSpawn.CanCollide = false
+    areaSpawn.CanTouch = false
+    areaSpawn.CanQuery = false
+    areaSpawn:SetAttribute("AreaId", "MysticWoodland")
+    areaSpawn.Parent = woodlandRuntime
+end
 if not woodlandRuntime:FindFirstChild("AreaBounds") then
     local bounds = Instance.new("Part")
     bounds.Name = "AreaBounds"
