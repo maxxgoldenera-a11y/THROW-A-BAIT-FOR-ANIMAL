@@ -289,6 +289,7 @@ local function addEyes(model, headZ, headY, spread)
 end
 
 local function addLegs(model, color, count)
+    if count <= 0 then return end
     local positions
     if count == 2 then
         positions = {Vector3.new(-0.28, 0.34, 0.1), Vector3.new(0.28, 0.34, 0.1)}
