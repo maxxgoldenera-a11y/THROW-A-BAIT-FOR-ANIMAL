@@ -9,6 +9,7 @@ local RodDatabase = require(ReplicatedStorage.Shared.RodDatabase)
 local DataService = require(ServerScriptService.Services.DataService)
 local EncounterService = require(ServerScriptService.Services.EncounterService)
 local IdleFishingService = require(ServerScriptService.Services.IdleFishingService)
+local AreaService = require(ServerScriptService.Services.AreaService)
 
 local ThrowingService = {}
 local lastThrowAt = {}
@@ -95,6 +96,16 @@ function ThrowingService:Start()
             return
         end
 
+        local areaContext = AreaService:GetAreaForPlayer(player)
+        if not areaContext then
+            throwResult:FireClient(player, false, "You are outside a registered area.")
+            return
+        end
+        if not areaContext.IsPlayable or areaContext.Id ~= GameConfig.StartingAreaId then
+            throwResult:FireClient(player, false, "Gameplay is not available in this area yet.")
+            return
+        end
+
         local bait = BaitDatabase[data.EquippedBait]
         local rod = RodDatabase[data.EquippedRod]
         if not bait or not rod then
@@ -155,7 +166,7 @@ function ThrowingService:Start()
         Debris:AddItem(baitVisual, BAIT_LIFETIME)
 
         local encounterStarted = EncounterService:StartEncounter(
-            player, landingPosition, luck, data.EquippedBait
+            player, landingPosition, luck, data.EquippedBait, areaContext.Id
         )
         throwResult:FireClient(player, true, {
             Distance = distance,
