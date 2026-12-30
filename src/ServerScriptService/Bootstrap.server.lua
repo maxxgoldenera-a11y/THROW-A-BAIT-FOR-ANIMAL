@@ -57,6 +57,7 @@ local remoteNames = {
     "RequestSanctuary", "SanctuaryUpdated",
     "RequestSanctuaryPlace", "RequestSanctuaryRemove", "RequestSanctuaryClaim",
     "RequestIdleFishing", "IdleFishingUpdated",
+    "RequestAreaTravel", "AreaTravelUpdated",
 }
 
 for _, name in ipairs(remoteNames) do
