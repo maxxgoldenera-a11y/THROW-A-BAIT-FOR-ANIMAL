@@ -478,3 +478,11 @@ For each test session record: date, Roblox Studio version, test place / branch, 
 - [ ] Confirm Enchanted Meadow's original 12 species, spawn weights, habitat placement and cap remain unchanged.
 - [ ] Confirm all spawned animals retain their AreaId through attraction, reservation, release and cleanup.
 - [ ] Record Studio runtime evidence; a successful Rojo build alone does not validate spawn positions, visuals or behavior.
+
+
+## Automated source-level wildlife validation
+- [x] GitHub Actions validates Mystic Woodland roster count and rarity allocation.
+- [x] GitHub Actions validates that every Mystic Woodland species has a habitat, movement profile and model color.
+- [x] GitHub Actions validates habitat-local bounds against the 500x480 spawn volume.
+- [x] GitHub Actions validates Secret remains disabled for ordinary weighted spawning and Mystic Woodland remains non-playable.
+- [ ] Roblox Studio runtime validation remains pending; CI does not simulate Roblox physics, Workspace generation, animal movement or encounters.
