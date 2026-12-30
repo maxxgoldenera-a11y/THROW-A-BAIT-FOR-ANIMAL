@@ -65,8 +65,8 @@ assert "NaturalistResearchCamp" not in habitats.values(), "Research camp must no
 # blockout landmark(s), rather than merely fitting inside the overall spawn zone.
 habitat_bounds = {}
 for habitat in {"AncientTreeGrove", "WhisperingRiver", "MoonlitWaterfall", "ForgottenRuins", "HiddenCave"}:
-    match = re.search(rf'{habitat}\\s*=\\s*\\{{([^}}]+)\\}}', mystic_config)
-    values = {k: float(v) for k, v in re.findall(r'(CenterX|CenterZ|HalfX|HalfZ)\\s*=\\s*(-?\\d+(?:\\.\\d+)?)', match.group(1))}
+    match = re.search(rf'{habitat}\s*=\s*\{{([^}}]+)\}}', mystic_config)
+    values = {k: float(v) for k, v in re.findall(r'(CenterX|CenterZ|HalfX|HalfZ)\s*=\s*(-?\d+(?:\.\d+)?)', match.group(1))}
     habitat_bounds[habitat] = values
 
 def contains(habitat, x, z):
