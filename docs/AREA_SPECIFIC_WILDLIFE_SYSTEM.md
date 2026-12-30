@@ -22,3 +22,12 @@ The six authored subzones are retained as habitat identifiers in the area config
 ## Studio validation still required
 
 Validate that Enchanted Meadow population and behavior remain unchanged; verify that Mystic Woodland creates its dedicated spawn volume without spawning animals; verify that area-specific attraction and release do not move animals across area boundaries once a second roster is enabled; and profile mobile/server performance before enabling additional area populations.
+
+
+## Mystic Woodland approved wildlife roster
+- Ten ordinary species are registered: Woodland Mouse (Common), Forest Songbird (Common), Acorn Chipmunk (Common), Red Panda (Uncommon), River Otter (Uncommon), Forest Badger (Rare), Ruins Raccoon (Rare), Moon Moth (Epic), Shadow Lynx (Epic), and Runebound Wolf (Legendary).
+- Special roster entries: Moonveil Stag (Mythical) and Hollow Wisp (Secret).
+- Five wildlife habitats have local spawn bounds: Ancient Tree Grove, Whispering River, Moonlit Waterfall, Forgotten Ruins, and Hidden Cave. Naturalist Research Camp remains a research/observation location, not a primary spawn habitat.
+- Mystic Woodland is enabled with its own population cap of eight. Its spawn selection filters by canonical AreaId, so it cannot pull Enchanted Meadow species.
+- Hollow Wisp is present in the canonical animal database but has zero ordinary spawn weight because Secret rarity is disabled for normal weighted spawning. A dedicated special-encounter system is still required before it can appear in live gameplay.
+- The area remains non-playable until its throwing, encounter, collection and travel dependencies receive Studio validation.
