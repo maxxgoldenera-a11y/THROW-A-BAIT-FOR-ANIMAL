@@ -154,7 +154,7 @@ local function chooseSpawnAnimal(areaId)
     -- Apply each rarity's configured weight once across the tier, then divide
     -- that tier evenly among its species. Roster size cannot distort rarity odds.
     for animalId, data in pairs(AnimalDatabase) do
-        if (data.AreaId or data.Area) == (GameConfig.StartingAreaId or GameConfig.StartingArea) then
+        if (data.AreaId or data.Area) == areaId then
             local rarity = GameConfig.Rarities[data.Rarity]
             local tierWeight = rarity and rarity.SpawnWeight or 0
             local speciesCount = countByRarity[data.Rarity] or 0
