@@ -32,3 +32,10 @@ Validate that Enchanted Meadow population and behavior remain unchanged; verify 
 - Hollow Wisp is present in the canonical animal database but has zero ordinary spawn weight because Secret rarity is disabled for normal weighted spawning. A dedicated special-encounter system is still required before it can appear in live gameplay.
 - The area remains non-playable until its throwing, encounter, collection and travel dependencies receive Studio validation.
 - The newly entered Mystic Woodland BaseValue figures are provisional content placeholders for integration; they are not a finalized economy balance. Validate area progression, catch income and selling values in a dedicated economy simulation before treating them as final.
+
+
+## Static validation and current runtime boundary
+- GitHub Actions now runs `tools/validate_wildlife_rosters.py` before the Rojo build. It checks the approved 12-entry Mystic Woodland roster (10 ordinary + Mythical + Secret), rarity assignments, habitat mapping, movement profiles, model colors, habitat bounds, and special-spawn/playability gates.
+- Mystic Woodland remains non-playable. `EncounterService` still explicitly gates encounters to `GameConfig.StartingAreaId`; enabling area travel alone would not make throws/catches work there.
+- The map and spawn-zone builders are Studio-only scripts. A successful Rojo artifact does not prove that their generated Workspace instances exist in a published place.
+- Secret remains excluded from ordinary weighted spawning and needs a dedicated special-encounter source.
