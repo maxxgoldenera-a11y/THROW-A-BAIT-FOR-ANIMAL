@@ -13,6 +13,34 @@ local root = Instance.new("Folder")
 root.Name = "EnchantedMeadow_Generated"
 root.Parent = Workspace
 
+-- Register this area's spatial bounds for the central AreaService.
+local areaRuntimeRoot = Workspace:FindFirstChild("AreaRuntime")
+if not areaRuntimeRoot then
+    areaRuntimeRoot = Instance.new("Folder")
+    areaRuntimeRoot.Name = "AreaRuntime"
+    areaRuntimeRoot.Parent = Workspace
+end
+local meadowRuntime = areaRuntimeRoot:FindFirstChild("EnchantedMeadow")
+if not meadowRuntime then
+    meadowRuntime = Instance.new("Folder")
+    meadowRuntime.Name = "EnchantedMeadow"
+    meadowRuntime.Parent = areaRuntimeRoot
+end
+meadowRuntime:SetAttribute("Playable", true)
+if not meadowRuntime:FindFirstChild("AreaBounds") then
+    local bounds = Instance.new("Part")
+    bounds.Name = "AreaBounds"
+    bounds.Size = Vector3.new(520, 80, 520)
+    bounds.CFrame = CFrame.new(0, 20, 0)
+    bounds.Anchored = true
+    bounds.Transparency = 1
+    bounds.CanCollide = false
+    bounds.CanTouch = false
+    bounds.CanQuery = false
+    bounds:SetAttribute("AreaId", "EnchantedMeadow")
+    bounds.Parent = meadowRuntime
+end
+
 local function part(parent, name, size, cf, color, material, shape, transparency, collide)
     local p = Instance.new("Part")
     p.Name = name
