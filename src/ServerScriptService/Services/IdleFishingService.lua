@@ -57,7 +57,7 @@ local function chooseAnimal(areaId)
 
     -- Keep Idle Fishing's rarity mix independent of how many species a tier has.
     for animalId, animal in pairs(AnimalDatabase) do
-        if (animal.AreaId or animal.Area) == (GameConfig.StartingAreaId or GameConfig.StartingArea) then
+        if (animal.AreaId or animal.Area) == areaId then
             local tierWeight = GameConfig.IdleFishing.EligibleRarityWeights[animal.Rarity] or 0
             local speciesCount = countByRarity[animal.Rarity] or 0
             local weight = speciesCount > 0 and tierWeight / speciesCount or 0
