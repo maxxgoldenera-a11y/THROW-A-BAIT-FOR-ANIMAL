@@ -61,6 +61,27 @@ assert 'SpawnZoneName = "MysticWoodlandSpawnZone"' in mystic_config
 assert "MaxAnimals = 8" in mystic_config
 assert "NaturalistResearchCamp" not in habitats.values(), "Research camp must not be a spawn habitat"
 
+# Verify that each habitat's configured rectangle actually covers its authored
+# blockout landmark(s), rather than merely fitting inside the overall spawn zone.
+habitat_bounds = {}
+for habitat in {"AncientTreeGrove", "WhisperingRiver", "MoonlitWaterfall", "ForgottenRuins", "HiddenCave"}:
+    match = re.search(rf'{habitat}\\s*=\\s*\\{{([^}}]+)\\}}', mystic_config)
+    values = {k: float(v) for k, v in re.findall(r'(CenterX|CenterZ|HalfX|HalfZ)\\s*=\\s*(-?\\d+(?:\\.\\d+)?)', match.group(1))}
+    habitat_bounds[habitat] = values
+
+def contains(habitat, x, z):
+    b = habitat_bounds[habitat]
+    return abs(x - b["CenterX"]) <= b["HalfX"] and abs(z - b["CenterZ"]) <= b["HalfZ"]
+
+grove_trees = [(-165, -90), (-95, -155), (5, -165), (115, -130), (185, -35),
+               (-185, 70), (-95, 145), (35, 155), (155, 125)]
+assert sum(contains("AncientTreeGrove", x, z) for x, z in grove_trees) >= 2, "Ancient Tree Grove bounds miss its authored tree cluster"
+assert contains("WhisperingRiver", -25, -145) and contains("WhisperingRiver", -25, 145), "River habitat must cover both river segments"
+assert contains("MoonlitWaterfall", 170, -175) and contains("MoonlitWaterfall", 170, -112), "Waterfall habitat must cover cliff and pool"
+assert contains("ForgottenRuins", -165, 170), "Ruins habitat misses its authored landmark"
+assert contains("HiddenCave", 190, 155), "Cave habitat misses its authored entrance"
+assert not contains("MoonlitWaterfall", 150, 65), "Waterfall bounds must not overlap the research camp center"
+
 for habitat in {"AncientTreeGrove", "WhisperingRiver", "MoonlitWaterfall", "ForgottenRuins", "HiddenCave"}:
     match = re.search(rf'{habitat}\s*=\s*\{{([^}}]+)\}}', mystic_config)
     assert match, f"Missing bounds for habitat {habitat}"
