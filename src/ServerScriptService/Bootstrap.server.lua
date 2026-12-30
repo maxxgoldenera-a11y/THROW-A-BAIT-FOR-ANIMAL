@@ -13,6 +13,7 @@ local WildAnimalService = require(ServerScriptService.Services.WildAnimalService
 local SanctuaryService = require(ServerScriptService.Services.SanctuaryService)
 local IdleFishingService = require(ServerScriptService.Services.IdleFishingService)
 local WorldValidationService = require(ServerScriptService.Services.WorldValidationService)
+local AreaService = require(ServerScriptService.Services.AreaService)
 local EnvironmentService = require(ServerScriptService.Services.EnvironmentService)
 local MeadowPresentationService = require(ServerScriptService.Services.MeadowPresentationService)
 
@@ -107,6 +108,7 @@ EncounterService:Start()
 IdleFishingService:Start()
 ThrowingService:Start()
 WorldValidationService:Start()
+AreaService:Start()
 EnvironmentService:Start()
 MeadowPresentationService:Start()
 
