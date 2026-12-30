@@ -12,7 +12,7 @@ Source-level review of the approved Mystic Woodland wildlife roster, habitat pla
 - Mystic Woodland has its own spawn-zone name and population cap of eight.
 - Spawn candidate selection filters by canonical AreaId, preventing Enchanted Meadow species from entering the Mystic Woodland pool.
 - Secret has zero ordinary spawn weight; Hollow Wisp is registered but cannot appear through ordinary weighted spawning.
-- Mystic Woodland remains non-playable, preventing partially implemented area gameplay from being exposed.
+- Mystic Woodland's ambient wildlife roster is enabled in its own spawn volume for exploration/presentation, but the area remains non-playable; throwing, encounters, Idle Fishing, and travel stay blocked by server-side playability checks.
 - The existing Enchanted Meadow roster and its habitat mapping were not changed by the Mystic Woodland roster work.
 - GitHub Actions runs the new source-level wildlife validator and Rojo build successfully.
 
@@ -26,7 +26,7 @@ Source-level review of the approved Mystic Woodland wildlife roster, habitat pla
 7. Roblox Studio runtime checks are still required for model appearance, ground placement, collisions, movement boundaries, attraction, catch flow, and low-end mobile performance.
 
 ## Validation added
-`tools/validate_wildlife_rosters.py` runs in GitHub Actions before the Rojo build. It checks roster membership/counts, rarity allocation, habitat coverage, movement and color coverage, spawn-volume bounds, Secret spawn gating, and the non-playable/starting-area encounter guards.
+`tools/validate_wildlife_rosters.py` runs in GitHub Actions before the Rojo build. It checks roster membership/counts, rarity allocation, habitat coverage, movement and color coverage across all currently authored species, model PrimaryPart setup, per-area spawn isolation/population caps, spawn-volume bounds, Secret spawn gating, and the non-playable/starting-area encounter guards.
 
 ## Result
 Source-level implementation and CI validation: **PASS**. Multi-area throwing/encounter routing is area-ID based while preserving the server playability gate.
