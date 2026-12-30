@@ -9,6 +9,7 @@ local RodDatabase = require(ReplicatedStorage.Shared.RodDatabase)
 local DataService = require(ServerScriptService.Services.DataService)
 local AnimalCollectionService = require(ServerScriptService.Services.AnimalCollectionService)
 local WildAnimalService = require(ServerScriptService.Services.WildAnimalService)
+local AreaService = require(ServerScriptService.Services.AreaService)
 
 local EncounterService = {}
 local active = {}
@@ -123,8 +124,10 @@ function EncounterService:HasActiveEncounter(player)
     return active[player] ~= nil
 end
 
-function EncounterService:StartEncounter(player, landingPosition, luck, baitId)
+function EncounterService:StartEncounter(player, landingPosition, luck, baitId, areaId)
     if active[player] or typeof(landingPosition) ~= "Vector3" then return false end
+    if type(areaId) ~= "string" or not AreaService:IsPlayable(areaId)
+        or areaId ~= GameConfig.StartingAreaId then return false end
     local data = DataService:Get(player)
     local selectedBaitId = data and data.EquippedBait
     local bait = selectedBaitId and BaitDatabase[selectedBaitId]
@@ -140,6 +143,7 @@ function EncounterService:StartEncounter(player, landingPosition, luck, baitId)
         State = "Attracting",
         Luck = math.clamp(tonumber(luck) or 0, 0, 10),
         BaitId = selectedBaitId,
+        AreaId = areaId,
         AttractionRadius = attractionRadius,
         AttractionChance = attractionChance,
         AttractionToken = HttpService:GenerateGUID(false),
@@ -156,7 +160,7 @@ function EncounterService:StartEncounter(player, landingPosition, luck, baitId)
         end)
     end
     WildAnimalService:BeginAttraction(
-        landingPosition, attractionRadius, session.AttractionToken, (GameConfig.StartingAreaId or GameConfig.StartingArea)
+        landingPosition, attractionRadius, session.AttractionToken, session.AreaId
     )
     send(player, {
         Type = "Attracting",
@@ -174,7 +178,7 @@ function EncounterService:StartEncounter(player, landingPosition, luck, baitId)
         end
 
         local candidate = WildAnimalService:FindAndReserveNearby(
-            landingPosition, session.AttractionRadius, (GameConfig.StartingAreaId or GameConfig.StartingArea), session.Luck,
+            landingPosition, session.AttractionRadius, session.AreaId, session.Luck,
             session.AttractionToken
         )
         if not candidate then
