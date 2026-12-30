@@ -57,6 +57,28 @@ if not woodlandRuntime:FindFirstChild("AreaBounds") then
     bounds.Parent = woodlandRuntime
 end
 
+-- Dedicated wildlife volume for this area. Wildlife remains disabled in the
+-- per-area runtime config until a complete Mystic Woodland roster is approved.
+local spawnZones = Workspace:FindFirstChild("AnimalSpawnZones")
+if not spawnZones then
+    spawnZones = Instance.new("Folder")
+    spawnZones.Name = "AnimalSpawnZones"
+    spawnZones.Parent = Workspace
+end
+if not spawnZones:FindFirstChild("MysticWoodlandSpawnZone") then
+    local spawnZone = Instance.new("Part")
+    spawnZone.Name = "MysticWoodlandSpawnZone"
+    spawnZone.Size = Vector3.new(500, 1, 480)
+    spawnZone.CFrame = CFrame.new(CENTER + Vector3.new(0, 0.5, 0))
+    spawnZone.Anchored = true
+    spawnZone.Transparency = 1
+    spawnZone.CanCollide = false
+    spawnZone.CanTouch = false
+    spawnZone.CanQuery = false
+    spawnZone:SetAttribute("AreaId", "MysticWoodland")
+    spawnZone.Parent = spawnZones
+end
+
 local function part(parent, name, size, position, color, material, shape, transparency, collide)
     local p = Instance.new("Part")
     p.Name = name
