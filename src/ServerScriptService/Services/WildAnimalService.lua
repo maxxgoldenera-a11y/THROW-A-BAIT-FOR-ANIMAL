@@ -25,6 +25,18 @@ local animalMovementProfiles = {
     Bear = {Personality = "Heavy", WalkSpeed = 2.5, ApproachSpeed = 3.0, WanderRadius = 4, IdleMin = 5, IdleMax = 8},
     SpiritWolf = {Personality = "Swift", WalkSpeed = 8.0, ApproachSpeed = 10.0, WanderRadius = 15, IdleMin = 2, IdleMax = 4},
     VerdantStag = {Personality = "Regal", WalkSpeed = 5.5, ApproachSpeed = 6.8, WanderRadius = 11, IdleMin = 3, IdleMax = 6},
+    WoodlandMouse = {Personality = "Timid", WalkSpeed = 5.2, ApproachSpeed = 6.0, WanderRadius = 5, IdleMin = 3, IdleMax = 5},
+    ForestSongbird = {Personality = "Lively", WalkSpeed = 6.4, ApproachSpeed = 7.2, WanderRadius = 8, IdleMin = 2, IdleMax = 4},
+    AcornChipmunk = {Personality = "Playful", WalkSpeed = 7.0, ApproachSpeed = 8.2, WanderRadius = 9, IdleMin = 2, IdleMax = 4},
+    RedPanda = {Personality = "Gentle", WalkSpeed = 3.7, ApproachSpeed = 4.5, WanderRadius = 6, IdleMin = 4, IdleMax = 7},
+    RiverOtter = {Personality = "Curious", WalkSpeed = 5.5, ApproachSpeed = 6.8, WanderRadius = 8, IdleMin = 3, IdleMax = 5},
+    ForestBadger = {Personality = "Steady", WalkSpeed = 3.0, ApproachSpeed = 3.8, WanderRadius = 4, IdleMin = 5, IdleMax = 8},
+    RuinsRaccoon = {Personality = "Mischievous", WalkSpeed = 4.8, ApproachSpeed = 5.8, WanderRadius = 7, IdleMin = 3, IdleMax = 5},
+    MoonMoth = {Personality = "Drifting", WalkSpeed = 2.8, ApproachSpeed = 3.4, WanderRadius = 6, IdleMin = 4, IdleMax = 7},
+    ShadowLynx = {Personality = "Prowling", WalkSpeed = 6.8, ApproachSpeed = 8.4, WanderRadius = 10, IdleMin = 3, IdleMax = 5},
+    RuneboundWolf = {Personality = "Swift", WalkSpeed = 7.5, ApproachSpeed = 9.0, WanderRadius = 12, IdleMin = 3, IdleMax = 5},
+    MoonveilStag = {Personality = "Ethereal", WalkSpeed = 5.0, ApproachSpeed = 6.0, WanderRadius = 8, IdleMin = 4, IdleMax = 7},
+    HollowWisp = {Personality = "Spectral", WalkSpeed = 3.2, ApproachSpeed = 4.0, WanderRadius = 5, IdleMin = 5, IdleMax = 8},
 }
 
 local function getMovementProfile(animal)
@@ -40,7 +52,11 @@ end
 local function getEnvironmentalBehavior(animal, zone, profile)
     local position = animal:GetPivot().Position
     local localPosition = zone.CFrame:PointToObjectSpace(position)
-    local habitat = localPosition.X < 0 and "FlowerHills" or "MeadowEdge"
+    local areaId = animal:GetAttribute("AreaId")
+    local habitat = animal:GetAttribute("HabitatZone")
+    if areaId == "EnchantedMeadow" then
+        habitat = localPosition.X < 0 and "FlowerHills" or "MeadowEdge"
+    end
     local hour = Lighting.ClockTime
     local isNight = hour >= 19 or hour < 5
     local isDawnOrDusk = (hour >= 5 and hour < 8) or (hour >= 17 and hour < 19)
@@ -73,8 +89,25 @@ local function getEnvironmentalBehavior(animal, zone, profile)
         end
     elseif animalId == "Duck" or animalId == "Frog" then
         state = habitat == "MeadowEdge" and "Exploring" or "Foraging"
-    elseif animalId == "Bear" or animalId == "Hedgehog" then
+    elseif animalId == "Bear" or animalId == "Hedgehog" or animalId == "ForestBadger" then
         state, speedScale, radiusScale = "Foraging", 0.88, 0.78
+    elseif animalId == "RiverOtter" then
+        state = "Swimming"
+        if isNight then speedScale, radiusScale = 0.9, 0.85 end
+    elseif animalId == "MoonMoth" or animalId == "HollowWisp" then
+        state, speedScale, radiusScale = "Drifting", 0.78, 1.1
+    elseif animalId == "ShadowLynx" or animalId == "RuneboundWolf" then
+        state = isNight and "Prowling" or "Resting"
+        if isNight then speedScale, radiusScale = 1.12, 1.15 else speedScale, radiusScale, idleScale = 0.78, 0.75, 1.3 end
+    elseif animalId == "WoodlandMouse" or animalId == "AcornChipmunk" or animalId == "RuinsRaccoon" then
+        state = "Foraging"
+    elseif animalId == "ForestSongbird" then
+        state = isDawnOrDusk and "Singing" or "Perching"
+        if state == "Perching" then speedScale, radiusScale, idleScale = 0.8, 0.7, 1.25 end
+    elseif animalId == "RedPanda" then
+        state, speedScale, radiusScale = "Foraging", 0.9, 0.8
+    elseif animalId == "MoonveilStag" then
+        state = isDawnOrDusk and "Grazing" or (isNight and "Resting" or "Wandering")
     end
 
     if habitat == "FlowerHills" then
@@ -82,10 +115,14 @@ local function getEnvironmentalBehavior(animal, zone, profile)
             state = "Foraging"
             radiusScale *= 0.88
         end
-    else
-        if animalId == "Duck" or animalId == "Frog" then
-            radiusScale *= 1.12
-        end
+    elseif habitat == "MeadowEdge" then
+        if animalId == "Duck" or animalId == "Frog" then radiusScale *= 1.12 end
+    elseif habitat == "WhisperingRiver" then
+        if animalId == "RiverOtter" then radiusScale *= 1.18 end
+    elseif habitat == "MoonlitWaterfall" then
+        if animalId == "MoonMoth" then radiusScale *= 1.12 end
+    elseif habitat == "ForgottenRuins" then
+        if animalId == "RuinsRaccoon" or animalId == "WoodlandMouse" then radiusScale *= 0.9 end
     end
 
     if weather == "Misty" then
@@ -119,6 +156,18 @@ local animalColors = {
     Bear = Color3.fromRGB(123, 82, 58),
     SpiritWolf = Color3.fromRGB(143, 174, 196),
     VerdantStag = Color3.fromRGB(106, 180, 111),
+    WoodlandMouse = Color3.fromRGB(153, 126, 104),
+    ForestSongbird = Color3.fromRGB(93, 158, 132),
+    AcornChipmunk = Color3.fromRGB(184, 119, 66),
+    RedPanda = Color3.fromRGB(181, 91, 61),
+    RiverOtter = Color3.fromRGB(119, 103, 88),
+    ForestBadger = Color3.fromRGB(112, 105, 93),
+    RuinsRaccoon = Color3.fromRGB(105, 111, 119),
+    MoonMoth = Color3.fromRGB(174, 193, 220),
+    ShadowLynx = Color3.fromRGB(76, 83, 103),
+    RuneboundWolf = Color3.fromRGB(94, 131, 151),
+    MoonveilStag = Color3.fromRGB(185, 205, 198),
+    HollowWisp = Color3.fromRGB(135, 224, 207),
 }
 local cream = Color3.fromRGB(245, 230, 202)
 local dark = Color3.fromRGB(48, 42, 40)
@@ -189,10 +238,19 @@ local function randomPosition(zone, animalId, areaId)
     local habitat = getPreferredHabitat(animalId, areaId)
     local habitatConfig = areaConfig.Habitats and areaConfig.Habitats[habitat]
     local side = habitatConfig and habitatConfig.Side or 0
-    local localX = side < 0 and -math.random() * math.max(2, halfX - 2)
-        or side > 0 and math.random() * math.max(2, halfX - 2)
-        or (math.random() * 2 - 1) * halfX
-    local localZ = (math.random() * 2 - 1) * halfZ
+    local localX, localZ
+    if habitatConfig and habitatConfig.CenterX and habitatConfig.CenterZ
+        and habitatConfig.HalfX and habitatConfig.HalfZ then
+        localX = math.clamp(habitatConfig.CenterX + (math.random() * 2 - 1) * habitatConfig.HalfX,
+            -halfX, halfX)
+        localZ = math.clamp(habitatConfig.CenterZ + (math.random() * 2 - 1) * habitatConfig.HalfZ,
+            -halfZ, halfZ)
+    else
+        localX = side < 0 and -math.random() * math.max(2, halfX - 2)
+            or side > 0 and math.random() * math.max(2, halfX - 2)
+            or (math.random() * 2 - 1) * halfX
+        localZ = (math.random() * 2 - 1) * halfZ
+    end
     if areaId == "EnchantedMeadow" and habitat == "FlowerHills" then
         localZ = math.random(-math.min(halfZ - 2, 45), math.max(2, halfZ - 2))
     end
@@ -462,18 +520,25 @@ local function wanderAnimal(animal, zone)
             animal:PivotTo(base)
 
             local localPosition = zone.CFrame:PointToObjectSpace(animal:GetPivot().Position)
+            local areaId = animal:GetAttribute("AreaId")
+            local areaConfig = WildlifeAreaDatabase[areaId] or {}
+            local habitatConfig = areaConfig.Habitats and areaConfig.Habitats[animal:GetAttribute("HabitatZone")]
             local habitatMinX, habitatMaxX = -zone.Size.X * 0.5 + 2, zone.Size.X * 0.5 - 2
-            if animal:GetAttribute("HabitatZone") == "FlowerHills" then
-                habitatMaxX = -2
-            else
-                habitatMinX = 2
+            local habitatMinZ, habitatMaxZ = -zone.Size.Z * 0.5 + 2, zone.Size.Z * 0.5 - 2
+            if habitatConfig and habitatConfig.CenterX and habitatConfig.CenterZ
+                and habitatConfig.HalfX and habitatConfig.HalfZ then
+                habitatMinX = math.clamp(habitatConfig.CenterX - habitatConfig.HalfX, -zone.Size.X * 0.5 + 2, zone.Size.X * 0.5 - 2)
+                habitatMaxX = math.clamp(habitatConfig.CenterX + habitatConfig.HalfX, -zone.Size.X * 0.5 + 2, zone.Size.X * 0.5 - 2)
+                habitatMinZ = math.clamp(habitatConfig.CenterZ - habitatConfig.HalfZ, -zone.Size.Z * 0.5 + 2, zone.Size.Z * 0.5 - 2)
+                habitatMaxZ = math.clamp(habitatConfig.CenterZ + habitatConfig.HalfZ, -zone.Size.Z * 0.5 + 2, zone.Size.Z * 0.5 - 2)
+            elseif areaId == "EnchantedMeadow" then
+                if animal:GetAttribute("HabitatZone") == "FlowerHills" then habitatMaxX = -2
+                else habitatMinX = 2 end
             end
             local targetLocal = Vector3.new(
-                math.clamp(localPosition.X + (math.random() * 2 - 1) * behavior.WanderRadius,
-                    habitatMinX, habitatMaxX),
+                math.clamp(localPosition.X + (math.random() * 2 - 1) * behavior.WanderRadius, habitatMinX, habitatMaxX),
                 localPosition.Y,
-                math.clamp(localPosition.Z + (math.random() * 2 - 1) * behavior.WanderRadius,
-                    -zone.Size.Z * 0.5 + 2, zone.Size.Z * 0.5 - 2)
+                math.clamp(localPosition.Z + (math.random() * 2 - 1) * behavior.WanderRadius, habitatMinZ, habitatMaxZ)
             )
             local target = zone.CFrame:PointToWorldSpace(targetLocal)
             local current = animal:GetPivot()
