@@ -13,9 +13,8 @@ local lastTravel = {}
 local REQUEST_COOLDOWN = 0.75
 local TRAVEL_COOLDOWN = 3
 
-local remotes = ReplicatedStorage:WaitForChild("Remotes")
-local requestRemote = remotes:WaitForChild("RequestAreaTravel")
-local updateRemote = remotes:WaitForChild("AreaTravelUpdated")
+local requestRemote
+local updateRemote
 
 local function isAreaDefinition(areaId)
     local definition = type(areaId) == "string" and AreaDatabase[areaId]
@@ -153,6 +152,11 @@ local function onRequest(player, action, areaId)
 end
 
 function AreaTravelService:Start()
+    -- Bootstrap requires services before it creates runtime remotes, so resolve
+    -- these only when Start is called after the remote setup phase.
+    local remotes = ReplicatedStorage:WaitForChild("Remotes")
+    requestRemote = remotes:WaitForChild("RequestAreaTravel")
+    updateRemote = remotes:WaitForChild("AreaTravelUpdated")
     requestRemote.OnServerEvent:Connect(onRequest)
     Players.PlayerRemoving:Connect(function(player)
         lastRequest[player] = nil
