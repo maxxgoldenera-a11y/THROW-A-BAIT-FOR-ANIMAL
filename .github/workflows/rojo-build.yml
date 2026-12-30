@@ -22,6 +22,9 @@ jobs:
       - name: Prepare build directory
         run: mkdir -p build
 
+      - name: Validate Mystic Woodland wildlife configuration
+        run: python3 tools/validate_wildlife_rosters.py
+
       - name: Build Roblox place file
         run: rojo build default.project.json --output build/ThrowABaitForAnimal.rbxlx
 
