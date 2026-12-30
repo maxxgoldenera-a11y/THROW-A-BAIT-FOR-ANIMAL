@@ -10,6 +10,7 @@ local RodDatabase = require(ReplicatedStorage.Shared.RodDatabase)
 local DataService = require(ServerScriptService.Services.DataService)
 local AnimalCollectionService = require(ServerScriptService.Services.AnimalCollectionService)
 local EncounterService = require(ServerScriptService.Services.EncounterService)
+local AreaService = require(ServerScriptService.Services.AreaService)
 
 local IdleFishingService = {}
 local active = {}
@@ -21,9 +22,12 @@ local function notify(player, payload)
     if remote and player.Parent then remote:FireClient(player, payload) end
 end
 
-local function findNearbySpot(root)
+local function findNearbySpot(root, areaId)
     local rootFolder = Workspace:FindFirstChild("IdleFishingSpots")
-    local areaFolder = rootFolder and rootFolder:FindFirstChild(GameConfig.StartingArea)
+    local areaFolder = rootFolder and rootFolder:FindFirstChild(areaId)
+    if not areaFolder and areaId == GameConfig.StartingAreaId then
+        areaFolder = rootFolder and rootFolder:FindFirstChild(GameConfig.StartingArea)
+    end
     if not areaFolder then return nil end
     local closest, closestDistance
     for _, item in ipairs(areaFolder:GetDescendants()) do
@@ -41,12 +45,12 @@ local function findNearbySpot(root)
     return closest
 end
 
-local function chooseAnimal()
+local function chooseAnimal(areaId)
     local candidates = {}
     local totalWeight = 0
     local countByRarity = {}
     for _, animal in pairs(AnimalDatabase) do
-        if (animal.AreaId or animal.Area) == (GameConfig.StartingAreaId or GameConfig.StartingArea) then
+        if (animal.AreaId or animal.Area) == areaId then
             countByRarity[animal.Rarity] = (countByRarity[animal.Rarity] or 0) + 1
         end
     end
@@ -123,6 +127,10 @@ end
 local function validateSession(player, session)
     local data = DataService:Get(player)
     if not data then return false, "Player data is unavailable." end
+    local areaContext = AreaService:GetAreaForPlayer(player)
+    if not areaContext or not areaContext.IsPlayable or areaContext.Id ~= session.AreaId then
+        return false, "You left this area's playable boundary."
+    end
     if AnimalCollectionService:IsFull(player) then return false, "Animal collection is full." end
     if EncounterService:HasActiveEncounter(player) then return false, "An active catch encounter has started." end
     if not data.EquippedRod or not RodDatabase[data.EquippedRod]
@@ -146,7 +154,7 @@ local function awardCycle(player, session)
     local valid, dataOrReason = validateSession(player, session)
     if not valid then stop(player, dataOrReason) return false end
     local data = dataOrReason
-    local candidate = chooseAnimal()
+    local candidate = chooseAnimal(session.AreaId)
     if not candidate then stop(player, "No eligible animals are configured for this area.") return false end
 
     local record = AnimalCollectionService:AddCaughtAnimal(player, candidate.Id)
@@ -216,13 +224,19 @@ function IdleFishingService:Start()
             return
         end
 
-        local spot = findNearbySpot(root)
+        local areaContext = AreaService:GetAreaForPlayer(player)
+        if not areaContext or not areaContext.IsPlayable then
+            notify(player, {Type = "Error", Message = "This area is not available for Idle Fishing yet."})
+            return
+        end
+
+        local spot = findNearbySpot(root, areaContext.Id)
         if not spot then
             notify(player, {Type = "Error", Message = "Move close to a marked Idle Fishing Spot first."})
             return
         end
 
-        local session = {Spot = spot, Cycles = 0}
+        local session = {Spot = spot, Cycles = 0, AreaId = areaContext.Id}
         active[player] = session
         session.DiedConnection = humanoid.Died:Connect(function()
             if active[player] == session then
