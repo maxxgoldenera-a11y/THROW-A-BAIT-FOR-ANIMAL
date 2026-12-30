@@ -42,9 +42,17 @@ for animal_id in mystic:
 
 movement_block = service.split("local animalMovementProfiles = {", 1)[1].split("\n}", 1)[0]
 colors_block = service.split("local animalColors = {", 1)[1].split("\n}", 1)[0]
-for animal_id in mystic:
+all_animal_ids = {animal_id for animal_id, _name, _rarity, _area_id in rows}
+for animal_id in all_animal_ids:
     assert re.search(rf'\b{re.escape(animal_id)}\s*=', movement_block), f"No movement profile for {animal_id}"
     assert re.search(rf'\b{re.escape(animal_id)}\s*=', colors_block), f"No model color for {animal_id}"
+
+assert 'model.PrimaryPart = root' in service, "Generated wildlife models need a PrimaryPart"
+assert 'model:SetAttribute("AreaId", candidate.Data.AreaId or candidate.Data.Area)' in service
+assert 'if areaConfig.Enabled == true then' in service, "Per-area population loop must honor Enabled"
+assert 'countZoneAnimals(folder, areaId) < maximum' in service, "Per-area population cap is missing"
+assert 'if (data.AreaId or data.Area) == areaId then' in service, "Spawn candidates must be filtered by active area"
+assert 'if (animal.AreaId or animal.Area) == areaId then' in read("src/ServerScriptService/Services/IdleFishingService.lua"), "Idle Fishing candidates must be filtered by active area"
 
 assert "MysticWoodland = {" in wildlife
 mystic_config = wildlife.split("MysticWoodland = {", 1)[1].split("\n    },", 1)[0]
@@ -67,7 +75,7 @@ assert 'SetAttribute("Playable", false)' in builder, "Mystic Woodland must remai
 assert "areaId ~= GameConfig.StartingAreaId" not in encounter, "Encounter service must not hard-code the starting area"
 
 print("Mystic Woodland wildlife static validation: PASS")
-print("12 roster entries (10 ordinary + 1 Mythical + 1 Secret), habitat coverage, movement/color coverage, spawn bounds and gating checks passed.")
+print("12 Mystic entries (10 ordinary + 1 Mythical + 1 Secret), all-roster movement/color coverage, habitat bounds, area isolation and gating checks passed.")
 
 throwing_service = read("src/ServerScriptService/Services/ThrowingService.lua")
 assert "getThrowingZone(root, areaContext.Id)" in throwing_service, "Throwing must resolve the active area's zone"
