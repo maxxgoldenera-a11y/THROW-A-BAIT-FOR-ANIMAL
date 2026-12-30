@@ -461,7 +461,7 @@ For each test session record: date, Roblox Studio version, test place / branch, 
 - [ ] Confirm each animal's AreaId selects the correct spawn volume for ambient wandering, attraction movement, release, and cleanup.
 - [ ] Confirm an area cannot select a species whose canonical AnimalDatabase AreaId belongs to another area.
 - [ ] Confirm Mystic WoodlandSpawnZone is created under Workspace/AnimalSpawnZones and carries AreaId=MysticWoodland.
-- [ ] Confirm Mystic Woodland wildlife remains disabled and spawns zero animals until its own roster is authored and approved.
+- [ ] Confirm Mystic Woodland's authored wildlife roster spawns only inside `MysticWoodlandSpawnZone` while the area remains non-playable; throwing, encounters, Idle Fishing, and travel must still be rejected.
 - [ ] Confirm no increase to the global population cap and no changes to catch rewards, rarity, EXP, or encounter selection.
 - [ ] Profile both areas after a second roster is enabled; record server time, memory, instance count, and mobile frame performance.
 
