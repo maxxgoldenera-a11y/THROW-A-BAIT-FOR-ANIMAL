@@ -425,3 +425,12 @@ For each test session record: date, Roblox Studio version, test place / branch, 
 - [ ] Confirm existing GreenMeadow throwing, encounter, wildlife, and Idle Fishing behavior remains unchanged.
 - [ ] Confirm Mystic Woodland cannot start gameplay until its roster and per-area service dependencies are implemented.
 - [ ] Record Studio Output registry summary and any warnings/errors.
+
+- [ ] Confirm ThrowingService resolves the player's area on the server and rejects positions outside registered playable bounds.
+- [ ] Confirm ThrowingService passes the resolved AreaId into EncounterService.
+- [ ] Confirm EncounterService stores the area ID and uses it for attraction and nearby-animal selection.
+- [ ] Confirm EncounterService rejects unknown, unregistered, non-playable, or currently unsupported area IDs.
+- [ ] Confirm Idle Fishing chooses only animals assigned to the session's area.
+- [ ] Confirm Idle Fishing stops if the player leaves the playable area or enters a different area during a session.
+- [ ] Confirm Enchanted Meadow still uses the legacy GreenMeadow throwing and Idle Fishing folders without changing existing reward behavior.
+- [ ] Confirm Mystic Woodland remains blocked from throwing, encounters, and Idle Fishing while Playable=false.
