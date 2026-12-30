@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Static consistency checks for the implemented Mystic Woodland wildlife slice."""
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+
+def read(path):
+    return (ROOT / path).read_text(encoding="utf-8")
+
+animal = read("src/ReplicatedStorage/Shared/AnimalDatabase.lua")
+wildlife = read("src/ReplicatedStorage/Shared/WildlifeAreaDatabase.lua")
+service = read("src/ServerScriptService/Services/WildAnimalService.lua")
+config = read("src/ReplicatedStorage/Shared/GameConfig.lua")
+area = read("src/ReplicatedStorage/Shared/AreaDatabase.lua")
+builder = read("src/ServerScriptService/MysticWoodlandBuilder.server.lua")
+encounter = read("src/ServerScriptService/Services/EncounterService.lua")
+
+rows = re.findall(
+    r'^\s*(\w+)\s*=\s*\{DisplayName\s*=\s*"([^"]+)",\s*Rarity\s*=\s*"([^"]+)",\s*AreaId\s*=\s*"([^"]+)"',
+    animal, re.M
+)
+mystic = {animal_id: rarity for animal_id, _name, rarity, area_id in rows if area_id == "MysticWoodland"}
+expected = {
+    "WoodlandMouse": "Common", "ForestSongbird": "Common", "AcornChipmunk": "Common",
+    "RedPanda": "Uncommon", "RiverOtter": "Uncommon",
+    "ForestBadger": "Rare", "RuinsRaccoon": "Rare",
+    "MoonMoth": "Epic", "ShadowLynx": "Epic", "RuneboundWolf": "Legendary",
+    "MoonveilStag": "Mythical", "HollowWisp": "Secret",
+}
+assert mystic == expected, f"Mystic Woodland roster mismatch: {mystic}"
+ordinary = {k: v for k, v in mystic.items() if v not in {"Mythical", "Secret"}}
+assert len(ordinary) == 10, f"Expected 10 ordinary species, found {len(ordinary)}"
+assert sum(v == "Mythical" for v in mystic.values()) == 1
+assert sum(v == "Secret" for v in mystic.values()) == 1
+
+habitat_block = wildlife.split("local AnimalHabitats = {", 1)[1].split("\n}", 1)[0]
+habitats = dict(re.findall(r'(\w+)\s*=\s*"([^"]+)"', habitat_block))
+for animal_id in mystic:
+    assert animal_id in habitats, f"No habitat assigned to {animal_id}"
+
+movement_block = service.split("local animalMovementProfiles = {", 1)[1].split("\n}", 1)[0]
+colors_block = service.split("local animalColors = {", 1)[1].split("\n}", 1)[0]
+for animal_id in mystic:
+    assert re.search(rf'\b{re.escape(animal_id)}\s*=', movement_block), f"No movement profile for {animal_id}"
+    assert re.search(rf'\b{re.escape(animal_id)}\s*=', colors_block), f"No model color for {animal_id}"
+
+assert "MysticWoodland = {" in wildlife
+mystic_config = wildlife.split("MysticWoodland = {", 1)[1].split("\n    },", 1)[0]
+assert "Enabled = true" in mystic_config
+assert 'SpawnZoneName = "MysticWoodlandSpawnZone"' in mystic_config
+assert "MaxAnimals = 8" in mystic_config
+assert "NaturalistResearchCamp" not in habitats.values(), "Research camp must not be a spawn habitat"
+
+for habitat in {"AncientTreeGrove", "WhisperingRiver", "MoonlitWaterfall", "ForgottenRuins", "HiddenCave"}:
+    match = re.search(rf'{habitat}\s*=\s*\{{([^}}]+)\}}', mystic_config)
+    assert match, f"Missing bounds for habitat {habitat}"
+    values = {k: float(v) for k, v in re.findall(r'(CenterX|CenterZ|HalfX|HalfZ)\s*=\s*(-?\d+(?:\.\d+)?)', match.group(1))}
+    assert set(values) == {"CenterX", "CenterZ", "HalfX", "HalfZ"}, f"Incomplete bounds for {habitat}"
+    assert abs(values["CenterX"]) + values["HalfX"] <= 248, f"{habitat} X bounds exceed spawn volume"
+    assert abs(values["CenterZ"]) + values["HalfZ"] <= 238, f"{habitat} Z bounds exceed spawn volume"
+
+assert re.search(r'Secret\s*=\s*\{[^}]*SpawnWeight\s*=\s*0', config), "Secret must remain disabled in ordinary weighted spawns"
+assert 'MysticWoodland = {' in area and 'RosterTarget = 10, MythicalTarget = 1, SecretTarget = 1' in area
+assert 'SetAttribute("Playable", false)' in builder, "Mystic Woodland must remain non-playable pending full gameplay validation"
+assert 'areaId ~= GameConfig.StartingAreaId' in encounter, "Encounter service currently gates gameplay to the starting area"
+
+print("Mystic Woodland wildlife static validation: PASS")
+print("12 roster entries (10 ordinary + 1 Mythical + 1 Secret), habitat coverage, movement/color coverage, spawn bounds and gating checks passed.")
