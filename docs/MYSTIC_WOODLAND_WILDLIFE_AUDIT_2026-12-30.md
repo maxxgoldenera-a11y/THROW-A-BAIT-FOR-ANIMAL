@@ -17,17 +17,18 @@ Source-level review of the approved Mystic Woodland wildlife roster, habitat pla
 - GitHub Actions runs the new source-level wildlife validator and Rojo build successfully.
 
 ## Integration blockers before Mystic Woodland can become playable
-1. `EncounterService` currently rejects encounters unless the resolved area equals `GameConfig.StartingAreaId`. This must be migrated to a validated per-area encounter configuration before Mystic Woodland can support throwing and catching.
-2. The area needs its own throwing platform and landing surface, plus any required fishing/idle spots and their server-side validation.
-3. Area travel must remain disabled for Mystic Woodland until all gameplay dependencies and spawn geometry are validated together.
-4. Hollow Wisp requires a dedicated special-encounter trigger/eligibility flow. Do not enable Secret in the ordinary rarity-weight table.
-5. The generated map and spawn-zone instances are created by Studio-only builders. A Rojo build artifact does not prove these instances have been generated and saved into a playable place.
-6. Roblox Studio runtime checks are still required for model appearance, ground placement, collisions, movement boundaries, attraction, catch flow, and low-end mobile performance.
+1. ThrowingService now resolves platforms and landing surfaces by the player's server-resolved area ID, retaining the legacy `GreenMeadow` folder mapping for Enchanted Meadow.
+2. EncounterService now accepts any server-registered playable area instead of hard-coding the starting area. Server playability checks remain mandatory.
+3. Mystic Woodland still needs its own throwing platform and landing surface, plus any required fishing/idle spots and their server-side validation.
+4. Area travel must remain disabled for Mystic Woodland until all gameplay dependencies and spawn geometry are validated together.
+5. Hollow Wisp requires a dedicated special-encounter trigger/eligibility flow. Do not enable Secret in the ordinary rarity-weight table.
+6. The generated map and spawn-zone instances are created by Studio-only builders. A Rojo build artifact does not prove these instances have been generated and saved into a playable place.
+7. Roblox Studio runtime checks are still required for model appearance, ground placement, collisions, movement boundaries, attraction, catch flow, and low-end mobile performance.
 
 ## Validation added
 `tools/validate_wildlife_rosters.py` runs in GitHub Actions before the Rojo build. It checks roster membership/counts, rarity allocation, habitat coverage, movement and color coverage, spawn-volume bounds, Secret spawn gating, and the non-playable/starting-area encounter guards.
 
 ## Result
-Source-level implementation and CI validation: **PASS**.
+Source-level implementation and CI validation: **PASS**. Multi-area throwing/encounter routing is area-ID based while preserving the server playability gate.
 Roblox Studio runtime and gameplay validation: **PENDING**.
 Mystic Woodland playable status: **NOT ENABLED**.
