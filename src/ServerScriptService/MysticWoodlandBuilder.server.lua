@@ -1,6 +1,6 @@
 -- Studio-only, non-destructive first-pass blockout for Mystic Woodland.
 -- Positioned beside Enchanted Meadow so both Nature Realm areas form one landmass.
--- This is exploration geometry only; gameplay routing/spawns remain Meadow-only.
+-- This is exploration geometry plus a dedicated wildlife spawn volume. The area remains non-playable until its throwing and encounter gameplay dependencies are implemented and validated.
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 local TweenService = game:GetService("TweenService")
@@ -57,8 +57,8 @@ if not woodlandRuntime:FindFirstChild("AreaBounds") then
     bounds.Parent = woodlandRuntime
 end
 
--- Dedicated wildlife volume for this area. Wildlife remains disabled in the
--- per-area runtime config until a complete Mystic Woodland roster is approved.
+-- Dedicated wildlife volume for this area. The approved area-specific roster
+-- is enabled by WildlifeAreaDatabase; this volume is not a throwing/landing zone.
 local spawnZones = Workspace:FindFirstChild("AnimalSpawnZones")
 if not spawnZones then
     spawnZones = Instance.new("Folder")
