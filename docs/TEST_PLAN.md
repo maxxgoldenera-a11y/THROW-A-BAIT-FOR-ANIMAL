@@ -464,3 +464,17 @@ For each test session record: date, Roblox Studio version, test place / branch, 
 - [ ] Confirm Mystic Woodland wildlife remains disabled and spawns zero animals until its own roster is authored and approved.
 - [ ] Confirm no increase to the global population cap and no changes to catch rewards, rarity, EXP, or encounter selection.
 - [ ] Profile both areas after a second roster is enabled; record server time, memory, instance count, and mobile frame performance.
+
+
+## Mystic Woodland wildlife roster and habitats
+- [ ] Confirm exactly ten ordinary Mystic Woodland species and the two registered special entries exist in AnimalDatabase with AreaId=MysticWoodland.
+- [ ] Confirm the ten ordinary species have the approved rarity assignments and their preferred habitat assignments.
+- [ ] Confirm Mystic Woodland wildlife is enabled and never exceeds its area cap of eight.
+- [ ] Confirm every spawned Mystic Woodland animal remains inside its configured habitat-local X/Z bounds during spawn and wandering.
+- [ ] Confirm Whispering River, Moonlit Waterfall, Forgotten Ruins, Hidden Cave, and Ancient Tree Grove positions align with the corresponding blockout subzones.
+- [ ] Confirm Naturalist Research Camp does not become a primary wildlife spawn habitat.
+- [ ] Confirm Hollow Wisp is not selected by ordinary weighted spawning while Secret SpawnWeight remains zero.
+- [ ] Confirm Moonveil Stag can only enter ordinary weighted selection through its configured Mythical tier weight.
+- [ ] Confirm Enchanted Meadow's original 12 species, spawn weights, habitat placement and cap remain unchanged.
+- [ ] Confirm all spawned animals retain their AreaId through attraction, reservation, release and cleanup.
+- [ ] Record Studio runtime evidence; a successful Rojo build alone does not validate spawn positions, visuals or behavior.
