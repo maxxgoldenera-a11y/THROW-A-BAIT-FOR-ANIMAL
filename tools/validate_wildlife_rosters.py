@@ -64,7 +64,7 @@ for habitat in {"AncientTreeGrove", "WhisperingRiver", "MoonlitWaterfall", "Forg
 assert re.search(r'Secret\s*=\s*\{[^}]*SpawnWeight\s*=\s*0', config), "Secret must remain disabled in ordinary weighted spawns"
 assert 'MysticWoodland = {' in area and 'RosterTarget = 10, MythicalTarget = 1, SecretTarget = 1' in area
 assert 'SetAttribute("Playable", false)' in builder, "Mystic Woodland must remain non-playable pending full gameplay validation"
-assert 'areaId ~= GameConfig.StartingAreaId' in encounter, "Encounter service currently gates gameplay to the starting area"
+assert "areaId ~= GameConfig.StartingAreaId" not in encounter, "Encounter service must not hard-code the starting area"
 
 print("Mystic Woodland wildlife static validation: PASS")
 print("12 roster entries (10 ordinary + 1 Mythical + 1 Secret), habitat coverage, movement/color coverage, spawn bounds and gating checks passed.")
