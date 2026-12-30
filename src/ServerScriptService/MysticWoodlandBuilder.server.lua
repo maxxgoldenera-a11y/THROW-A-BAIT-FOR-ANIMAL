@@ -15,6 +15,35 @@ local root = Instance.new("Folder")
 root.Name = "MysticWoodland_Generated"
 root.Parent = Workspace
 
+-- Register spatial bounds, but keep gameplay disabled until its roster and
+-- per-area gameplay dependencies are implemented and validated.
+local areaRuntimeRoot = Workspace:FindFirstChild("AreaRuntime")
+if not areaRuntimeRoot then
+    areaRuntimeRoot = Instance.new("Folder")
+    areaRuntimeRoot.Name = "AreaRuntime"
+    areaRuntimeRoot.Parent = Workspace
+end
+local woodlandRuntime = areaRuntimeRoot:FindFirstChild("MysticWoodland")
+if not woodlandRuntime then
+    woodlandRuntime = Instance.new("Folder")
+    woodlandRuntime.Name = "MysticWoodland"
+    woodlandRuntime.Parent = areaRuntimeRoot
+end
+woodlandRuntime:SetAttribute("Playable", false)
+if not woodlandRuntime:FindFirstChild("AreaBounds") then
+    local bounds = Instance.new("Part")
+    bounds.Name = "AreaBounds"
+    bounds.Size = Vector3.new(560, 80, 540)
+    bounds.CFrame = CFrame.new(CENTER + Vector3.new(0, 20, 0))
+    bounds.Anchored = true
+    bounds.Transparency = 1
+    bounds.CanCollide = false
+    bounds.CanTouch = false
+    bounds.CanQuery = false
+    bounds:SetAttribute("AreaId", "MysticWoodland")
+    bounds.Parent = woodlandRuntime
+end
+
 local function part(parent, name, size, position, color, material, shape, transparency, collide)
     local p = Instance.new("Part")
     p.Name = name
