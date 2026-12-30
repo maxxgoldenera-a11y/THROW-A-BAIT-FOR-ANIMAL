@@ -27,6 +27,19 @@ if not meadowRuntime then
     meadowRuntime.Parent = areaRuntimeRoot
 end
 meadowRuntime:SetAttribute("Playable", true)
+if not meadowRuntime:FindFirstChild("AreaSpawn") then
+    local areaSpawn = Instance.new("Part")
+    areaSpawn.Name = "AreaSpawn"
+    areaSpawn.Size = Vector3.new(8, 1, 8)
+    areaSpawn.CFrame = CFrame.new(0, 4, 25)
+    areaSpawn.Anchored = true
+    areaSpawn.Transparency = 1
+    areaSpawn.CanCollide = false
+    areaSpawn.CanTouch = false
+    areaSpawn.CanQuery = false
+    areaSpawn:SetAttribute("AreaId", "EnchantedMeadow")
+    areaSpawn.Parent = meadowRuntime
+end
 if not meadowRuntime:FindFirstChild("AreaBounds") then
     local bounds = Instance.new("Part")
     bounds.Name = "AreaBounds"
