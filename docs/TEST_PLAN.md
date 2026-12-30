@@ -411,3 +411,17 @@ For each test session record: date, Roblox Studio version, test place / branch, 
 - [ ] Confirm the builder does not alter or replace Enchanted Meadow or existing Workspace content.
 - [ ] Confirm Mystic Woodland remains exploration-only; no current GreenMeadow gameplay service accidentally spawns wildlife or enables throws there.
 - [ ] Record Studio version, device, screenshots, Output warnings/errors, and pass/fail evidence before accepting the blockout.
+
+
+## Multi-Area runtime registry
+- [ ] Confirm `AreaService` reports the Enchanted Meadow runtime registration and its Playable state.
+- [ ] Confirm Mystic Woodland is spatially registered but remains non-playable.
+- [ ] Confirm areas without an `AreaRuntime/<AreaId>/AreaBounds` part are not spatially registered.
+- [ ] Confirm `GetAreaAtPosition` resolves positions inside each registered bounds volume.
+- [ ] Confirm positions outside every registered bounds volume return no area.
+- [ ] Confirm overlapping bounds resolve to the nearest bounds center, with area order as deterministic tie-breaker.
+- [ ] Confirm missing or false Playable attributes never enable gameplay.
+- [ ] Confirm area metadata lookup rejects unknown IDs.
+- [ ] Confirm existing GreenMeadow throwing, encounter, wildlife, and Idle Fishing behavior remains unchanged.
+- [ ] Confirm Mystic Woodland cannot start gameplay until its roster and per-area service dependencies are implemented.
+- [ ] Record Studio Output registry summary and any warnings/errors.
