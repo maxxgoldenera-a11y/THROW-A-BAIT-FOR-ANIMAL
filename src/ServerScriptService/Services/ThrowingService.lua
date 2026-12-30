@@ -16,9 +16,10 @@ local lastThrowAt = {}
 local THROW_COOLDOWN = 2
 local BAIT_LIFETIME = 18
 
-local function getThrowingZone(root)
+local function getThrowingZone(root, areaId)
     local zones = workspace:FindFirstChild("ThrowingZones")
-    local area = zones and zones:FindFirstChild(GameConfig.StartingArea)
+    local folderName = areaId == GameConfig.StartingAreaId and GameConfig.StartingArea or areaId
+    local area = type(folderName) == "string" and zones and zones:FindFirstChild(folderName)
     local platform = area and area:FindFirstChild("ThrowingPlatform")
     local landing = area and area:FindFirstChild("LandingSurface")
     if not platform or not platform:IsA("BasePart") or not landing or not landing:IsA("BasePart") then
@@ -101,7 +102,7 @@ function ThrowingService:Start()
             throwResult:FireClient(player, false, "You are outside a registered area.")
             return
         end
-        if not areaContext.IsPlayable or areaContext.Id ~= GameConfig.StartingAreaId then
+        if not areaContext.IsPlayable then
             throwResult:FireClient(player, false, "Gameplay is not available in this area yet.")
             return
         end
@@ -113,7 +114,7 @@ function ThrowingService:Start()
             return
         end
 
-        local _, landingSurface, zoneError = getThrowingZone(root)
+        local _, landingSurface, zoneError = getThrowingZone(root, areaContext.Id)
         if zoneError then
             throwResult:FireClient(player, false, zoneError)
             return
