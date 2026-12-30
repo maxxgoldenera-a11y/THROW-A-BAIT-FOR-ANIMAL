@@ -111,6 +111,7 @@ IdleFishingService:Start()
 ThrowingService:Start()
 WorldValidationService:Start()
 AreaService:Start()
+AreaTravelService:Start()
 EnvironmentService:Start()
 MeadowPresentationService:Start()
 
