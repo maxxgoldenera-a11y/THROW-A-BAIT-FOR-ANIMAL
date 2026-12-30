@@ -338,10 +338,26 @@ local function buildAnimalModel(candidate, folder, zone, areaId)
         bodySize = Vector3.new(1.05, 1.25, 1.0)
         headSize = Vector3.new(0.92, 0.9, 0.85)
         headY = 1.75
-    elseif animalId == "VerdantStag" or animalId == "Deer" then
+    elseif animalId == "VerdantStag" or animalId == "Deer" or animalId == "MoonveilStag" then
         bodySize = Vector3.new(1.2, 1.15, 1.8)
         headSize = Vector3.new(0.72, 0.92, 0.72)
         headY = 1.9
+    elseif animalId == "WoodlandMouse" then
+        bodySize = Vector3.new(0.82, 0.62, 1.05)
+        headSize = Vector3.new(0.62, 0.62, 0.62)
+        headY = 1.3
+    elseif animalId == "ForestSongbird" then
+        bodySize = Vector3.new(0.9, 1.0, 0.95)
+        headSize = Vector3.new(0.78, 0.78, 0.72)
+        headY = 1.62
+    elseif animalId == "RiverOtter" then
+        bodySize = Vector3.new(1.1, 0.72, 2.15)
+        headSize = Vector3.new(0.78, 0.68, 0.78)
+        headY = 1.38
+    elseif animalId == "MoonMoth" or animalId == "HollowWisp" then
+        bodySize = Vector3.new(0.72, 0.9, 0.78)
+        headSize = Vector3.new(0.64, 0.64, 0.64)
+        headY = 1.48
     end
 
     addPart(model, "Body", bodySize, Vector3.new(0, 1.0, 0.05), color)
@@ -350,8 +366,8 @@ local function buildAnimalModel(candidate, folder, zone, areaId)
     addPart(model, "Head", headSize, Vector3.new(0, headY, headZ), color)
     addEyes(model, headZ, headY, animalId == "Frog" and 0.34 or 0.22)
 
-    local isBird = animalId == "Chicken" or animalId == "Duck" or animalId == "Owl"
-    local isDeer = animalId == "Deer" or animalId == "VerdantStag"
+    local isBird = animalId == "Chicken" or animalId == "Duck" or animalId == "Owl" or animalId == "ForestSongbird"
+    local isDeer = animalId == "Deer" or animalId == "VerdantStag" or animalId == "MoonveilStag"
 
     if animalId == "Rabbit" then
         for _, side in ipairs({-1, 1}) do
@@ -417,9 +433,95 @@ local function buildAnimalModel(candidate, folder, zone, areaId)
         end
         addPart(model, "Beak", Vector3.new(0.2, 0.28, 0.22),
             Vector3.new(0, 1.52, -1.12), Color3.fromRGB(240, 180, 65))
+    elseif animalId == "WoodlandMouse" then
+        for _, side in ipairs({-1, 1}) do
+            addPart(model, "RoundEar", Vector3.new(0.3, 0.34, 0.16),
+                Vector3.new(side * 0.28, 1.83, -0.68), Color3.fromRGB(190, 145, 145))
+        end
+        addPart(model, "Tail", Vector3.new(0.12, 0.12, 0.9),
+            Vector3.new(0, 0.88, 0.9), Color3.fromRGB(190, 145, 145), Enum.PartType.Cylinder,
+            CFrame.Angles(math.rad(18), 0, 0))
+    elseif animalId == "ForestSongbird" then
+        for _, side in ipairs({-1, 1}) do
+            addPart(model, "Wing", Vector3.new(0.18, 0.72, 0.65),
+                Vector3.new(side * 0.52, 1.08, 0.05), Color3.fromRGB(68, 119, 105))
+        end
+        addPart(model, "Beak", Vector3.new(0.26, 0.18, 0.28),
+            Vector3.new(0, 1.55, -1.02), Color3.fromRGB(239, 183, 77))
+        addPart(model, "TailFeather", Vector3.new(0.18, 0.2, 0.72),
+            Vector3.new(0, 1.1, 0.78), Color3.fromRGB(68, 119, 105))
+    elseif animalId == "AcornChipmunk" then
+        addPart(model, "CurledTail", Vector3.new(0.78, 1.05, 0.52),
+            Vector3.new(0, 1.62, 0.86), color, Enum.PartType.Ball,
+            CFrame.Angles(math.rad(-25), 0, 0))
+        addPart(model, "BackStripe", Vector3.new(0.12, 0.12, 1.25),
+            Vector3.new(0, 1.48, 0.12), cream)
+    elseif animalId == "RedPanda" then
+        for _, side in ipairs({-1, 1}) do
+            addPart(model, "RoundEar", Vector3.new(0.36, 0.42, 0.28),
+                Vector3.new(side * 0.34, headY + 0.48, -0.68), dark)
+        end
+        addPart(model, "RingTail", Vector3.new(0.62, 0.62, 1.1),
+            Vector3.new(0, 1.18, 1.0), Color3.fromRGB(235, 218, 190))
+    elseif animalId == "RiverOtter" then
+        addPart(model, "OtterTail", Vector3.new(0.38, 0.42, 1.25),
+            Vector3.new(0, 0.82, 1.35), color, Enum.PartType.Ball,
+            CFrame.Angles(math.rad(-12), 0, 0))
+        for _, side in ipairs({-1, 1}) do
+            addPart(model, "Whisker", Vector3.new(0.34, 0.04, 0.04),
+                Vector3.new(side * 0.3, headY - 0.12, -1.05), cream)
+        end
+    elseif animalId == "ForestBadger" or animalId == "RuinsRaccoon" then
+        for _, side in ipairs({-1, 1}) do
+            addPart(model, "RoundedEar", Vector3.new(0.28, 0.34, 0.22),
+                Vector3.new(side * 0.3, headY + 0.42, -0.68), color)
+        end
+        addPart(model, "FaceMask", Vector3.new(0.72, 0.26, 0.12),
+            Vector3.new(0, headY + 0.02, -1.12), dark)
+        addPart(model, "StripedTail", Vector3.new(0.5, 0.5, 0.9),
+            Vector3.new(0, 1.12, 0.95), dark)
+    elseif animalId == "MoonMoth" then
+        for _, side in ipairs({-1, 1}) do
+            addPart(model, "MothWing", Vector3.new(0.12, 0.95, 1.05),
+                Vector3.new(side * 0.58, 1.48, 0.12), Color3.fromRGB(194, 207, 235),
+                Enum.PartType.Ball, CFrame.Angles(0, 0, math.rad(side * 18)))
+            addPart(model, "Antenna", Vector3.new(0.1, 0.55, 0.1),
+                Vector3.new(side * 0.2, 2.12, -0.72), cream)
+        end
+    elseif animalId == "ShadowLynx" or animalId == "RuneboundWolf" then
+        for _, side in ipairs({-1, 1}) do
+            addPart(model, "PointedEar", Vector3.new(0.28, 0.62, 0.24),
+                Vector3.new(side * 0.3, headY + 0.5, -0.68), color,
+                Enum.PartType.Ball, CFrame.Angles(0, 0, math.rad(side * 12)))
+        end
+        addPart(model, "BushyTail", Vector3.new(0.48, 0.58, 1.0),
+            Vector3.new(0, 1.18, 1.0), color)
+        if animalId == "RuneboundWolf" then
+            for _, side in ipairs({-1, 1}) do
+                local rune = addPart(model, "RuneMark", Vector3.new(0.12, 0.18, 0.12),
+                    Vector3.new(side * 0.5, 1.25, -0.2), Color3.fromRGB(117, 218, 224))
+                rune.Material = Enum.Material.Neon
+            end
+        end
+    elseif animalId == "MoonveilStag" then
+        for _, side in ipairs({-1, 1}) do
+            addAntler(model, side, Color3.fromRGB(180, 232, 220))
+        end
+    elseif animalId == "HollowWisp" then
+        local wispBody = model:FindFirstChild("Body")
+        if wispBody then
+            wispBody.Shape = Enum.PartType.Ball
+            wispBody.Material = Enum.Material.Neon
+            wispBody.Transparency = 0.12
+        end
+        local aura = Instance.new("PointLight")
+        aura.Color = Color3.fromRGB(135, 224, 207)
+        aura.Brightness = 1.1
+        aura.Range = 11
+        aura.Parent = root
     end
 
-    addLegs(model, color, isBird and 2 or 4)
+    addLegs(model, color, isBird and 2 or (animalId == "HollowWisp" and 0 or 4))
 
     local billboard = Instance.new("BillboardGui")
     billboard.Name = "WildAnimalLabel"
