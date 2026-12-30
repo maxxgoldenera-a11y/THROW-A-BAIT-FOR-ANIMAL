@@ -486,3 +486,11 @@ For each test session record: date, Roblox Studio version, test place / branch, 
 - [x] GitHub Actions validates habitat-local bounds against the 500x480 spawn volume.
 - [x] GitHub Actions validates Secret remains disabled for ordinary weighted spawning and Mystic Woodland remains non-playable.
 - [ ] Roblox Studio runtime validation remains pending; CI does not simulate Roblox physics, Workspace generation, animal movement or encounters.
+
+## Multi-area throwing and encounter routing
+- [x] ThrowingService resolves the throwing platform and landing surface from the player's server-resolved area ID.
+- [x] Enchanted Meadow retains the legacy `GreenMeadow` Workspace folder mapping.
+- [x] EncounterService accepts server-registered playable area IDs without a hard-coded starting-area restriction.
+- [x] Both services retain server-side playability validation.
+- [ ] Runtime test a complete throw → attraction → battle → catch loop in a second playable area after its throwing geometry is added.
+- [ ] Verify an unplayable area is rejected even if a throwing folder exists there.
