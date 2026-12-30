@@ -68,3 +68,11 @@ assert 'areaId ~= GameConfig.StartingAreaId' in encounter, "Encounter service cu
 
 print("Mystic Woodland wildlife static validation: PASS")
 print("12 roster entries (10 ordinary + 1 Mythical + 1 Secret), habitat coverage, movement/color coverage, spawn bounds and gating checks passed.")
+
+throwing_service = read("src/ServerScriptService/Services/ThrowingService.lua")
+assert "getThrowingZone(root, areaContext.Id)" in throwing_service, "Throwing must resolve the active area's zone"
+assert 'areaId == GameConfig.StartingAreaId and GameConfig.StartingArea or areaId' in throwing_service, "Legacy starter folder mapping is missing"
+assert "if not areaContext.IsPlayable then" in throwing_service, "Throwing must retain the runtime playability gate"
+assert "areaId ~= GameConfig.StartingAreaId" not in encounter, "Encounter service must not hard-code the starting area"
+assert "not AreaService:IsPlayable(areaId)" in encounter, "Encounter must retain the server playability gate"
+print("Multi-area throwing/encounter source guards: PASS")
