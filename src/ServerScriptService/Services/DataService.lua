@@ -6,6 +6,7 @@ local BaitDatabase = require(ReplicatedStorage.Shared.BaitDatabase)
 local RodDatabase = require(ReplicatedStorage.Shared.RodDatabase)
 local AnimalDatabase = require(ReplicatedStorage.Shared.AnimalDatabase)
 local MutationDatabase = require(ReplicatedStorage.Shared.MutationDatabase)
+local AreaDatabase = require(ReplicatedStorage.Shared.AreaDatabase)
 local store = DataStoreService:GetDataStore(GameConfig.DataStoreName)
 
 local DataService = {}
@@ -41,6 +42,7 @@ local DEFAULT_DATA = {
     AnimalInventory = {},
     Sanctuary = {PlacedAnimals = {}, LastClaimAt = 0, IncomeRemainder = 0},
     DiscoveredAnimals = {},
+    UnlockedAreas = {EnchantedMeadow = true},
 }
 
 local function clone(value)
@@ -157,6 +159,19 @@ local function sanitizeDiscoveredAnimals(source)
     return discovered
 end
 
+local function sanitizeUnlockedAreas(source)
+    local unlocked = {EnchantedMeadow = true}
+    if type(source) ~= "table" then return unlocked end
+    for areaId, isUnlocked in pairs(source) do
+        local definition = AreaDatabase[areaId]
+        if type(areaId) == "string" and type(definition) == "table"
+            and type(definition.Order) == "number" and isUnlocked == true then
+            unlocked[areaId] = true
+        end
+    end
+    return unlocked
+end
+
 local function reconcile(data)
     if type(data) ~= "table" then data = {} end
 
@@ -189,6 +204,7 @@ local function reconcile(data)
     end
     sanitized.AnimalInventory = availableInventory
     sanitized.DiscoveredAnimals = sanitizeDiscoveredAnimals(data.DiscoveredAnimals)
+    sanitized.UnlockedAreas = sanitizeUnlockedAreas(data.UnlockedAreas)
     for _, record in ipairs(sanitized.AnimalInventory) do
         if AnimalDatabase[record.AnimalId] then
             sanitized.DiscoveredAnimals[record.AnimalId] = true
