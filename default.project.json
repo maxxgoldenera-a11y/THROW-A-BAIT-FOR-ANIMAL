@@ -24,6 +24,9 @@
         "IdleFishing.client.lua": {
           "$path": "src/StarterPlayer/StarterPlayerScripts/IdleFishing.client.lua"
         }
+,        "AreaTravel.client.lua": {
+          "$path": "src/StarterPlayer/StarterPlayerScripts/AreaTravel.client.lua"
+        }
       }
     },
     "ServerScriptService": {
