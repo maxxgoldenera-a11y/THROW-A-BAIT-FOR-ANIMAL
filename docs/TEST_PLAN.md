@@ -434,3 +434,20 @@ For each test session record: date, Roblox Studio version, test place / branch, 
 - [ ] Confirm Idle Fishing stops if the player leaves the playable area or enters a different area during a session.
 - [ ] Confirm Enchanted Meadow still uses the legacy GreenMeadow throwing and Idle Fishing folders without changing existing reward behavior.
 - [ ] Confirm Mystic Woodland remains blocked from throwing, encounters, and Idle Fishing while Playable=false.
+
+## Area unlock and travel
+- [ ] Confirm new profiles start with only EnchantedMeadow unlocked.
+- [ ] Confirm older profiles retain all existing progress and receive the starter unlock during reconciliation.
+- [ ] Confirm unknown area IDs and malformed unlock values are discarded during profile sanitization.
+- [ ] Confirm client remotes cannot grant an area unlock or directly modify UnlockedAreas.
+- [ ] Confirm server-side GrantUnlock rejects unknown areas, unregistered areas, missing profiles, and invalid audit reasons.
+- [ ] Confirm GrantUnlock marks the profile dirty and the unlock persists after rejoin.
+- [ ] Confirm an unlocked but non-playable area is shown as Unavailable, not Travel.
+- [ ] Confirm travel rejects locked, unknown, unregistered, non-playable, and spawn-less destinations.
+- [ ] Confirm travel rejects players outside registered playable bounds and characters that are missing or defeated.
+- [ ] Confirm valid travel moves the character to the destination AreaSpawn and the area resolver reports the destination.
+- [ ] Confirm travel cooldown and remote request rate limits reject rapid repeated requests.
+- [ ] Confirm Enchanted Meadow remains the only currently available travel destination.
+- [ ] Confirm Mystic Woodland remains unavailable while its Playable attribute is false.
+- [ ] Confirm the AREAS panel works on mobile and desktop, and status labels match server responses.
+- [ ] Confirm no unlock cash cost, level threshold, or quest requirement is assumed before progression design approval.
