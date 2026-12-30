@@ -451,3 +451,16 @@ For each test session record: date, Roblox Studio version, test place / branch, 
 - [ ] Confirm Mystic Woodland remains unavailable while its Playable attribute is false.
 - [ ] Confirm the AREAS panel works on mobile and desktop, and status labels match server responses.
 - [ ] Confirm no unlock cash cost, level threshold, or quest requirement is assumed before progression design approval.
+
+
+## Area-specific wildlife system
+- [ ] Confirm WildlifeAreaDatabase defines a separate spawn-zone name, cap, and habitat resolver for each enabled wildlife area.
+- [ ] Confirm Enchanted Meadow still spawns only its existing 12-species roster and never exceeds its cap of eight.
+- [ ] Confirm Enchanted Meadow rarity-tier weights and species-level weighting remain unchanged after the per-area refactor.
+- [ ] Confirm Flower Hills and Meadow Edge species placement remains unchanged.
+- [ ] Confirm each animal's AreaId selects the correct spawn volume for ambient wandering, attraction movement, release, and cleanup.
+- [ ] Confirm an area cannot select a species whose canonical AnimalDatabase AreaId belongs to another area.
+- [ ] Confirm Mystic WoodlandSpawnZone is created under Workspace/AnimalSpawnZones and carries AreaId=MysticWoodland.
+- [ ] Confirm Mystic Woodland wildlife remains disabled and spawns zero animals until its own roster is authored and approved.
+- [ ] Confirm no increase to the global population cap and no changes to catch rewards, rarity, EXP, or encounter selection.
+- [ ] Profile both areas after a second roster is enabled; record server time, memory, instance count, and mobile frame performance.
