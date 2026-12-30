@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local AnimalDatabase = require(ReplicatedStorage.Shared.AnimalDatabase)
+local WildlifeAreaDatabase = require(ReplicatedStorage.Shared.WildlifeAreaDatabase)
 
 local WildAnimalService = {}
 local rarityColors = {}
@@ -133,17 +134,19 @@ local function getOrCreateFolder(parent, name)
     return folder
 end
 
-local function getZone()
+local function getZone(areaId)
+    local areaConfig = WildlifeAreaDatabase[areaId]
+    if type(areaConfig) ~= "table" or type(areaConfig.SpawnZoneName) ~= "string" then return nil end
     local zones = Workspace:FindFirstChild(GameConfig.Wildlife.SpawnZonesFolderName)
-    local zone = zones and zones:FindFirstChild(GameConfig.Wildlife.SpawnZoneName)
+    local zone = zones and zones:FindFirstChild(areaConfig.SpawnZoneName)
     if zone and zone:IsA("BasePart") and zone.Size.X >= 8 and zone.Size.Z >= 8 then return zone end
     return nil
 end
 
-local function chooseSpawnAnimal()
+local function chooseSpawnAnimal(areaId)
     local candidates, totalWeight, countByRarity = {}, 0, {}
     for _, data in pairs(AnimalDatabase) do
-        if (data.AreaId or data.Area) == (GameConfig.StartingAreaId or GameConfig.StartingArea) then
+        if (data.AreaId or data.Area) == areaId then
             countByRarity[data.Rarity] = (countByRarity[data.Rarity] or 0) + 1
         end
     end
@@ -171,27 +174,27 @@ local function chooseSpawnAnimal()
     return candidates[#candidates]
 end
 
-local function getPreferredHabitat(animalId)
-    if animalId == "Rabbit" or animalId == "Chicken" or animalId == "Squirrel"
-        or animalId == "Hedgehog" or animalId == "Deer" or animalId == "VerdantStag" then
-        return "FlowerHills"
+local function getPreferredHabitat(animalId, areaId)
+    local areaConfig = WildlifeAreaDatabase[areaId]
+    if areaConfig and type(areaConfig.GetHabitat) == "function" then
+        return areaConfig.GetHabitat(animalId)
     end
-    return "MeadowEdge"
+    return "General"
 end
 
-local function randomPosition(zone, animalId)
+local function randomPosition(zone, animalId, areaId)
     local halfX = math.max(2, zone.Size.X * 0.5 - 2)
     local halfZ = math.max(2, zone.Size.Z * 0.5 - 2)
-    local habitat = getPreferredHabitat(animalId)
-    local localX = habitat == "FlowerHills"
-        and -math.random() * math.max(2, halfX - 2)
-        or math.random() * math.max(2, halfX - 2)
-    local localZ
-    if habitat == "FlowerHills" then
-        -- Flower Hills occupies the southern portion of the starter spawn zone.
+    local areaConfig = WildlifeAreaDatabase[areaId] or {}
+    local habitat = getPreferredHabitat(animalId, areaId)
+    local habitatConfig = areaConfig.Habitats and areaConfig.Habitats[habitat]
+    local side = habitatConfig and habitatConfig.Side or 0
+    local localX = side < 0 and -math.random() * math.max(2, halfX - 2)
+        or side > 0 and math.random() * math.max(2, halfX - 2)
+        or (math.random() * 2 - 1) * halfX
+    local localZ = (math.random() * 2 - 1) * halfZ
+    if areaId == "EnchantedMeadow" and habitat == "FlowerHills" then
         localZ = math.random(-math.min(halfZ - 2, 45), math.max(2, halfZ - 2))
-    else
-        localZ = (math.random() * 2 - 1) * halfZ
     end
     local localPosition = Vector3.new(
         localX,
@@ -251,7 +254,7 @@ local function addAntler(model, side, color)
         CFrame.Angles(0, 0, math.rad(side * 55)))
 end
 
-local function buildAnimalModel(candidate, folder, zone)
+local function buildAnimalModel(candidate, folder, zone, areaId)
     local animalId = candidate.Id
     local color = animalColors[animalId] or rarityColors[candidate.Data.Rarity] or cream
     local model = Instance.new("Model")
@@ -384,20 +387,18 @@ local function buildAnimalModel(candidate, folder, zone)
     model:SetAttribute("Reserved", false)
     model:SetAttribute("AnimationState", "Idle")
     model:SetAttribute("ActivityState", "Exploring")
-    model:SetAttribute("HabitatZone", getPreferredHabitat(animalId))
+    model:SetAttribute("HabitatZone", getPreferredHabitat(animalId, areaId))
     local movementProfile = animalMovementProfiles[animalId]
     model:SetAttribute("MovementPersonality", movementProfile and movementProfile.Personality or "Balanced")
     model.Parent = folder
-    model:PivotTo(CFrame.new(randomPosition(zone, animalId)))
+    model:PivotTo(CFrame.new(randomPosition(zone, animalId, areaId)))
     return model
 end
 
-local function countZoneAnimals(folder)
+local function countZoneAnimals(folder, areaId)
     local count = 0
     for _, animal in ipairs(folder:GetChildren()) do
-        if animal:IsA("Model") and animal:GetAttribute("AreaId") == (GameConfig.StartingAreaId or GameConfig.StartingArea) then
-            count += 1
-        end
+        if animal:IsA("Model") and animal:GetAttribute("AreaId") == areaId then count += 1 end
     end
     return count
 end
@@ -514,7 +515,7 @@ local function wanderAnimal(animal, zone)
         -- after releasing the loop guard so the animal never gets stranded idle.
         if animal.Parent and animal:GetAttribute("Reserved") ~= true
             and animal:GetAttribute("AttractionToken") == nil then
-            local currentZone = getZone()
+            local currentZone = getZone(animal:GetAttribute("AreaId"))
             if currentZone then
                 task.defer(wanderAnimal, animal, currentZone)
             end
@@ -543,15 +544,16 @@ end
 
 function WildAnimalService:BeginAttraction(landingPosition, radius, token, areaId)
     local folder = Workspace:FindFirstChild(GameConfig.Wildlife.FolderName)
-    local zone = getZone()
-    if not folder or not zone or typeof(landingPosition) ~= "Vector3"
+    if not folder or typeof(landingPosition) ~= "Vector3"
         or type(token) ~= "string" or type(areaId) ~= "string"
         or not (typeof(radius) == "number" and radius > 0 and radius < math.huge) then
         return
     end
 
-    local baitLocal = zone.CFrame:PointToObjectSpace(landingPosition)
     for _, animal in ipairs(folder:GetChildren()) do
+        local zone = getZone(animal:GetAttribute("AreaId"))
+        if zone then
+            local baitLocal = zone.CFrame:PointToObjectSpace(landingPosition)
         if animal:IsA("Model") and animal.PrimaryPart and animal.Parent
             and animal:GetAttribute("AreaId") == areaId
             and animal:GetAttribute("Reserved") ~= true
@@ -616,6 +618,7 @@ function WildAnimalService:BeginAttraction(landingPosition, radius, token, areaI
                 end)
             end
         end
+        end
     end
 end
 
@@ -632,7 +635,7 @@ function WildAnimalService:EndAttraction(token)
             if highlight then highlight:Destroy() end
             if animal:GetAttribute("Reserved") ~= true then
                 animal:SetAttribute("AnimationState", "Idle")
-                local zone = getZone()
+                local zone = getZone(animal:GetAttribute("AreaId"))
                 if zone then
                     wanderAnimal(animal, zone)
                 end
@@ -694,7 +697,7 @@ function WildAnimalService:Release(animal)
         animal:SetAttribute("Reserved", false)
         animal:SetAttribute("AnimationState", "Idle")
         task.delay(0.55, function()
-            local zone = getZone()
+            local zone = getZone(animal:GetAttribute("AreaId"))
             if animal.Parent and animal:GetAttribute("Reserved") ~= true and zone then
                 wanderAnimal(animal, zone)
             end
@@ -710,15 +713,20 @@ function WildAnimalService:Start()
     local folder = getOrCreateFolder(Workspace, GameConfig.Wildlife.FolderName)
     task.spawn(function()
         while true do
-            local zone = getZone()
-            if zone then
-                while countZoneAnimals(folder) < GameConfig.Wildlife.MaxAnimalsPerZone do
-                    local candidate = chooseSpawnAnimal()
-                    if not candidate then break end
-                    local animal = buildAnimalModel(candidate, folder, zone)
-                    if not animal then break end
-                    wanderAnimal(animal, zone)
-                    task.wait(0.1)
+            for areaId, areaConfig in pairs(WildlifeAreaDatabase) do
+                if areaConfig.Enabled == true then
+                    local zone = getZone(areaId)
+                    local maximum = areaConfig.MaxAnimals or GameConfig.Wildlife.MaxAnimalsPerZone
+                    if zone then
+                        while countZoneAnimals(folder, areaId) < maximum do
+                            local candidate = chooseSpawnAnimal(areaId)
+                            if not candidate then break end
+                            local animal = buildAnimalModel(candidate, folder, zone, areaId)
+                            if not animal then break end
+                            wanderAnimal(animal, zone)
+                            task.wait(0.1)
+                        end
+                    end
                 end
             end
             task.wait(GameConfig.Wildlife.SpawnCheckInterval)
