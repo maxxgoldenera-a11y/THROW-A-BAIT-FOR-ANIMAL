@@ -126,8 +126,7 @@ end
 
 function EncounterService:StartEncounter(player, landingPosition, luck, baitId, areaId)
     if active[player] or typeof(landingPosition) ~= "Vector3" then return false end
-    if type(areaId) ~= "string" or not AreaService:IsPlayable(areaId)
-        or areaId ~= GameConfig.StartingAreaId then return false end
+    if type(areaId) ~= "string" or not AreaService:IsPlayable(areaId) then return false end
     local data = DataService:Get(player)
     local selectedBaitId = data and data.EquippedBait
     local bait = selectedBaitId and BaitDatabase[selectedBaitId]
