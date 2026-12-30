@@ -105,7 +105,7 @@ end
 
 function AreaService:Start()
     local waitUntil = os.clock() + 10
-    while not getRuntimeRoot() and os.clock() < waitUntil do
+    while not getBounds("EnchantedMeadow") and os.clock() < waitUntil do
         task.wait(0.1)
     end
     local registered, playable = 0, 0
