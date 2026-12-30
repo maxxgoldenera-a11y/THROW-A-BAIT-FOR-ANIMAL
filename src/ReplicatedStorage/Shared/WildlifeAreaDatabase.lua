@@ -1,10 +1,22 @@
--- Per-area wildlife runtime configuration.
--- Species are added only after the area's roster is authored and validated.
+-- Per-area wildlife runtime configuration and habitat-local spawn bounds.
 local AnimalHabitats = {
     Rabbit = "FlowerHills", Chicken = "FlowerHills", Squirrel = "FlowerHills",
     Hedgehog = "FlowerHills", Deer = "FlowerHills", VerdantStag = "FlowerHills",
     Duck = "MeadowEdge", Frog = "MeadowEdge", Owl = "MeadowEdge",
     Fox = "MeadowEdge", Bear = "MeadowEdge", SpiritWolf = "MeadowEdge",
+
+    WoodlandMouse = "ForgottenRuins",
+    ForestSongbird = "AncientTreeGrove",
+    AcornChipmunk = "AncientTreeGrove",
+    RedPanda = "AncientTreeGrove",
+    RiverOtter = "WhisperingRiver",
+    ForestBadger = "HiddenCave",
+    RuinsRaccoon = "ForgottenRuins",
+    MoonMoth = "MoonlitWaterfall",
+    ShadowLynx = "AncientTreeGrove",
+    RuneboundWolf = "HiddenCave",
+    MoonveilStag = "AncientTreeGrove",
+    HollowWisp = "ForgottenRuins",
 }
 
 local WildlifeAreaDatabase = {
@@ -21,20 +33,20 @@ local WildlifeAreaDatabase = {
         end,
     },
     MysticWoodland = {
-        -- Keep disabled until its approved species roster and habitat layout exist.
-        Enabled = false,
+        Enabled = true,
         SpawnZoneName = "MysticWoodlandSpawnZone",
         MaxAnimals = 8,
+        -- Bounds are local X/Z offsets from the dedicated spawn-zone center.
+        -- They follow the six blockout subzones; the research camp is not a spawn habitat.
         Habitats = {
-            AncientTreeGrove = {Side = -1},
-            WhisperingRiver = {Side = 1},
-            MoonlitWaterfall = {Side = 1},
-            ForgottenRuins = {Side = -1},
-            HiddenCave = {Side = 1},
-            NaturalistResearchCamp = {Side = 1},
+            AncientTreeGrove = {CenterX = -135, CenterZ = -105, HalfX = 75, HalfZ = 85},
+            WhisperingRiver = {CenterX = -25, CenterZ = 0, HalfX = 18, HalfZ = 220},
+            MoonlitWaterfall = {CenterX = 170, CenterZ = -175, HalfX = 48, HalfZ = 42},
+            ForgottenRuins = {CenterX = -165, CenterZ = 170, HalfX = 48, HalfZ = 36},
+            HiddenCave = {CenterX = 190, CenterZ = 155, HalfX = 42, HalfZ = 42},
         },
-        GetHabitat = function()
-            return "General"
+        GetHabitat = function(animalId)
+            return AnimalHabitats[animalId] or "AncientTreeGrove"
         end,
     },
 }
