@@ -14,6 +14,7 @@ local SanctuaryService = require(ServerScriptService.Services.SanctuaryService)
 local IdleFishingService = require(ServerScriptService.Services.IdleFishingService)
 local WorldValidationService = require(ServerScriptService.Services.WorldValidationService)
 local AreaService = require(ServerScriptService.Services.AreaService)
+local AreaTravelService = require(ServerScriptService.Services.AreaTravelService)
 local EnvironmentService = require(ServerScriptService.Services.EnvironmentService)
 local MeadowPresentationService = require(ServerScriptService.Services.MeadowPresentationService)
 
